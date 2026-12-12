@@ -314,6 +314,7 @@ async function open(data, name, ticket, isFile = true, expected = null) {
 
     if (saved?.zoom) zoom = saved.zoom;
     await show();
+    tracker()?.readerOpened();
     if (saved?.page===page) {
       const el = reader.querySelector('.paper[data-page="' + page + '"]');
       if (el)

@@ -135,15 +135,15 @@ api.prepare = async (file, bookId) => {
   return { ...meta, pdfData };
 };
 function readingActions(book,pomodoro=false) {
-  if(pomodoro)return book?.pdfKey?'<div class="row" style="justify-content:center"><button id="resume-pdf">Ler no Knowledge OS</button></div>':"";
-  if (!book) return "";
+  if(pomodoro)return book?.pdfKey?'<div class="row" style="justify-content:center"><button id="resume-pdf">Abrir leitor de PDF</button></div>':"";
+  if (!book?.pdfKey) return "";
   const message = !book.pdfKey
     ? "PDF não encontrado. Vincule um arquivo ou leia fora do aplicativo."
     : !book.pdfData
       ? "PDF vinculado por referência. Pode ser necessário localizá-lo novamente."
       : "";
   return (
-    '<section class="card"><div class="row"><button class="pri" id="resume-pdf">Ler no Knowledge OS</button></div><p class="mu" role="status" id="pdf-status">' +
+    '<section class="card"><div class="row"><button class="pri" id="resume-pdf">Abrir leitor de PDF</button></div><p class="mu" role="status" id="pdf-status">' +
     message +
     '</p><label id="locate-pdf" hidden>Vincular ou localizar PDF<input id="locate-file" type="file" accept=".pdf,application/pdf"></label></section>'
   );
@@ -210,3 +210,9 @@ document.addEventListener("change", async (e) => {
     e.target.value = "";
   }
 });
+
+api.resumeReader = () => {
+  const book = [...S.books,...S.articles].filter(b=>b.pdfKey).sort((a,b)=>(b.lastReadAt||0)-(a.lastReadAt||0))[0];
+  if(book)readBook(book);
+};
+api.readerOpened = () => {parent.records.setItem("reader.seen","true");};

@@ -152,6 +152,6 @@ export function setupOptions(current, resize) {
     tracker().dashboard();
     $("#tracker").showModal();
   };
-  $("#back").onclick = () => {$("#tracker").close();if(tracker()?.focusActive()&&!document.body.classList.contains("reader-focus"))$("#reader-focus").click()};
+  $("#back").onclick = () => {if(!document.querySelector("#reader .paper")){tracker()?.resumeReader();return;}$("#tracker").close();if(tracker()?.focusActive()&&!document.body.classList.contains("reader-focus"))$("#reader-focus").click()};
   setInterval(refresh, 500);
 }
