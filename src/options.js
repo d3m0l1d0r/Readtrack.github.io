@@ -1,3 +1,4 @@
+import {focusExperience} from "./focus-experience.js";
 import {setupCommands} from "./commands.js";
 import {setupDrawer} from "./menus.js";
 import themeScript from "./theme.js" with {type:"text"};
@@ -11,6 +12,7 @@ const $ = (s) => document.querySelector(s);
 window.readTrackHighlights = store.load;
 setupCommands(document);
 const frame = $("#rt-frame");
+focusExperience(frame);
 const brandReady = new Promise(ok=>setTimeout(ok,matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 450));
 
 export const trackerReady = new Promise((resolve) => {

@@ -188,9 +188,12 @@ function controls() {
   $("#next").disabled = page >= doc.numPages;
   $("#minus").disabled = zoom <= 50;
   $("#plus").disabled = zoom >= 250;
+  $("#reader-progress").value=100*page/doc.numPages;
   $("#focus-zoom").textContent = $("#zoom").textContent;
   for (const id of ["prev","next","minus","plus"]) document.querySelector('[data-forward="'+id+'"]').disabled = $("#"+id).disabled;
-  $("#position").textContent = "Página " + page + " de " + doc.numPages+" · "+Math.round(100*page/doc.numPages)+"%";
+  const book=tracker()?.readingPace?.(id);
+  const remaining=book?.rate>0?Math.ceil((doc.numPages-page)/book.rate):null;
+  $("#position").textContent = "Página " + page + " de " + doc.numPages+" · "+Math.round(100*page/doc.numPages)+"%"+(remaining!==null?" · ~"+remaining+" min restantes":"");
 }
 let cachedPages, cacheKey;
 async function show(n = page, rebuild = false) {

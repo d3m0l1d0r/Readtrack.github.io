@@ -216,3 +216,11 @@ api.resumeReader = () => {
   if(book)readBook(book);
 };
 api.readerOpened = () => {parent.records.setItem("reader.seen","true");};
+
+api.readingPace = key => {
+  const book=findPdf(key);
+  const sessions=book?S.sessions.filter(s=>s.bookId===book.id):[];
+  const minutes=sessions.reduce((sum,s)=>sum+s.duration,0)/60000;
+  const pages=sessions.reduce((sum,s)=>sum+s.pagesRead,0);
+  return {rate:minutes>0?pages/minutes:0};
+};

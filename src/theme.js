@@ -3,7 +3,7 @@
 (() => {
   const themes = new Map(Object.entries({
     'all-black':'Preto OLED','midnight-slate':'Ardósia','deep-forest':'Floresta',
-    'warm-sepia':'Sépia','soft-mist':'Névoa','all-white':'Branco'
+    'warm-sepia':'Sépia','soft-mist':'Névoa','all-white':'Branco', 'paper-light':'Papel claro','editorial-sepia':'Sépia editorial','soft-night':'Noturno suave'
   }));
   const key = 'readtrack.theme';
   const accents = {blue:['#60A5FA','#2563EB'],green:['#4ADE80','#15803D'],violet:['#C4B5FD','#6D28D9'],amber:['#FBBF24','#92400E'],rose:['#FDA4AF','#BE123C']};
