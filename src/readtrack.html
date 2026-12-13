@@ -382,7 +382,7 @@
       const bcard = (
         b,
         full,
-      ) => `<div class="card book${full ? ' full c' : ''}"><div class="cov">${b.cover ? `<img src="${b.cover}" alt="">` : b.kind === 'article' ? '' : ''}</div><div class="bi"><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${b.id}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
+      ) => `<div class="card book${full ? ' full c' : ''}"><div class="cov${b.cover ? '' : ' generated-cover'}" style="--cover-hue:${[...b.title].reduce((sum,char)=>sum+char.charCodeAt(0),0)%360}">${b.cover ? `<img src="${b.cover}" alt="">` : `<span aria-hidden="true">${navIcons.book}</span><span class="cover-title">${esc(b.title)}</span>`}</div><div class="bi"><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${b.id}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
 <div class="mu">${pct(b)}% · ${full ? `<input class="pg" type="number" min="0" max="${b.totalPages}" value="${b.currentPage}" data-id="${b.id}">` : b.currentPage} / ${b.totalPages} pág.${full ? ' · ' + ST[b.status] : ''}</div>
 <div class="row"><button class="sm pri" data-act="go" data-id="${b.id}">${full ? 'Ler' : 'Continuar leitura'}</button>${full ? `<button class="sm" data-act="edit" data-id="${b.id}">Editar</button><button class="sm" data-act="hist" data-id="${b.id}">Histórico</button><button class="sm" data-act="del" data-id="${b.id}">Excluir</button>` : ''}</div></div></div>`;
       const tile = (k, l, detail = "") =>
@@ -464,7 +464,7 @@ ${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doi
           .map(([k, v]) => `<option value="${k}"${b.status === k ? ' selected' : ''}>${v}</option>`)
           .join(
             '',
-          )}</select></label><label>Capa (opcional)<input name="cover" type="file" accept="image/*"></label>
+          )}</select></label><fieldset class="cover-options"><legend>Capa do livro</legend><label for="cover-mode">Estilo<select id="cover-mode" name="coverMode">${b.cover ? '<option value="current">Manter capa atual</option>' : ''}<option value="generated"${b.coverMode==='generated'?' selected':''}>Capa simples do ReadTrack</option><option value="custom"${b.coverMode==='custom'?' selected':''}>Escolher uma imagem</option><option value="pdf"${b.coverMode==='pdf'?' selected':''}>Usar primeira página do PDF</option></select></label><label id="cover-upload"${b.coverMode==='custom'?'':' hidden'}>Imagem da capa<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="cover-feedback" role="status"></p></fieldset>
 <div class="row"><button class="pri">Salvar</button><button type="button" data-act="close">Cancelar</button></div></form></div>`;
       }
       // Sessões de leitura e Pomodoro (telas)
@@ -1328,6 +1328,7 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
       });
       document.addEventListener('change', async (e) => {
         const t = e.target;
+        if(t.name==='coverMode'){$('#cover-upload').hidden=t.value!=='custom';$('#cover-feedback').textContent='';return;}
         if(t.name==='pdf'){
           const file=t.files[0];if(!file)return;
           const form=t.form,info=form.querySelector('#pdf-info');
@@ -1379,7 +1380,7 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
           fr.onload = () => {
             const im = new Image();
             im.onload = () => {
-              const k = Math.min(1, 240 / im.width),
+              const k = Math.min(1, 240 / im.width, 360 / im.height),
                 c = document.createElement('canvas');
               c.width = im.width * k;
               c.height = im.height * k;
@@ -1438,7 +1439,19 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
         let st = g('st');
         if (cp >= tot) st = 'done';
         else if (cp > 0 && st === 'todo') st = 'doing';
-        const cv = isA ? null : await readCover(f.elements.cover.files[0]);
+        let cv=null;
+        const coverMode=isA?null:g('coverMode');
+        if(!isA){
+          if(coverMode==='custom'){
+            cv=await readCover(f.elements.cover.files[0]);
+            if(!cv && (f.elements.cover.files.length || !S.books.find(b=>b.id===editing)?.cover)){$('#cover-feedback').textContent='Escolha uma imagem válida para a capa.';delete f.dataset.saving;return;}
+          }else if(coverMode==='pdf'){
+            const existing=S.books.find(b=>b.id===editing);
+            const source=attached||(existing?.pdfData?new File([Uint8Array.from(atob(existing.pdfData),c=>c.charCodeAt(0))],existing.pdfName||'livro.pdf',{type:'application/pdf'}):null);
+            if(!source){$('#cover-feedback').textContent='Vincule um PDF para usar sua primeira página.';delete f.dataset.saving;return;}
+            try{cv=await pdfReader.cover(source);}catch{$('#cover-feedback').textContent='Não foi possível gerar a capa desse PDF.';delete f.dataset.saving;return;}
+          }
+        }
         const d = {
           title: g('title').trim(),
           author: isA
@@ -1456,6 +1469,11 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
           finishDate: g('fd'),
           status: st,
         };
+        if(!isA){
+          if(coverMode!=='current')d.coverMode=coverMode;
+          if(coverMode==='generated')d.cover='';
+          else if(cv)d.cover=cv;
+        }
         if (st === 'done' && !d.finishDate) d.finishDate = dk(Date.now());
         if (st !== 'todo' && !d.startDate) d.startDate = dk(Date.now());
         if (isA)

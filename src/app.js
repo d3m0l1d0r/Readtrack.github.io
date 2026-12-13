@@ -11,7 +11,7 @@ import { showActions, leaveHighlight } from "./quick-actions.js";
 import { editNote } from "./editor.js";
 import { continuous } from "./flow.js";
 import { setupOptions, trackerReady, tracker } from "./options.js";
-import { inspectAttachment, attachedFile, base64File } from "./attachments.js";
+import { inspectAttachment, attachedFile, base64File, pdfCover } from "./attachments.js";
 import { studyTools } from "./study.js";
 const $ = (s) => document.querySelector(s),
   reader = $("#reader"),
@@ -357,6 +357,7 @@ trackerReady.then(() => {
   if (!api) return;
   api.inspect = inspectAttachment;
   api.encode = base64File;
+  api.cover = pdfCover;
   api.onRead = (book, held, outside) => {
     const same = book.pdfKey === id;
     const file = same ? activeFile : held || attachedFile(book);

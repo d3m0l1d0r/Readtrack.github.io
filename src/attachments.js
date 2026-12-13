@@ -26,3 +26,13 @@ export function attachedFile(book) {
     type: "application/pdf",
   });
 }
+
+export async function pdfCover(file){
+ const pdf=await openPdf(new Uint8Array(await file.arrayBuffer()));
+ try{
+  const page=await pdf.getPage(1),viewport=page.getViewport({scale:240/page.getViewport({scale:1}).width});
+  const canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;
+  await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+  return canvas.toDataURL('image/jpeg',.8);
+ }finally{await pdf.destroy();}
+}

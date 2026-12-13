@@ -107,12 +107,12 @@ api.persistBook = (record) => {
 api.cacheOpenFile = async (key, file, cover) => {
   const book = findPdf(key);
   if (!book)return false;
-  if(book.pdfData){if(!book.cover){book.cover=cover;save()}return true}
+  if(book.pdfData){if(!book.cover && book.coverMode!=="generated"){book.cover=cover;save()}return true}
   heldFiles.set(key, file);
   const data = await api.encode(file);
   const current = findPdf(key);
   if (!current) return false;
-  const record = { ...current, cover:current.cover||cover, pdfName: file.name, pdfData: data };
+  const record = { ...current, cover:current.coverMode==="generated"?"":current.cover||cover, pdfName: file.name, pdfData: data };
   api.persistBook(record);
   return !!record.pdfData;
 };

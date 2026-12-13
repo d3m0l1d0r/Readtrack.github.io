@@ -18,7 +18,7 @@ export function setupTooltips(doc) {
       const ids=new Set((node.getAttribute('aria-describedby')||'').split(' ').filter(Boolean));ids.add(tip.id);node.setAttribute('aria-describedby',[...ids].join(' '));
     },180);
   }
-  function convert(el){const title=el.getAttribute('title');if(title){el.dataset.tip=title;if(el.matches('button,a')&&!el.textContent.trim()&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',title);el.removeAttribute('title');}}
+  function convert(el){if(el.matches('iframe'))return;const title=el.getAttribute('title');if(title){el.dataset.tip=title;if(el.matches('button,a')&&!el.textContent.trim()&&!el.hasAttribute('aria-label'))el.setAttribute('aria-label',title);el.removeAttribute('title');}}
   function upgrade(root){if(root.nodeType===1)convert(root);root.querySelectorAll('[title]').forEach(convert);}
   upgrade(doc);
   new win.MutationObserver(records=>{if(target&&!target.isConnected)hide();for(const record of records){if(record.type==='attributes')convert(record.target);else for(const node of record.addedNodes)if(node.nodeType===1)upgrade(node);}}).observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['title']});
