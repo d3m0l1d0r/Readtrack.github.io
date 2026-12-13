@@ -25,5 +25,5 @@ export function setupTooltips(doc) {
   doc.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')reveal(e.target.closest('[data-tip]'));});
   doc.addEventListener('pointerout',e=>{if(target&&!target.contains(e.relatedTarget))hide();});
   doc.addEventListener('focusin',e=>reveal(e.target.closest('[data-tip]')));
-  doc.addEventListener('focusout',hide);doc.addEventListener('pointerdown',hide);doc.addEventListener('scroll',hide,true);win.addEventListener('resize',hide);doc.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+  doc.addEventListener('focusout',hide);doc.addEventListener('pointerdown',hide);doc.addEventListener('scroll',()=>{const focused=doc.activeElement;hide();if(focused?.matches('[data-tip]'))reveal(focused);},true);win.addEventListener('resize',hide);doc.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
 }
