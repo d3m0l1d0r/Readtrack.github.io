@@ -1276,6 +1276,12 @@ body.focus .ringw{margin-inline:auto}
 .number-control [data-direction="1"]{grid-column:3}
 .number-control .number-arrows button:hover,.number-control .number-arrows button:active{border:0;background:transparent;box-shadow:none;color:var(--ink)}
 .number-control .number-arrows svg{width:.875rem;height:.875rem}
+
+@media(min-width:721px){
+ body.nm #nv{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.5rem}
+ body.nm #nv a{flex:none;width:2.75rem;margin:0}
+ body.nt #nv{justify-content:safe center;align-items:center}
+}
 body:has(>#startup)>:not(#startup){visibility:hidden}#startup{position:fixed;inset:0;z-index:100;background:#101412;color:#e8ece9;display:flex;align-items:center;justify-content:center;gap:.75rem;font:600 1.65rem system-ui}#startup svg{width:2.25rem;height:2.25rem;stroke:currentColor;stroke-width:2;fill:none}#startup>*{animation:brand-in .45s ease-out both}@keyframes brand-in{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#startup>*{animation:none}}</style><script>// All three documents share the same origin. A custom event covers srcdoc
 // updates in this tab; storage events keep other tabs in sync.
 (() => {
@@ -4090,6 +4096,12 @@ body.focus .ringw{margin-inline:auto}
 .number-control [data-direction="1"]{grid-column:3}
 .number-control .number-arrows button:hover,.number-control .number-arrows button:active{border:0;background:transparent;box-shadow:none;color:var(--ink)}
 .number-control .number-arrows svg{width:.875rem;height:.875rem}
+
+@media(min-width:721px){
+ body.nm #nv{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.5rem}
+ body.nm #nv a{flex:none;width:2.75rem;margin:0}
+ body.nt #nv{justify-content:safe center;align-items:center}
+}
 `});var pd,Ud=S(()=>{pd=`/* Palette values are shared by the landing page, reader and dashboard. */
 :root,html[data-theme="all-black"] {color-scheme:dark;--ground:#000000;--surface:#121212;--ink:#E4E4E7;--highlight:#3B82F6;--on-action:#101114}
 html[data-theme="midnight-slate"]{color-scheme:dark;--ground:#0F172A;--surface:#1E293B;--ink:#F8FAFC;--highlight:#38BDF8;--on-action:#101114}

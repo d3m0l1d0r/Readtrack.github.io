@@ -2068,3 +2068,9 @@ body.focus .ringw{margin-inline:auto}
 .number-control [data-direction="1"]{grid-column:3}
 .number-control .number-arrows button:hover,.number-control .number-arrows button:active{border:0;background:transparent;box-shadow:none;color:var(--ink)}
 .number-control .number-arrows svg{width:.875rem;height:.875rem}
+
+@media(min-width:721px){
+ body.nm #nv{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.5rem}
+ body.nm #nv a{flex:none;width:2.75rem;margin:0}
+ body.nt #nv{justify-content:safe center;align-items:center}
+}
