@@ -2063,8 +2063,8 @@ body.focus .ringw{margin-inline:auto}
 .number-control{display:inline-grid;grid-template-columns:1.75rem minmax(2.5rem,1fr) 1.75rem;align-items:center;gap:0;width:6rem;height:2.25rem;padding:0;border:0;background:transparent;border-radius:0;box-shadow:none;overflow:visible}
 .number-control input[type=number]{grid-column:2;grid-row:1;width:100%;min-width:0;height:2.25rem;padding:.25rem;font-size:.875rem}
 .number-control .number-arrows{display:contents}
-.number-control .number-arrows button{grid-row:1;width:1.75rem;height:2.25rem;min-height:2.25rem;padding:0;border-radius:8px;background:transparent;box-shadow:none;color:var(--secondary)}
+.number-control .number-arrows button{grid-row:1;width:1.75rem;height:2.25rem;min-height:2.25rem;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--secondary)}
 .number-control [data-direction="-1"]{grid-column:1}
 .number-control [data-direction="1"]{grid-column:3}
-.number-control .number-arrows button:hover{background:var(--raised);color:var(--ink)}
+.number-control .number-arrows button:hover,.number-control .number-arrows button:active{border:0;background:transparent;box-shadow:none;color:var(--ink)}
 .number-control .number-arrows svg{width:.875rem;height:.875rem}
