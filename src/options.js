@@ -1,3 +1,4 @@
+import {bookCover} from "./cover-library.js";
 import {setupNumberControls} from "./number-controls.js";
 import {setupTooltips} from "./tooltips.js";
 import {focusExperience} from "./focus-experience.js";
@@ -12,6 +13,7 @@ import { downloadMarkdown } from "./markdown.js";
 import * as store from "./storage.js";
 const $ = (s) => document.querySelector(s);
 window.readTrackHighlights = store.load;
+window.readTrackCover = bookCover;
 setupCommands(document);
 setupNumberControls(document);
 setupTooltips(document);
