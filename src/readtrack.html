@@ -499,9 +499,9 @@ ${fin && b ? `<div class="row"><label>Em que página você parou?<input id="ep" 
         let b = '';
         vals.forEach((v, i) => {
           const h = (v / mx) * 120;
-          b += `<rect x="${i * w + 1}" y="${140 - h}" width="${Math.max(w - 2, 1)}" height="${h}" rx="2" fill="var(--ac)"><title>${keys[i]}: ${v}${u}</title></rect>`;
+          b += `<rect x="${i * w + 1}" y="${140 - h}" width="${Math.max(w - 2, 1)}" height="${h}" rx="2" fill="var(--ac)" tabindex="0" role="img" aria-label="${esc(keys[i])}: ${v}${u}" data-tip-heading="${esc(keys[i])}" data-tip="${v}${u}"></rect>`;
         });
-        return `<svg viewBox="0 0 600 170" width="100%" role="img"><text x="0" y="12" font-size="11" fill="var(--mu)">máx ${mx}${u}</text>${b}<text x="0" y="162" font-size="11" fill="var(--mu)">${keys[0]}</text><text x="600" y="162" font-size="11" text-anchor="end" fill="var(--mu)">${keys[keys.length - 1]}</text></svg>`;
+        return `<svg viewBox="0 0 600 170" width="100%" role="group" aria-label="Histórico de leitura"><text x="0" y="12" font-size="11" fill="var(--mu)">máx ${mx}${u}</text>${b}<text x="0" y="162" font-size="11" fill="var(--mu)">${keys[0]}</text><text x="600" y="162" font-size="11" text-anchor="end" fill="var(--mu)">${keys[keys.length - 1]}</text></svg>`;
       }
       function vStats() {
         const rs = rstart(range),
@@ -625,7 +625,7 @@ ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${t
             k = dk(dd.getTime()),
             mi = mp[k] ? agg(mp[k]).ms / 6e4 : 0,
             lv = !mp[k] ? 0 : mi < 15 ? 1 : mi < 60 ? 2 : 3;
-          c += `<button class="cd l${lv}${calSel === k ? ' sel' : ''}" aria-pressed="${calSel===k}" aria-label="${dd.toLocaleDateString('pt-BR')}, ${lv ? Math.round(mi)+' minutos de leitura' : 'sem leitura'}" ${k===dk(Date.now())?'aria-current="date"':''} data-tip="${agg(mp[k]||[]).p} páginas · ${Math.round(mi)} min · ${(mp[k]||[]).length} sessões de Pomodoro" data-act="day" data-id="${k}"><span>${d}</span><small>${lv ? Math.round(mi)+" min" : "—"}</small></button>`;
+          c += `<button class="cd l${lv}${calSel === k ? ' sel' : ''}" aria-pressed="${calSel===k}" aria-label="${dd.toLocaleDateString('pt-BR')}, ${lv ? Math.round(mi)+' minutos de leitura' : 'sem leitura'}" ${k===dk(Date.now())?'aria-current="date"':''} data-tip-heading="${dd.toLocaleDateString('pt-BR')}" data-tip="${agg(mp[k]||[]).p} páginas · ${Math.round(mi)} min · ${(mp[k]||[]).length} sessões de Pomodoro" data-act="day" data-id="${k}"><span>${d}</span><small>${lv ? Math.round(mi)+" min" : "—"}</small></button>`;
         }
         const ds = mp[calSel],
           a = ds ? agg(ds) : null;
@@ -1075,37 +1075,6 @@ ${bTail(a)}`;
 ${g ? `<div class="mu" style="margin-top:10px">Meta da semana: ${gv} de ${g.target} h</div><div class="bar"><i style="width:${Math.min(100, Math.round((gv / g.target) * 100))}%"></i></div>` : ''}
 ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca o seu dia normal nas últimas semanas (${Math.round(base)} min).</div>` : ''}</div>`;
       }
-      /* ---- Dicas ao passar o mouse ---- */
-      const tipEl = document.createElement('div');
-      tipEl.id = 'tip';
-      document.body.appendChild(tipEl);
-      let tipT = 0,
-        tipFor = null;
-      const tipHide = () => {
-        clearTimeout(tipT);
-        tipFor = null;
-        tipEl.style.display = 'none';
-      };
-      document.addEventListener('mouseover', (e) => {
-        const t = e.target.closest ? e.target.closest('[data-tip]') : null;
-        if (t === tipFor) return;
-        tipHide();
-        if (!t) return;
-        tipFor = t;
-        tipT = setTimeout(() => {
-          if (!t.isConnected) return;
-          tipEl.textContent = t.dataset.tip;
-          tipEl.style.display = 'block';
-          const r = t.getBoundingClientRect(),
-            w = tipEl.offsetWidth,
-            h = tipEl.offsetHeight;
-          tipEl.style.left =
-            Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
-          tipEl.style.top = (r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8) + 'px';
-        }, 500);
-      });
-      document.addEventListener('click', tipHide);
-      document.addEventListener('scroll', tipHide, true);
       /* ---- Events ---- */
       document.addEventListener('click', (e) => {
         const group=e.target.closest('[data-tools]');if(group){parent.dispatchEvent(new CustomEvent('study-settings',{detail:group.dataset.tools}));return}

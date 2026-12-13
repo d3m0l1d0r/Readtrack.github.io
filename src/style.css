@@ -2037,3 +2037,9 @@ body.focus .ringw{margin-inline:auto}
  html:not([data-motion=off]) #nv a{transition:color 160ms ease,background-color 160ms ease}
  html:not([data-motion=off]) button{transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease}
 }
+
+.info-tooltip{position:fixed;z-index:var(--z-toast);width:max-content;max-width:min(19rem,calc(100vw - 1rem));max-height:calc(100dvh - 1rem);overflow:hidden;display:grid;gap:.375rem;padding:.875rem 1rem;color:var(--ink);background:color-mix(in srgb,var(--surface) 96%,transparent);backdrop-filter:blur(12px);border:1px solid var(--rule);border-radius:14px;box-shadow:0 .5rem 1.5rem #0002;pointer-events:none;font-size:.8125rem;line-height:1.6;overflow-wrap:anywhere}
+.info-tooltip strong{font-size:.875rem;font-weight:600;letter-spacing:-.01em}
+.info-tooltip span{color:var(--secondary);font-variant-numeric:tabular-nums}
+.info-tooltip[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=off]) .info-tooltip:not([hidden]){animation:readtrack-enter 140ms var(--ease)}}
