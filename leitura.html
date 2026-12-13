@@ -1258,9 +1258,11 @@ body.focus .ringw{margin-inline:auto}
 .number-arrows{display:grid;gap:.125rem;flex:none}
 .number-arrows button{padding:0;width:2.25rem;min-height:2.25rem;box-shadow:none}
 .number-arrows svg{width:1rem;height:1rem;stroke:currentColor;stroke-width:1.6;fill:none}
-.generated-cover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;background:hsl(var(--cover-hue) 24% 25%);color:#f1f2ed;border:1px solid #ffffff26;border-inline-start:5px solid #ffffff25;border-radius:4px 12px 12px 4px;aspect-ratio:2/3;min-height:8rem}
-.generated-cover>span:first-child svg{width:2rem;height:2rem;stroke:currentColor;fill:none}
-.cover-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:.75rem;line-height:1.5;overflow-wrap:anywhere}
+.book .generated-cover{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:0;background:hsl(var(--cover-hue) 22% 26%);color:#e3e8e2;border:1px solid #ffffff18;border-radius:3px 9px 9px 3px;box-shadow:none}
+.book .generated-cover::before{content:"";position:absolute;inset:0 auto 0 5px;width:1px;background:#ffffff18}
+.book .generated-cover>span{display:flex;align-items:center;justify-content:center}
+.book .generated-cover svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.4;fill:none;opacity:.85}
+.book.full .generated-cover svg{width:32px;height:32px}
 .cover-options{border:1px solid var(--rule);border-radius:12px;padding:1rem;margin:1rem 0}
 .cover-options legend{padding:0 .5rem;color:var(--secondary)}
 #cover-feedback:empty{display:none}
@@ -4078,9 +4080,11 @@ body.focus .ringw{margin-inline:auto}
 .number-arrows{display:grid;gap:.125rem;flex:none}
 .number-arrows button{padding:0;width:2.25rem;min-height:2.25rem;box-shadow:none}
 .number-arrows svg{width:1rem;height:1rem;stroke:currentColor;stroke-width:1.6;fill:none}
-.generated-cover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;background:hsl(var(--cover-hue) 24% 25%);color:#f1f2ed;border:1px solid #ffffff26;border-inline-start:5px solid #ffffff25;border-radius:4px 12px 12px 4px;aspect-ratio:2/3;min-height:8rem}
-.generated-cover>span:first-child svg{width:2rem;height:2rem;stroke:currentColor;fill:none}
-.cover-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:.75rem;line-height:1.5;overflow-wrap:anywhere}
+.book .generated-cover{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;padding:0;background:hsl(var(--cover-hue) 22% 26%);color:#e3e8e2;border:1px solid #ffffff18;border-radius:3px 9px 9px 3px;box-shadow:none}
+.book .generated-cover::before{content:"";position:absolute;inset:0 auto 0 5px;width:1px;background:#ffffff18}
+.book .generated-cover>span{display:flex;align-items:center;justify-content:center}
+.book .generated-cover svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.4;fill:none;opacity:.85}
+.book.full .generated-cover svg{width:32px;height:32px}
 .cover-options{border:1px solid var(--rule);border-radius:12px;padding:1rem;margin:1rem 0}
 .cover-options legend{padding:0 .5rem;color:var(--secondary)}
 #cover-feedback:empty{display:none}
@@ -4519,7 +4523,7 @@ html[data-theme="soft-night"]{color-scheme:dark;--ground:#1b1e20;--surface:#2428
       const bcard = (
         b,
         full,
-      ) => \`<div class="card book\${full ? ' full c' : ''}"><div class="cov\${b.cover ? '' : ' generated-cover'}" style="--cover-hue:\${[...b.title].reduce((sum,char)=>sum+char.charCodeAt(0),0)%360}">\${b.cover ? \`<img src="\${b.cover}" alt="">\` : \`<span aria-hidden="true">\${navIcons.book}</span><span class="cover-title">\${esc(b.title)}</span>\`}</div><div class="bi"><b><button data-act="\${b.kind === 'article' ? 'opena' : 'open'}" data-id="\${b.id}" style="cursor:pointer">\${esc(b.title)}</button></b><div class="mu">\${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="\${pct(b)}"><i style="width:\${pct(b)}%"></i></div>
+      ) => \`<div class="card book\${full ? ' full c' : ''}"><div class="cov\${b.cover ? '' : ' generated-cover'}" style="--cover-hue:\${[...b.title].reduce((sum,char)=>sum+char.charCodeAt(0),0)%360}">\${b.cover ? \`<img src="\${b.cover}" alt="">\` : \`<span aria-hidden="true">\${navIcons.book}</span>\`}</div><div class="bi"><b><button data-act="\${b.kind === 'article' ? 'opena' : 'open'}" data-id="\${b.id}" style="cursor:pointer">\${esc(b.title)}</button></b><div class="mu">\${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="\${pct(b)}"><i style="width:\${pct(b)}%"></i></div>
 <div class="mu">\${pct(b)}% \xB7 \${full ? \`<input class="pg" type="number" min="0" max="\${b.totalPages}" value="\${b.currentPage}" data-id="\${b.id}">\` : b.currentPage} / \${b.totalPages} p\xE1g.\${full ? ' \xB7 ' + ST[b.status] : ''}</div>
 <div class="row"><button class="sm pri" data-act="go" data-id="\${b.id}">\${full ? 'Ler' : 'Continuar leitura'}</button>\${full ? \`<button class="sm" data-act="edit" data-id="\${b.id}">Editar</button><button class="sm" data-act="hist" data-id="\${b.id}">Hist\xF3rico</button><button class="sm" data-act="del" data-id="\${b.id}">Excluir</button>\` : ''}</div></div></div>\`;
       const tile = (k, l, detail = "") =>
