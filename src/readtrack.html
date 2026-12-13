@@ -912,6 +912,7 @@ ${bTail(a)}`;
         const p = $('#pg');
         const expandedHistory=!!p.querySelector("#session-history[open]");
         p.innerHTML = focus ? vFocus() : V[cur]();
+        window.refreshReadTrackTheme?.();
         if(expandedHistory && p.querySelector("#session-history"))p.querySelector("#session-history").open=true;
         const modalBox = $('#mdl');
         modalBox.innerHTML = modal ? bform() : '';

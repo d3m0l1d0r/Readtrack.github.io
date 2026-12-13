@@ -2028,3 +2028,12 @@ body.focus .ringw{margin-inline:auto}
 @media(max-width:800px){.settings-section{grid-template-columns:1fr;gap:1rem}.settings-heading p{max-width:none}}
 @media(max-width:420px){.settings-card{padding:1rem}.setting-row{flex-wrap:wrap}.setting-row select{max-width:100%;flex:1}.settings-card .accent-options{gap:.5rem}}
 @media(prefers-reduced-motion:reduce){.setting-switch input,.setting-switch input::before{transition:none}}
+
+@keyframes readtrack-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) #pg.sw{animation:readtrack-enter 180ms var(--ease)}
+ html:not([data-motion=off]) .settings-card,
+ html:not([data-motion=off]) .session-books button{animation:readtrack-enter 180ms var(--ease)}
+ html:not([data-motion=off]) #nv a{transition:color 160ms ease,background-color 160ms ease}
+ html:not([data-motion=off]) button{transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease}
+}
