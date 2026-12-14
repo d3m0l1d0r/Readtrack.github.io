@@ -1291,6 +1291,30 @@ body.focus .ringw{margin-inline:auto}
  body.top-compact #nv .lb{display:none}
  body.top-compact #nv a{display:flex;align-items:center;justify-content:center;width:2.5rem;min-height:2.5rem;padding:.5rem;margin:0}
 }
+
+#mdl[open]{width:min(34rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);border:1px solid var(--rule);border-radius:18px;overflow:auto}
+#mdl form.registration-form{display:block;padding:0;margin:0;border:0}
+.registration-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;height:auto;min-height:4rem;padding:1rem 1.5rem;background:var(--surface);border:0}
+.registration-header h2{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-.03em}
+.registration-header button{width:2.25rem;min-height:2.25rem;padding:0;background:transparent;box-shadow:none}
+.registration-body{display:grid;gap:1.75rem;padding:1rem 1.5rem 1.5rem}
+.registration-section,.registration-body .cover-options{display:grid;gap:1rem;min-width:0;margin:0;padding:0;border:0}
+.registration-section legend,.registration-body .cover-options legend{padding:0;margin-bottom:1rem;font-size:.75rem;font-weight:500;color:var(--secondary)}
+.registration-body label{display:grid;gap:.5rem;margin:0;font-size:.875rem;line-height:1.5;min-width:0}
+.registration-body input:not([type=checkbox]):not([type=number]),.registration-body select,.registration-body textarea{width:100%;min-width:0;min-height:2.5rem;padding:.625rem .75rem;border:1px solid var(--rule);border-radius:10px;font:inherit;background:var(--ground)}
+.registration-body textarea{height:auto;min-height:7rem;resize:vertical;line-height:1.65}
+.registration-body .number-control{justify-self:start}
+.registration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.registration-body small{color:var(--secondary);font-size:.75rem}
+.registration-body input[type=file]{font-size:.75rem;overflow:hidden}
+.registration-body input[type=file]::file-selector-button{border:0;border-radius:6px;padding:.5rem .75rem;margin-inline-end:.5rem;color:var(--ink);background:var(--raised);cursor:pointer;font:inherit}
+.registration-body summary{cursor:pointer;font-size:.875rem;line-height:1.5;color:var(--secondary)}
+.registration-body details[open]>summary{margin-bottom:1rem}
+.registration-body .srcs{max-height:12rem;overflow:auto;padding:0;border:0;margin:1rem 0;display:grid;gap:.75rem}
+.registration-body .srcs .ck{display:flex;align-items:center;gap:.5rem}
+.registration-footer{position:sticky;bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:.75rem;height:auto;padding:1rem 1.5rem;background:var(--surface);border:0}
+.registration-footer button{min-height:2.5rem;padding:.5rem 1.25rem}
+@media(max-width:420px){.registration-header,.registration-footer{padding:1rem}.registration-body{padding:1rem;gap:1.5rem}.registration-grid{gap:.75rem}}
 body:has(>#startup)>:not(#startup){visibility:hidden}#startup{position:fixed;inset:0;z-index:100;background:#101412;color:#e8ece9;display:flex;align-items:center;justify-content:center;gap:.75rem;font:600 1.65rem system-ui}#startup svg{width:2.25rem;height:2.25rem;stroke:currentColor;stroke-width:2;fill:none}#startup>*{animation:brand-in .45s ease-out both}@keyframes brand-in{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){#startup>*{animation:none}}</style><script>// All three documents share the same origin. A custom event covers srcdoc
 // updates in this tab; storage events keep other tabs in sync.
 (() => {
@@ -4602,6 +4626,30 @@ body.focus .ringw{margin-inline:auto}
  body.top-compact #nv .lb{display:none}
  body.top-compact #nv a{display:flex;align-items:center;justify-content:center;width:2.5rem;min-height:2.5rem;padding:.5rem;margin:0}
 }
+
+#mdl[open]{width:min(34rem,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);border:1px solid var(--rule);border-radius:18px;overflow:auto}
+#mdl form.registration-form{display:block;padding:0;margin:0;border:0}
+.registration-header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;height:auto;min-height:4rem;padding:1rem 1.5rem;background:var(--surface);border:0}
+.registration-header h2{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-.03em}
+.registration-header button{width:2.25rem;min-height:2.25rem;padding:0;background:transparent;box-shadow:none}
+.registration-body{display:grid;gap:1.75rem;padding:1rem 1.5rem 1.5rem}
+.registration-section,.registration-body .cover-options{display:grid;gap:1rem;min-width:0;margin:0;padding:0;border:0}
+.registration-section legend,.registration-body .cover-options legend{padding:0;margin-bottom:1rem;font-size:.75rem;font-weight:500;color:var(--secondary)}
+.registration-body label{display:grid;gap:.5rem;margin:0;font-size:.875rem;line-height:1.5;min-width:0}
+.registration-body input:not([type=checkbox]):not([type=number]),.registration-body select,.registration-body textarea{width:100%;min-width:0;min-height:2.5rem;padding:.625rem .75rem;border:1px solid var(--rule);border-radius:10px;font:inherit;background:var(--ground)}
+.registration-body textarea{height:auto;min-height:7rem;resize:vertical;line-height:1.65}
+.registration-body .number-control{justify-self:start}
+.registration-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.registration-body small{color:var(--secondary);font-size:.75rem}
+.registration-body input[type=file]{font-size:.75rem;overflow:hidden}
+.registration-body input[type=file]::file-selector-button{border:0;border-radius:6px;padding:.5rem .75rem;margin-inline-end:.5rem;color:var(--ink);background:var(--raised);cursor:pointer;font:inherit}
+.registration-body summary{cursor:pointer;font-size:.875rem;line-height:1.5;color:var(--secondary)}
+.registration-body details[open]>summary{margin-bottom:1rem}
+.registration-body .srcs{max-height:12rem;overflow:auto;padding:0;border:0;margin:1rem 0;display:grid;gap:.75rem}
+.registration-body .srcs .ck{display:flex;align-items:center;gap:.5rem}
+.registration-footer{position:sticky;bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:.75rem;height:auto;padding:1rem 1.5rem;background:var(--surface);border:0}
+.registration-footer button{min-height:2.5rem;padding:.5rem 1.25rem}
+@media(max-width:420px){.registration-header,.registration-footer{padding:1rem}.registration-body{padding:1rem;gap:1.5rem}.registration-grid{gap:.75rem}}
 `});var Hd,md=S(()=>{Hd=`/* Palette values are shared by the landing page, reader and dashboard. */
 :root,html[data-theme="all-black"] {color-scheme:dark;--ground:#000000;--surface:#121212;--ink:#E4E4E7;--highlight:#3B82F6;--on-action:#101114}
 html[data-theme="midnight-slate"]{color-scheme:dark;--ground:#0F172A;--surface:#1E293B;--ink:#F8FAFC;--highlight:#38BDF8;--on-action:#101114}
@@ -5075,6 +5123,9 @@ html[data-theme="soft-night"]{color-scheme:dark;--ground:#1b1e20;--surface:#2428
           so,
         )}</select></div><div id="library-items" class="bgrid">\${libraryCards()}</div>\`;
       }
+      const registrationHeader = title => \`<header class="registration-header"><h2 id="form-title">\${title}</h2><button type="button" data-act="close" aria-label="Fechar cadastro">\${navIcons.close}</button></header>\`;
+      const registrationFooter = () => \`<footer class="registration-footer"><button type="button" data-act="close">Cancelar</button><button type="submit" class="pri">Salvar</button></footer>\`;
+      const registrationProgress = b => \`<fieldset class="registration-section"><legend>Leitura</legend><div class="registration-grid"><label>Total de p\xE1ginas<input name="total" type="number" min="1" required value="\${b.totalPages}"></label><label>P\xE1gina atual<input name="cur" type="number" min="0" value="\${b.currentPage}"></label></div><label>Status<select name="st">\${Object.entries(ST).map(([k,v])=>\`<option value="\${k}"\${b.status===k?' selected':''}>\${v}</option>\`).join('')}</select></label><details class="registration-dates"\${b.startDate||b.finishDate?' open':''}><summary>Datas de leitura</summary><div class="registration-grid"><label>In\xEDcio<input name="sd" type="date" value="\${b.startDate||''}"></label><label>Conclus\xE3o<input name="fd" type="date" value="\${b.finishDate||''}"></label></div></details></fieldset>\`;
       function bform() {
         if (mk === 'art') return aform();
         const b = editing
@@ -5088,16 +5139,8 @@ html[data-theme="soft-night"]{color-scheme:dark;--ground:#1b1e20;--surface:#2428
               finishDate: '',
               status: 'todo',
             };
-        return \`<div id="modal"><form id="bf"><b id="form-title">\${editing ? 'Editar livro' : 'Novo livro'}</b><label>T\xEDtulo<input name="title" required value="\${esc(b.title)}"></label><label>Autor<input name="author" value="\${esc(b.author)}"></label>\${categoryField(b.category)}
-<label>PDF do livro (opcional)<input name="pdf" type="file" accept="application/pdf,.pdf"></label><small id="pdf-info" role="status">\${esc(b.pdfName || '')}</small>
-<label>Total de p\xE1ginas<input name="total" type="number" min="1" required value="\${b.totalPages}"></label><label>P\xE1gina atual<input name="cur" type="number" min="0" value="\${b.currentPage}"></label>
-<label>Data de in\xEDcio<input name="sd" type="date" value="\${b.startDate || ''}"></label><label>Data de conclus\xE3o<input name="fd" type="date" value="\${b.finishDate || ''}"></label>
-<label>Status<select name="st">\${Object.entries(ST)
-          .map(([k, v]) => \`<option value="\${k}"\${b.status === k ? ' selected' : ''}>\${v}</option>\`)
-          .join(
-            '',
-          )}</select></label><fieldset class="cover-options"><legend>Capa do livro</legend><label for="cover-mode">Estilo<select id="cover-mode" name="coverMode">\${b.cover ? '<option value="current">Manter capa atual</option>' : ''}<option value="generated"\${b.coverMode==='generated'?' selected':''}>Capa simples do ReadTrack</option><option value="custom"\${b.coverMode==='custom'?' selected':''}>Escolher uma imagem</option><option value="pdf"\${b.coverMode==='pdf'?' selected':''}>Usar primeira p\xE1gina do PDF</option></select></label><label id="cover-upload"\${b.coverMode==='custom'?'':' hidden'}>Imagem da capa<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="cover-feedback" role="status"></p></fieldset>
-<div class="row"><button class="pri">Salvar</button><button type="button" data-act="close">Cancelar</button></div></form></div>\`;
+        return \`<div id="modal"><form id="bf" class="registration-form">\${registrationHeader(editing?'Editar livro':'Novo livro')}<div class="registration-body"><fieldset class="registration-section"><legend>Sobre o livro</legend><label>T\xEDtulo<input name="title" required value="\${esc(b.title)}" placeholder="Nome do livro"></label><label>Autor<input name="author" value="\${esc(b.author)}" placeholder="Nome do autor"></label>\${categoryField(b.category)}</fieldset><fieldset class="registration-section"><legend>Arquivo</legend><label class="registration-upload">PDF do livro <small>Opcional</small><input name="pdf" type="file" accept="application/pdf,.pdf"></label><small id="pdf-info" role="status">\${esc(b.pdfName||'')}</small></fieldset><fieldset class="cover-options"><legend>Capa do livro</legend><label for="cover-mode">Estilo<select id="cover-mode" name="coverMode">\${b.cover ? '<option value="current">Manter capa atual</option>' : ''}<option value="generated"\${b.coverMode==='generated'?' selected':''}>Capa simples do ReadTrack</option><option value="custom"\${b.coverMode==='custom'?' selected':''}>Escolher uma imagem</option><option value="pdf"\${b.coverMode==='pdf'?' selected':''}>Usar primeira p\xE1gina do PDF</option></select></label><label id="cover-upload"\${b.coverMode==='custom'?'':' hidden'}>Imagem da capa<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="cover-feedback" role="status"></p></fieldset>
+\${registrationProgress(b)}</div>\${registrationFooter()}</form></div>\`;
       }
       // Sess\xF5es de leitura e Pomodoro (telas)
       function tview() {
@@ -5411,17 +5454,7 @@ html[data-theme="soft-night"]{color-scheme:dark;--ground:#1b1e20;--surface:#2428
                 status: 'todo',
               },
           cats = [...new Set(S.articles.map((x) => (x.category || '').trim()).filter(Boolean))];
-        return \`<div id="modal"><form id="bf" data-k="art"><b>\${editing ? 'Editar artigo' : 'Novo artigo'}</b><label>T\xEDtulo do artigo<input name="title" required value="\${esc(b.title)}"></label>
-\${categoryField(b.category)}
-<fieldset class="srcs"><legend>Livros de origem</legend>\${S.books.length ? S.books.map((x) => \`<label class="ck"><input type="checkbox" name="src" value="\${x.id}"\${(b.sources || []).includes(x.id) ? ' checked' : ''}> \${esc(x.title)}</label>\`).join('') : '<span class="mu">Cadastre livros na biblioteca para vincul\xE1-los aqui.</span>'}</fieldset>
-<label>Outras fontes (opcional, separe por v\xEDrgula)<input name="osrc" placeholder="Ex.: IA, curso, aula" value="\${esc(b.otherSources || '')}"></label>
-<label>Resumo<textarea name="sum" rows="4" placeholder="Do que trata este artigo?">\${esc(b.summary || '')}</textarea></label>
-<label>Total de p\xE1ginas<input name="total" type="number" min="1" required value="\${b.totalPages}"></label><label>P\xE1gina atual<input name="cur" type="number" min="0" value="\${b.currentPage}"></label>
-<label>Data de in\xEDcio<input name="sd" type="date" value="\${b.startDate || ''}"></label><label>Data de conclus\xE3o<input name="fd" type="date" value="\${b.finishDate || ''}"></label>
-<label>Status<select name="st">\${Object.entries(ST)
-          .map(([k, v]) => \`<option value="\${k}"\${b.status === k ? ' selected' : ''}>\${v}</option>\`)
-          .join('')}</select></label>
-<div class="row"><button class="pri">Salvar</button><button type="button" data-act="close">Cancelar</button></div></form></div>\`;
+        return \`<div id="modal"><form id="bf" class="registration-form" data-k="art">\${registrationHeader(editing?'Editar artigo':'Novo artigo')}<div class="registration-body"><fieldset class="registration-section"><legend>Sobre o artigo</legend><label>T\xEDtulo<input name="title" required value="\${esc(b.title)}" placeholder="Nome do artigo"></label>\${categoryField(b.category)}<label>Resumo<textarea name="sum" rows="4" placeholder="Ideias principais do artigo">\${esc(b.summary||'')}</textarea></label></fieldset><details class="registration-sources"\${(b.sources||[]).length||b.otherSources?' open':''}><summary>Fontes e livros de origem <small>Opcional</small></summary><fieldset class="srcs"><legend class="sr-only">Livros de origem</legend>\${S.books.length?S.books.map(x=>\`<label class="ck"><input type="checkbox" name="src" value="\${esc(x.id)}"\${(b.sources||[]).includes(x.id)?' checked':''}>\${esc(x.title)}</label>\`).join(''):'<p class="mu">Nenhum livro cadastrado.</p>'}</fieldset><label>Outras fontes<input name="osrc" value="\${esc(b.otherSources||'')}" placeholder="Separe as fontes por v\xEDrgula"></label></details>\${registrationProgress(b)}</div>\${registrationFooter()}</form></div>\`;
       }
       function gval(g) {
         const now = Date.now(),

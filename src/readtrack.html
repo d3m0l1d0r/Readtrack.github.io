@@ -438,6 +438,9 @@ ${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doi
           so,
         )}</select></div><div id="library-items" class="bgrid">${libraryCards()}</div>`;
       }
+      const registrationHeader = title => `<header class="registration-header"><h2 id="form-title">${title}</h2><button type="button" data-act="close" aria-label="Fechar cadastro">${navIcons.close}</button></header>`;
+      const registrationFooter = () => `<footer class="registration-footer"><button type="button" data-act="close">Cancelar</button><button type="submit" class="pri">Salvar</button></footer>`;
+      const registrationProgress = b => `<fieldset class="registration-section"><legend>Leitura</legend><div class="registration-grid"><label>Total de páginas<input name="total" type="number" min="1" required value="${b.totalPages}"></label><label>Página atual<input name="cur" type="number" min="0" value="${b.currentPage}"></label></div><label>Status<select name="st">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${b.status===k?' selected':''}>${v}</option>`).join('')}</select></label><details class="registration-dates"${b.startDate||b.finishDate?' open':''}><summary>Datas de leitura</summary><div class="registration-grid"><label>Início<input name="sd" type="date" value="${b.startDate||''}"></label><label>Conclusão<input name="fd" type="date" value="${b.finishDate||''}"></label></div></details></fieldset>`;
       function bform() {
         if (mk === 'art') return aform();
         const b = editing
@@ -451,16 +454,8 @@ ${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doi
               finishDate: '',
               status: 'todo',
             };
-        return `<div id="modal"><form id="bf"><b id="form-title">${editing ? 'Editar livro' : 'Novo livro'}</b><label>Título<input name="title" required value="${esc(b.title)}"></label><label>Autor<input name="author" value="${esc(b.author)}"></label>${categoryField(b.category)}
-<label>PDF do livro (opcional)<input name="pdf" type="file" accept="application/pdf,.pdf"></label><small id="pdf-info" role="status">${esc(b.pdfName || '')}</small>
-<label>Total de páginas<input name="total" type="number" min="1" required value="${b.totalPages}"></label><label>Página atual<input name="cur" type="number" min="0" value="${b.currentPage}"></label>
-<label>Data de início<input name="sd" type="date" value="${b.startDate || ''}"></label><label>Data de conclusão<input name="fd" type="date" value="${b.finishDate || ''}"></label>
-<label>Status<select name="st">${Object.entries(ST)
-          .map(([k, v]) => `<option value="${k}"${b.status === k ? ' selected' : ''}>${v}</option>`)
-          .join(
-            '',
-          )}</select></label><fieldset class="cover-options"><legend>Capa do livro</legend><label for="cover-mode">Estilo<select id="cover-mode" name="coverMode">${b.cover ? '<option value="current">Manter capa atual</option>' : ''}<option value="generated"${b.coverMode==='generated'?' selected':''}>Capa simples do ReadTrack</option><option value="custom"${b.coverMode==='custom'?' selected':''}>Escolher uma imagem</option><option value="pdf"${b.coverMode==='pdf'?' selected':''}>Usar primeira página do PDF</option></select></label><label id="cover-upload"${b.coverMode==='custom'?'':' hidden'}>Imagem da capa<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="cover-feedback" role="status"></p></fieldset>
-<div class="row"><button class="pri">Salvar</button><button type="button" data-act="close">Cancelar</button></div></form></div>`;
+        return `<div id="modal"><form id="bf" class="registration-form">${registrationHeader(editing?'Editar livro':'Novo livro')}<div class="registration-body"><fieldset class="registration-section"><legend>Sobre o livro</legend><label>Título<input name="title" required value="${esc(b.title)}" placeholder="Nome do livro"></label><label>Autor<input name="author" value="${esc(b.author)}" placeholder="Nome do autor"></label>${categoryField(b.category)}</fieldset><fieldset class="registration-section"><legend>Arquivo</legend><label class="registration-upload">PDF do livro <small>Opcional</small><input name="pdf" type="file" accept="application/pdf,.pdf"></label><small id="pdf-info" role="status">${esc(b.pdfName||'')}</small></fieldset><fieldset class="cover-options"><legend>Capa do livro</legend><label for="cover-mode">Estilo<select id="cover-mode" name="coverMode">${b.cover ? '<option value="current">Manter capa atual</option>' : ''}<option value="generated"${b.coverMode==='generated'?' selected':''}>Capa simples do ReadTrack</option><option value="custom"${b.coverMode==='custom'?' selected':''}>Escolher uma imagem</option><option value="pdf"${b.coverMode==='pdf'?' selected':''}>Usar primeira página do PDF</option></select></label><label id="cover-upload"${b.coverMode==='custom'?'':' hidden'}>Imagem da capa<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="cover-feedback" role="status"></p></fieldset>
+${registrationProgress(b)}</div>${registrationFooter()}</form></div>`;
       }
       // Sessões de leitura e Pomodoro (telas)
       function tview() {
@@ -774,17 +769,7 @@ ${bTail(a)}`;
                 status: 'todo',
               },
           cats = [...new Set(S.articles.map((x) => (x.category || '').trim()).filter(Boolean))];
-        return `<div id="modal"><form id="bf" data-k="art"><b>${editing ? 'Editar artigo' : 'Novo artigo'}</b><label>Título do artigo<input name="title" required value="${esc(b.title)}"></label>
-${categoryField(b.category)}
-<fieldset class="srcs"><legend>Livros de origem</legend>${S.books.length ? S.books.map((x) => `<label class="ck"><input type="checkbox" name="src" value="${x.id}"${(b.sources || []).includes(x.id) ? ' checked' : ''}> ${esc(x.title)}</label>`).join('') : '<span class="mu">Cadastre livros na biblioteca para vinculá-los aqui.</span>'}</fieldset>
-<label>Outras fontes (opcional, separe por vírgula)<input name="osrc" placeholder="Ex.: IA, curso, aula" value="${esc(b.otherSources || '')}"></label>
-<label>Resumo<textarea name="sum" rows="4" placeholder="Do que trata este artigo?">${esc(b.summary || '')}</textarea></label>
-<label>Total de páginas<input name="total" type="number" min="1" required value="${b.totalPages}"></label><label>Página atual<input name="cur" type="number" min="0" value="${b.currentPage}"></label>
-<label>Data de início<input name="sd" type="date" value="${b.startDate || ''}"></label><label>Data de conclusão<input name="fd" type="date" value="${b.finishDate || ''}"></label>
-<label>Status<select name="st">${Object.entries(ST)
-          .map(([k, v]) => `<option value="${k}"${b.status === k ? ' selected' : ''}>${v}</option>`)
-          .join('')}</select></label>
-<div class="row"><button class="pri">Salvar</button><button type="button" data-act="close">Cancelar</button></div></form></div>`;
+        return `<div id="modal"><form id="bf" class="registration-form" data-k="art">${registrationHeader(editing?'Editar artigo':'Novo artigo')}<div class="registration-body"><fieldset class="registration-section"><legend>Sobre o artigo</legend><label>Título<input name="title" required value="${esc(b.title)}" placeholder="Nome do artigo"></label>${categoryField(b.category)}<label>Resumo<textarea name="sum" rows="4" placeholder="Ideias principais do artigo">${esc(b.summary||'')}</textarea></label></fieldset><details class="registration-sources"${(b.sources||[]).length||b.otherSources?' open':''}><summary>Fontes e livros de origem <small>Opcional</small></summary><fieldset class="srcs"><legend class="sr-only">Livros de origem</legend>${S.books.length?S.books.map(x=>`<label class="ck"><input type="checkbox" name="src" value="${esc(x.id)}"${(b.sources||[]).includes(x.id)?' checked':''}>${esc(x.title)}</label>`).join(''):'<p class="mu">Nenhum livro cadastrado.</p>'}</fieldset><label>Outras fontes<input name="osrc" value="${esc(b.otherSources||'')}" placeholder="Separe as fontes por vírgula"></label></details>${registrationProgress(b)}</div>${registrationFooter()}</form></div>`;
       }
       function gval(g) {
         const now = Date.now(),
