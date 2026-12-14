@@ -1,3 +1,4 @@
+import {categories} from "./categories.js";
 import {bookCover} from "./cover-library.js";
 import {setupNumberControls} from "./number-controls.js";
 import {setupTooltips} from "./tooltips.js";
@@ -14,6 +15,7 @@ import * as store from "./storage.js";
 const $ = (s) => document.querySelector(s);
 window.readTrackHighlights = store.load;
 window.readTrackCover = bookCover;
+window.readTrackCategories = categories;
 setupCommands(document);
 setupNumberControls(document);
 setupTooltips(document);

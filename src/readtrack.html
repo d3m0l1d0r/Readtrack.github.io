@@ -51,6 +51,7 @@
         if (r) S = Object.assign(S, JSON.parse(r));
         T = JSON.parse(parent.records.getItem(TK));
       } catch (e) {}
+      S.articles = S.articles.map(article=>({...article,kind:"article"}));
       const save = () => {
           try {
             parent.records.setItem(KEY, JSON.stringify(S));
@@ -382,9 +383,9 @@
       const bcard = (
         b,
         full,
-      ) => `<div class="card book${full ? ' full c' : ''}"><div class="cov${b.cover ? '' : ' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover ? `<img src="${b.cover}" alt="">` : `<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</div><div class="bi"><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${b.id}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
+      ) => `<div class="card book${full ? ' full c' : ''}"><div class="cov${b.cover ? '' : ' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover ? `<img src="${b.cover}" alt="">` : `<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</div><div class="bi"><small class="document-kind">${b.kind==='article'?'Artigo':'Livro'}${b.category?' · '+esc(b.category):''}</small><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${b.id}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
 <div class="mu">${pct(b)}% · ${full ? `<input class="pg" type="number" min="0" max="${b.totalPages}" value="${b.currentPage}" data-id="${b.id}">` : b.currentPage} / ${b.totalPages} pág.${full ? ' · ' + ST[b.status] : ''}</div>
-<div class="row"><button class="sm pri" data-act="go" data-id="${b.id}">${full ? 'Ler' : 'Continuar leitura'}</button>${full ? `<button class="sm" data-act="edit" data-id="${b.id}">Editar</button><button class="sm" data-act="hist" data-id="${b.id}">Histórico</button><button class="sm" data-act="del" data-id="${b.id}">Excluir</button>` : ''}</div></div></div>`;
+<div class="row"><button class="sm pri" data-act="go" data-id="${b.id}">${full ? 'Ler' : 'Continuar leitura'}</button>${full ? `<button class="sm" data-act="${b.kind==='article'?'edita':'edit'}" data-id="${b.id}">Editar</button><button class="sm" data-act="hist" data-id="${b.id}">Histórico</button><button class="sm" data-act="del" data-id="${b.id}">Excluir</button>` : ''}</div></div></div>`;
       const tile = (k, l, detail = "") =>
         `<div class="card tl"><div class="mu">${l}</div><div class="k">${k}</div>${detail ? `<small>${detail}</small>` : ""}</div>`;
       // Visão geral
@@ -409,11 +410,11 @@ ${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doi
           : so === 'title'
             ? l.slice().sort((a, b) => a.title.localeCompare(b.title))
             : l.slice().sort((a, b) => pct(b) - pct(a));
-      const blist = () =>
-        sortL(fl())
-          .map((b) => bcard(b, true))
-          .join('') ||
-        '<div class="card mu">Nenhum livro encontrado. Adicione um livro ou ajuste os filtros.</div>';
+      const categoryField = value => `<label>Categoria<select name="cat" required><option value="" disabled${!value?' selected':''}>Escolha uma categoria</option>${value&&!parent.readTrackCategories.includes(value)?`<option value="" selected disabled>${esc(value)} · escolha uma categoria</option>`:''}${parent.readTrackCategories.map(category=>`<option value="${esc(category)}"${category===value?' selected':''}>${esc(category)}</option>`).join('')}</select></label>`;
+      const libraryCards = () => {
+        const items=[...(lt==='art'?[]:fl()),...(lt==='book'?[]:fa().map(article=>({...article,kind:'article'})))];
+        return sortL(items).map(item=>bcard(item,true)).join('') || '<p class="card mu">Nenhuma leitura encontrada. Adicione um livro ou artigo ou ajuste os filtros.</p>';
+      };
       function vLib() {
         const o = (a, v) =>
           a
@@ -427,13 +428,7 @@ ${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doi
           tabs = KINDS.map(
             ([k, t]) =>
               `<button class="tb${lt === k ? ' on' : ''}" data-act="lt" data-id="${k}">${t}<span>${cnt[k]}</span></button>`,
-          ).join(''),
-          books = showB
-            ? `${lt === 'all' ? '<h3> Livros</h3>' : ''}<div id="bl" class="bgrid">${blist()}</div>`
-            : '',
-          arts = showA
-            ? `${lt === 'all' ? '<h3> Artigos</h3>' : ''}<div id="al" class="arts">${alist()}</div>`
-            : '';
+          ).join('');
         return `<h2>Biblioteca</h2><div class="tabs">${tabs}</div><div class="row">${showB ? '<button class="pri" data-act="add">+ Livro</button>' : ''}${showA ? '<button class="pri" data-act="adda">+ Artigo</button>' : ''}<label class="sr-only" for="q">Buscar na biblioteca</label><input id="q" placeholder="Buscar título, autor ou categoria" value="${esc(q)}" style="flex:1;min-width:160px"><label class="sr-only" for="fs">Filtrar por status</label><select id="fs"><option value="">Todos os status</option>${o(Object.entries(ST), fs)}</select><label class="sr-only" for="so">Ordenar biblioteca</label><select id="so">${o(
           [
             ['rec', 'Mais recentes'],
@@ -441,7 +436,7 @@ ${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doi
             ['prog', 'Progresso'],
           ],
           so,
-        )}</select></div>${books}${arts}`;
+        )}</select></div><div id="library-items" class="bgrid">${libraryCards()}</div>`;
       }
       function bform() {
         if (mk === 'art') return aform();
@@ -456,7 +451,7 @@ ${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doi
               finishDate: '',
               status: 'todo',
             };
-        return `<div id="modal"><form id="bf"><b id="form-title">${editing ? 'Editar livro' : 'Novo livro'}</b><label>Título<input name="title" required value="${esc(b.title)}"></label><label>Autor<input name="author" value="${esc(b.author)}"></label><label>Categoria<input name="cat" list="cats" autocomplete="off" value="${esc(b.category || '')}"><datalist id="cats">${[...new Set(S.books.map((x) => (x.category || '').trim()).filter(Boolean))].map((c) => `<option value="${esc(c)}">`).join('')}</datalist></label>
+        return `<div id="modal"><form id="bf"><b id="form-title">${editing ? 'Editar livro' : 'Novo livro'}</b><label>Título<input name="title" required value="${esc(b.title)}"></label><label>Autor<input name="author" value="${esc(b.author)}"></label>${categoryField(b.category)}
 <label>PDF do livro (opcional)<input name="pdf" type="file" accept="application/pdf,.pdf"></label><small id="pdf-info" role="status">${esc(b.pdfName || '')}</small>
 <label>Total de páginas<input name="total" type="number" min="1" required value="${b.totalPages}"></label><label>Página atual<input name="cur" type="number" min="0" value="${b.currentPage}"></label>
 <label>Data de início<input name="sd" type="date" value="${b.startDate || ''}"></label><label>Data de conclusão<input name="fd" type="date" value="${b.finishDate || ''}"></label>
@@ -481,7 +476,7 @@ ${fin && b ? `<div class="row"><label>Em que página você parou?<input id="ep" 
           (b) => b.status !== 'done' && b.status !== 'dropped',
         );
         if (!op.some(book=>book.id===sel)) sel=op[0]?.id || '';
-        return `<div class="card session-picker">${op.length ? `<fieldset><legend>Escolha sua leitura</legend><div class="session-books">${op.map(book=>`<button type="button" data-act="choose-reading" data-id="${esc(book.id)}" aria-pressed="${sel===book.id}"><strong>${esc(book.title)}</strong>${book.author ? `<span>${esc(book.author)}</span>` : ''}<small>Página ${book.currentPage} · ${pct(book)}%</small></button>`).join('')}</div></fieldset><div class="row"><button class="pri" data-act="start">Começar sessão</button><button data-act="free">Pomodoro livre</button></div>` : '<p class="mu">Cadastre um livro na biblioteca para iniciar uma sessão.</p>'}</div>`;
+        return `<div class="card session-picker">${op.length ? `<fieldset><legend>Escolha sua leitura</legend><div class="session-books">${op.map(book=>`<button type="button" data-act="choose-reading" data-id="${esc(book.id)}" aria-pressed="${sel===book.id}"><strong>${esc(book.title)}</strong>${book.author ? `<span>${esc(book.author)}</span>` : ''}<small>${esc(book.category||'Sem categoria')}</small><small>Página ${book.currentPage} · ${pct(book)}%</small></button>`).join('')}</div></fieldset><div class="row"><button class="pri" data-act="start">Começar sessão</button><button data-act="free">Pomodoro livre</button></div>` : '<p class="mu">Cadastre um livro na biblioteca para iniciar uma sessão.</p>'}</div>`;
 
       }
       function pset() {
@@ -630,7 +625,7 @@ ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${t
         const ds = mp[calSel],
           a = ds ? agg(ds) : null;
         return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 8px"><button class="sm" data-act="cw">${cw ? 'Ver mês' : 'Ver semana'}</button><button aria-label="Período anterior" class="sm" data-act="cp">‹</button><b>${calM.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b><button aria-label="Próximo período" class="sm" data-act="cn">›</button></div><div class="cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((x) => `<span class="mu">${x}</span>`).join('')}${c}</div><div class="calendar-legend" aria-label="Tempo de leitura por dia">${[[0,'Sem leitura'],[1,'Pouco · até 14 min'],[2,'Médio · 15–59 min'],[3,'Muito · 60 min ou mais']].map(([level,label])=>`<span><i class="calendar-key level-${level}" aria-hidden="true"></i>${label}</span>`).join('')}</div>
-${calSel ? `<div style="margin-top:10px"><b>${calSel.split('-').reverse().join('/')}</b>: ${a ? `${fmtT(a.ms)} · ${a.n} sessões · ${a.p} páginas · ${[...new Set(ds.map((x) => (S.books.find((b) => b.id === x.bookId) || {}).title).filter(Boolean))].map(esc).join(', ')}` : '<span class="mu">Sem leitura neste dia.</span>'}</div>` : '<div class="mu" style="margin-top:8px">Toque em um dia para ver os detalhes.</div>'}</div>`;
+${calSel ? `<div style="margin-top:10px"><b>${calSel.split('-').reverse().join('/')}</b>: ${a ? `${fmtT(a.ms)} · ${a.n} sessões · ${a.p} páginas · ${[...new Set(ds.map((x) => (findItem(x.bookId) || {}).title).filter(Boolean))].map(esc).join(', ')}` : '<span class="mu">Sem leitura neste dia.</span>'}</div>` : '<div class="mu" style="margin-top:8px">Toque em um dia para ver os detalhes.</div>'}</div>`;
       }
       function vHist() {
         const rs = rstart(range),
@@ -738,16 +733,6 @@ ${calSel ? `<div style="margin-top:10px"><b>${calSel.split('-').reverse().join('
           .filter(Boolean)
           .map((t) => `<span class="chip">${esc(t)}</span>`)
           .join('');
-      const aKick = (a) => esc([a.category, ST[a.status]].filter(Boolean).join(' · '));
-      const acard = (a) => {
-        const sm = a.summary || '';
-        return `<article class="art" data-st="${a.status}">
-<div class="art-k">${aKick(a)}</div>
-<h3 class="art-t"><button data-act="opena" data-id="${a.id}">${esc(a.title)}</button></h3>
-${sm ? `<p class="art-s">${esc(sm.slice(0, 220))}${sm.length > 220 ? '…' : ''}</p>` : ''}
-${srcChips(a) ? `<div class="art-src">Baseado em ${srcChips(a)}</div>` : ''}
-<div class="art-f"><div class="bar"><i style="width:${pct(a)}%"></i></div><span class="mu">${pct(a)}% · ${a.currentPage}/${a.totalPages} pág.</span><button class="sm pri" data-act="go" data-id="${a.id}">Ler</button></div></article>`;
-      };
       const fa = () =>
         S.articles.filter(
           (a) =>
@@ -758,11 +743,6 @@ ${srcChips(a) ? `<div class="art-src">Baseado em ${srcChips(a)}</div>` : ''}
                 .toLowerCase()
                 .includes(q.toLowerCase())),
         );
-      const alist = () =>
-        sortL(fa())
-          .map(acard)
-          .join('') ||
-        '<div class="card mu c">Nenhum artigo por aqui. Crie um a partir dos seus livros.</div>';
       function vArt() {
         const a = S.articles.find((x) => x.id === ob);
         if (!a) return vLib();
@@ -771,14 +751,10 @@ ${srcChips(a) ? `<div class="art-src">Baseado em ${srcChips(a)}</div>` : ''}
             .sort((x, y) => y.startTime - x.startTime),
           g = agg(ss);
         return `<div class="row" style="margin:0 0 12px"><button class="sm" data-nav="lib">‹ Biblioteca</button></div>
-<article class="adet c">
-<div class="art-k">${aKick(a)}</div>
-<h2 class="art-h">${esc(a.title)}</h2>
+${bcard({...a,kind:'article'},true)}
+<article class="article-reading">
 ${srcChips(a) ? `<div class="art-src">Baseado em ${srcChips(a)}</div>` : ''}
-${a.summary ? `<p class="art-sum">${esc(a.summary)}</p>` : ''}
-<div class="bar"><i style="width:${pct(a)}%"></i></div>
-<div class="mu">${pct(a)}% · <input class="pg" type="number" min="0" max="${a.totalPages}" value="${a.currentPage}" data-id="${a.id}"> / ${a.totalPages} pág.</div>
-<div class="row"><button class="sm pri" data-act="go" data-id="${a.id}">Ler</button><button class="sm" data-act="edita" data-id="${a.id}">Editar</button><button class="sm" data-act="hist" data-id="${a.id}">Histórico</button><button class="sm" data-act="del" data-id="${a.id}">Excluir</button></div></article>
+${a.summary ? `<p class="art-sum">${esc(a.summary)}</p>` : ''}</article>
 <div class="bst">${tile(g.p, 'Páginas em sessões')}${tile(fmtT(g.ms), 'Tempo de leitura')}${tile(g.n, 'Sessões')}${tile(esc(a.category || '–'), 'Categoria')}</div>
 ${bTail(a)}`;
       }
@@ -799,7 +775,7 @@ ${bTail(a)}`;
               },
           cats = [...new Set(S.articles.map((x) => (x.category || '').trim()).filter(Boolean))];
         return `<div id="modal"><form id="bf" data-k="art"><b>${editing ? 'Editar artigo' : 'Novo artigo'}</b><label>Título do artigo<input name="title" required value="${esc(b.title)}"></label>
-<label>Categoria<input name="cat" list="acats" autocomplete="off" value="${esc(b.category || '')}"><datalist id="acats">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></label>
+${categoryField(b.category)}
 <fieldset class="srcs"><legend>Livros de origem</legend>${S.books.length ? S.books.map((x) => `<label class="ck"><input type="checkbox" name="src" value="${x.id}"${(b.sources || []).includes(x.id) ? ' checked' : ''}> ${esc(x.title)}</label>`).join('') : '<span class="mu">Cadastre livros na biblioteca para vinculá-los aqui.</span>'}</fieldset>
 <label>Outras fontes (opcional, separe por vírgula)<input name="osrc" placeholder="Ex.: IA, curso, aula" value="${esc(b.otherSources || '')}"></label>
 <label>Resumo<textarea name="sum" rows="4" placeholder="Do que trata este artigo?">${esc(b.summary || '')}</textarea></label>
@@ -849,7 +825,7 @@ ${bTail(a)}`;
       }
       // Configurações (aparência, modo foco e dados)
       function vSet() {
-        const modes=[['lado','Lateral'],['mini','Compacta'],['topo','Topo']];
+        const modes=[['lado','Lateral'],['mini','Lateral compacta'],['topo','Topo'],['topo-mini','Topo compacto']];
         const accents=[['default','Do tema'],['blue','Azul'],['green','Verde'],['violet','Violeta'],['amber','Âmbar'],['rose','Rosa']];
         return `<div class="settings-page">
           <section class="settings-section"><div class="settings-heading"><h2>Aparência</h2><p>Seu espaço de leitura.</p></div><div class="settings-card">
@@ -899,7 +875,8 @@ ${bTail(a)}`;
       function render() {
         applyTheme();
         document.body.classList.toggle('focus', focus);
-        document.body.classList.toggle('nt', S.set.nav === 'topo');
+        document.body.classList.toggle('nt', ['topo','topo-mini'].includes(S.set.nav));
+        document.body.classList.toggle('top-compact', S.set.nav === 'topo-mini');
         document.body.classList.toggle('nm', S.set.nav === 'mini');
         $('#nv').innerHTML =
           NAV.filter(([key])=>key!=="reader" || (parent.records.getItem("reader.seen")==="true" && parent.records.getItem("reader.keepActive")==="true")).map(
@@ -1414,8 +1391,7 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
             const e = $(id);
             if (e) e.innerHTML = h;
           };
-          put('#bl', blist());
-          put('#al', alist());
+          put('#library-items', libraryCards());
         }
       });
       document.addEventListener('submit', async (e) => {
@@ -1483,6 +1459,7 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
             otherSources: g('osrc').trim(),
             summary: g('sum').trim(),
           });
+        if(!parent.readTrackCategories.includes(d.category))return;
         const list = isA ? S.articles : S.books,
           o = editing ? list.find((b) => b.id === editing) : null;
         if(attached){

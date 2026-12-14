@@ -2076,3 +2076,10 @@ body.focus .ringw{margin-inline:auto}
  body.nm #nv a{flex:none;width:2.75rem;margin:0}
  body.nt #nv{justify-content:safe center;align-items:center}
 }
+
+.document-kind{display:block;color:var(--secondary);font-size:.6875rem;line-height:1.5;margin-bottom:.5rem}
+@media(min-width:721px){
+ body.top-compact #nv{justify-content:safe center;gap:.75rem;padding:.5rem 1rem}
+ body.top-compact #nv .lb{display:none}
+ body.top-compact #nv a{display:flex;align-items:center;justify-content:center;width:2.5rem;min-height:2.5rem;padding:.5rem;margin:0}
+}

@@ -153,7 +153,7 @@ const bookView = V.book,
 V.book = () => readingActions(findItem(ob)) + bookView();
 
 V.dash = () => {
-  const last = S.books
+  const last = [...S.books,...S.articles]
     .filter((b) => b.lastReadAt)
     .sort((a, b) => b.lastReadAt - a.lastReadAt)[0];
   return dashView(last?'<section class="last"><h3>Última leitura</h3>'+bcard(last,false)+'</section>':'');
