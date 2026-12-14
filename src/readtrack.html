@@ -181,11 +181,12 @@
         rf = '',
         rt = '',
         eg = '';
+      const nonnegative = value => Number.isFinite(Number(value)) ? Math.max(0,Number(value)) : 0;
       const agg = (l) => ({
-        p: l.reduce((a, s) => a + s.pagesRead, 0),
-        ms: l.reduce((a, s) => a + s.duration, 0),
+        p: l.reduce((a, s) => a + nonnegative(s.pagesRead), 0),
+        ms: l.reduce((a, s) => a + nonnegative(s.duration), 0),
         n: l.length,
-        c: l.reduce((a, s) => a + (s.pomodoroCycles || 0), 0),
+        c: l.reduce((a, s) => a + nonnegative(s.pomodoroCycles), 0),
       });
       const bkey = (t, g) => {
         const d = new Date(t);
@@ -383,7 +384,7 @@
       const bcard = (
         b,
         full,
-      ) => `<div class="card book${full ? ' full c' : ''}"><div class="cov${b.cover ? '' : ' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover ? `<img src="${b.cover}" alt="">` : `<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</div><div class="bi"><small class="document-kind">${b.kind==='article'?'Artigo':'Livro'}${b.category?' · '+esc(b.category):''}</small><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${b.id}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
+      ) => `<div class="card book${full ? ' full c' : ''}" data-kind="${b.kind==='article'?'article':'book'}" data-status="${esc(b.status)}"><div class="cov${b.cover ? '' : ' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover ? `<img src="${b.cover}" alt="">` : `<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</div><div class="bi"><small class="document-kind"><span class="document-type">${b.kind==='article'?'Artigo':'Livro'}</span>${b.category?' · '+esc(b.category):''}</small><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${b.id}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
 <div class="mu">${pct(b)}% · ${full ? `<input class="pg" type="number" min="0" max="${b.totalPages||''}" value="${b.currentPage}" data-id="${b.id}">` : b.currentPage} / ${b.totalPages||'—'} pág.${full ? ' · ' + ST[b.status] : ''}</div>
 <div class="row"><button class="sm pri" data-act="go" data-id="${b.id}">${full ? 'Ler' : 'Continuar leitura'}</button>${full ? `<button class="sm" data-act="${b.kind==='article'?'edita':'edit'}" data-id="${b.id}">Editar</button><button class="sm" data-act="hist" data-id="${b.id}">Histórico</button><button class="sm" data-act="del" data-id="${b.id}">Excluir</button>` : ''}</div></div></div>`;
       const tile = (k, l, detail = "") =>
@@ -511,10 +512,10 @@ ${fin && b ? `<div class="row"><label>Em que página você parou?<input id="ep" 
           dayP = {};
         all.forEach((s) => {
           const k = bkey(s.startTime, grp);
-          pg[k] = (pg[k] || 0) + s.pagesRead;
-          mn[k] = (mn[k] || 0) + s.duration / 60000;
+          pg[k] = (pg[k] || 0) + nonnegative(s.pagesRead);
+          mn[k] = (mn[k] || 0) + nonnegative(s.duration) / 60000;
           const x = dk(s.startTime);
-          dayP[x] = (dayP[x] || 0) + s.pagesRead;
+          dayP[x] = (dayP[x] || 0) + nonnegative(s.pagesRead);
         });
         const best = Object.entries(dayP).sort((x, y) => y[1] - x[1])[0],
           h = all.filter((s) => !hb || s.bookId === hb).sort((x, y) => y.startTime - x.startTime);
@@ -529,7 +530,7 @@ ${cdate()}<label class="sr-only" for="gp">Período da meta</label><select id="gp
           .map(([k, v]) => `<option value="${k}"${grp === k ? ' selected' : ''}>${v}</option>`)
           .join('')}</select></div>
 <div class="grid" style="margin-top:12px">${tile(a.p, 'Páginas no período')}${tile(
-          S.sessions.reduce((x, s) => x + s.pagesRead, 0),
+          S.sessions.reduce((x, s) => x + nonnegative(s.pagesRead), 0),
           'Páginas acumuladas',
         )}${tile(fmtT(a.ms), 'Tempo no período')}${tile(a.n ? fmtT(a.ms / a.n) : '–', 'Tempo médio por sessão')}
 ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${tile(a.n ? (a.p / a.n).toFixed(1) : '–', 'Páginas por sessão')}${tile((a.p / span).toFixed(1), 'Páginas por dia')}${tile(streak(), 'Dias consecutivos')}${tile(best ? best[1] : '–', 'Melhor dia', best ? 'páginas · '+best[0].split('-').reverse().join('/') : '')}${tile(a.c, 'Ciclos Pomodoro')}${tile(bestStreak(), 'Maior sequência')}${tile(S.goals.filter((g) => g.manual || gval(g) >= g.target).length, 'Metas concluídas')}</div>
@@ -924,8 +925,8 @@ ${bTail(a)}`;
         S.sessions.forEach((s) => {
           const k = dk(s.startTime),
             x = by[k] || (by[k] = { ms: 0, p: 0 });
-          x.ms += s.duration;
-          x.p += s.pagesRead;
+          x.ms += nonnegative(s.duration);
+          x.p += nonnegative(s.pagesRead);
         });
         const cm = (m) =>
             m < 1
@@ -949,14 +950,14 @@ ${bTail(a)}`;
             t: wo === 0 && i === ix,
           };
         });
-        const tms = days.reduce((a, x) => a + x.ms, 0),
-          tp = days.reduce((a, x) => a + x.p, 0),
-          rd = days.filter((x) => x.ms > 0 || x.p > 0).length,
+        const tms = days.filter(x=>!x.f).reduce((a, x) => a + x.ms, 0),
+          tp = days.filter(x=>!x.f).reduce((a, x) => a + x.p, 0),
+          rd = days.filter((x) => !x.f && (x.ms > 0 || x.p > 0)).length,
           el = wo === 0 ? ix + 1 : 7,
           tmin = tms / 6e4,
           avg = tmin / el;
         let lw = 0;
-        for (let i = 0; i <= ix; i++) {
+        for (let i = 0; i < el; i++) {
           const x = by[dk(at(i - 7).getTime())];
           if (x) lw += x.ms;
         }
@@ -969,11 +970,10 @@ ${bTail(a)}`;
         let bm = 0;
         if (av > 0)
           S.sessions.forEach((s) => {
-            if (s.startTime >= st0 && s.startTime < M0) bm += s.duration;
+            if (s.startTime >= st0 && s.startTime < M0) bm += nonnegative(s.duration);
           });
         const base = av > 0 ? bm / 6e4 / av : 0;
-        const vb = wo === 0 ? 'está lendo' : 'leu',
-          ref = wo === 0 ? 'nas últimas semanas' : 'nas 4 semanas anteriores',
+        const ref = wo === 0 ? 'nas últimas semanas' : 'nas 4 semanas anteriores',
           fk = new Date(fd.getFullYear(), fd.getMonth(), fd.getDate() - ((fd.getDay() + 6) % 7)).getTime(),
           canPrev = S.sessions.length > 0 && M0 > fk,
           fm = (d) => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', ''),
@@ -987,14 +987,13 @@ ${bTail(a)}`;
             s: wo === 0 ? 'Uma sessão curta hoje já começa o seu mapa.' : 'Nenhuma sessão registrada nessa semana.',
           };
         else if (base > 0) {
-          const r = avg / base,
-            need = Math.ceil(base * el - tmin);
+          const r = avg / base;
           v =
             r >= 1.15
               ? {
                   c: 'strong',
                   t: 'Semana forte',
-                  s: `Você ${vb} ${Math.round((r - 1) * 100)}% a mais por dia do que ${ref}.`,
+                  s: `Média de ${Math.round(avg)} min por dia, ${Math.round(avg-base)} min acima da média ${ref}.`,
                 }
               : r >= 0.85
                 ? {
@@ -1005,7 +1004,7 @@ ${bTail(a)}`;
                 : {
                     c: r >= 0.5 ? 'low' : 'weak',
                     t: r >= 0.5 ? 'Semana abaixo do seu ritmo' : 'Semana fraca',
-                    s: `Você ${vb} ${Math.round((1 - r) * 100)}% a menos por dia do que ${ref}.${wo === 0 && need > 0 ? ` Faltam ${need} min para voltar ao seu ritmo.` : ''}`,
+                    s: `Média de ${Math.round(avg)} min por dia, ${Math.round(base-avg)} min abaixo da média ${ref}.`,
                   };
         } else
           v =
@@ -1026,6 +1025,8 @@ ${bTail(a)}`;
                     t: 'Semana leve',
                     s: `Média de ${Math.round(avg)} min por dia. Ainda não há semanas anteriores para comparar.`,
                   };
+        const difference=tms-lw;
+        const comparison=lw>0?(Math.abs(difference)<30000?"Mesmo tempo":(difference>0?"+":"−")+fmtT(Math.abs(difference))):"Sem base anterior";
         const mx = Math.max(45, ...days.map((x) => x.m), Math.round(base * 1.5)),
           col = (x) =>
             `<button class="wd${x.t ? ' today' : ''}" data-act="wkd" data-id="${x.k}"${x.f ? ' disabled' : ''} data-tip="${x.p} páginas · ${x.m} min · ${S.sessions.filter(s=>dk(s.startTime)===x.k).length} sessões de Pomodoro" aria-label="${x.n} ${x.d}: ${x.m} minutos, ${x.p} páginas"><span class="wv">${x.f ? '' : cm(x.m)}</span><span class="wt"><i style="height:${x.f || !x.ms ? 0 : Math.max(4, Math.min(100, (x.m / mx) * 100))}%"></i>${base > 0 ? `<em style="bottom:${Math.min(100, (base / mx) * 100)}%"></em>` : ''}</span><span>${x.n}</span><span class="mu">${x.d}</span></button>`,
@@ -1033,7 +1034,7 @@ ${bTail(a)}`;
           gv = g ? +(tms / 36e5).toFixed(1) : 0;
         return `<div class="card wk"><div class="wkn"><button class="sm" data-act="wp"${canPrev ? '' : ' disabled'} aria-label="Semana anterior">‹</button><b>${lbl}</b>${wo >= -1 ? `<span class="mu">${rng}</span>` : ''}<button class="sm" data-act="wn"${wo < 0 ? '' : ' disabled'} aria-label="Próxima semana">›</button>${wo < 0 ? '<button class="sm" data-act="w0">Esta semana</button>' : ''}</div><div class="wkh"><div><div class="wkt" data-tip="${base > 0 ? `A linha pontilhada nas barras marca o seu dia normal (${Math.round(base)} min).\n` : ''}Compara a sua média por dia nesta semana com a das últimas 4 semanas."><span class="dot ${v.c}"></span>${v.t}</div><div class="mu">${v.s}</div></div><span class="badge">Leu em ${rd} de ${el} ${el > 1 ? 'dias' : 'dia'}</span></div>
 <div class="wkg">${days.map(col).join('')}</div>
-<div class="ws"><div><b>${fmtT(tms)}</b><span class="mu">lidos na semana</span></div><div><b>${tp}</b><span class="mu">páginas</span></div><div><b>${fmtT(tms / el)}</b><span class="mu">${wo === 0 ? 'por dia, até hoje' : 'por dia'}</span></div><div><b>${lw > 0 ? (tms >= lw ? '+' : '') + Math.round(((tms - lw) / lw) * 100) + '%' : '–'}</b><span class="mu">vs. semana anterior</span></div></div>
+<div class="ws"><div><b>${fmtT(tms)}</b><span class="mu">lidos na semana</span></div><div><b>${tp}</b><span class="mu">páginas</span></div><div><b>${fmtT(tms / el)}</b><span class="mu">${wo === 0 ? 'por dia, até hoje' : 'por dia'}</span></div><div class="week-comparison" data-tip-heading="Comparação semanal" data-tip="${wo===0?'Segunda-feira até hoje nas duas semanas':'Duas semanas completas'} · Período selecionado: ${fmtT(tms)} · Período anterior: ${fmtT(lw)}"><b>${comparison}</b><span class="mu">vs. semana anterior${wo===0?' · mesmos dias':''}</span></div></div>
 ${g ? `<div class="mu" style="margin-top:10px">Meta da semana: ${gv} de ${g.target} h</div><div class="bar"><i style="width:${Math.min(100, Math.round((gv / g.target) * 100))}%"></i></div>` : ''}
 ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca o seu dia normal nas últimas semanas (${Math.round(base)} min).</div>` : ''}</div>`;
       }

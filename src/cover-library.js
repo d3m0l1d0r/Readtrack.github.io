@@ -32,5 +32,5 @@ export function bookCover(book){
  const family=families.find(([pattern])=>pattern.test(category));
  let hash=0;for(const char of String(book.id||book.title||''))hash=(hash*31+char.charCodeAt(0))>>>0;
  const fallback=['book','bookmark-cover','layers','library-cover','notebook'];
- return {symbol:icon(family?.[1]||fallback[hash%fallback.length]),hue:((family?.[2]??hash%360)+(hash%3-1)*8+360)%360};
+ return {symbol:icon(book.kind==='article'?'file':family?.[1]||fallback[hash%fallback.length]),hue:((family?.[2]??hash%360)+(hash%3-1)*8+360)%360};
 }

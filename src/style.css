@@ -2124,3 +2124,13 @@ body.focus .ringw{margin-inline:auto}
 .book .row button,.settings-links button,.duration-presets button{box-shadow:var(--soft-shadow)}
 .book .row button:active,.settings-links button:active,.duration-presets button:active{box-shadow:var(--soft-inset)}
 @media(max-width:600px){.card,.settings-card,.duration-card{box-shadow:var(--soft-shadow);border-radius:16px}.registration-body{padding:1rem 1.25rem}.registration-footer,.registration-header{padding:1rem 1.25rem}}
+
+.book .generated-cover{background:color-mix(in srgb,var(--highlight) 24%,var(--surface));color:var(--ink);border-color:color-mix(in srgb,var(--highlight) 35%,var(--surface))}
+.book[data-kind=article] .generated-cover{background:color-mix(in srgb,var(--highlight) 40%,var(--surface));border-radius:4px 16px 4px 4px}
+.book[data-kind=article] .generated-cover::before{display:none}
+.book[data-kind=article] .generated-cover::after{content:"";position:absolute;right:0;top:0;width:.875rem;height:.875rem;border-radius:0 12px 0 4px;background:color-mix(in srgb,var(--highlight) 65%,var(--surface))}
+.document-type{display:inline-block;padding:.125rem .5rem;border-radius:999px;color:var(--ink);background:color-mix(in srgb,var(--highlight) 22%,var(--surface));font-weight:600}
+.book[data-kind=article] .document-type{background:color-mix(in srgb,var(--highlight) 38%,var(--surface))}
+#nv a[aria-current=page]{background:color-mix(in srgb,var(--highlight) 20%,var(--surface));color:var(--ink)}
+.navigation-options [aria-pressed=true],.duration-presets [aria-pressed=true],.session-books [aria-pressed=true]{background:color-mix(in srgb,var(--highlight) 22%,var(--surface));color:var(--ink)}
+.week-comparison b{font-variant-numeric:tabular-nums}
