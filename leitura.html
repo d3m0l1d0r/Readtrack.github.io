@@ -5917,7 +5917,7 @@ html[data-theme="soft-night"]{color-scheme:dark;--ground:#1b1e20;--surface:#2428
           if (!confirm("Substituir os dados do ReadTrack pelos dados importados?")) return;
           S = {
             books: d.books,
-            articles: Array.isArray(d.articles) ? d.articles : [],
+            articles: Array.isArray(d.articles) ? d.articles.map(article=>({...article,kind:"article"})) : [],
             sessions: d.sessions,
             goals: d.goals || [],
             set: Object.assign(S.set, d.set || {}),

@@ -1280,7 +1280,7 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
           if (!confirm("Substituir os dados do ReadTrack pelos dados importados?")) return;
           S = {
             books: d.books,
-            articles: Array.isArray(d.articles) ? d.articles : [],
+            articles: Array.isArray(d.articles) ? d.articles.map(article=>({...article,kind:"article"})) : [],
             sessions: d.sessions,
             goals: d.goals || [],
             set: Object.assign(S.set, d.set || {}),
