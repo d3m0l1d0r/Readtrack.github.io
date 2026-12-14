@@ -9,7 +9,7 @@ export const palette = {
   Coral:"#ed9a91",
   Rosa: "#dba0b2",
 };
-export function colorValue(key){return normalizeHex(key)||palette[key]||palette.Amarelo}
+export function colorValue(key){return normalizeHex(key)||(Object.hasOwn(palette,key)?palette[key]:palette.Amarelo)}
 export function readSelection(paper, page, color) {
   const s = getSelection();
   if (!s.rangeCount || s.isCollapsed) return;

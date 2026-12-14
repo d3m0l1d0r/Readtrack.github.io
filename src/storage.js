@@ -1,3 +1,4 @@
+import {validateHighlights} from "./validation.js";
 const prefix = "knowledge-os.highlights.v1.";
 function save(id, items) {
   window.records.setItem(prefix + id, JSON.stringify(items));
@@ -9,7 +10,7 @@ function newId() {
   ).join("");
 }
 export function load(id) {
-  const items = JSON.parse(window.records.getItem(prefix + id) || "[]");
+  const items = validateHighlights(JSON.parse(window.records.getItem(prefix + id) || "[]"));
   if (!Array.isArray(items)) throw Error("Dados locais inválidos");
   // Older highlights had no identifiers. Persist them before editing individual notes.
   if (items.some((item) => !item.id)) {

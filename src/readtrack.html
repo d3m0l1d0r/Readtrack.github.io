@@ -16,7 +16,7 @@
       href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAEVklEQVR4nOyb3UtUWxjGH+eoh+NR/IBzlIPgEel4rNRUMCUVo7uCLgpM0gzEiK4FPyChQhHRC/8A0QsvnIsuSqjbRFEUTEfJ1LALwY8M/Bg0DS3tfdc0shu3zp41k+le+wePsz/Wnj3r2e9a273evYJhjCukq6Rs0j+kWNKfOFl8Ii2RFkhDpBekV94OCjpiXzCpglQHV6VPI2zGY1I76YteAT0DbKQi0hPSGZiDd6SHpKekPe0OPQNukTpIf8BcbJJuk55rN/7mUegmyU4KhfkIgSuyp0kT7o3aCEgjDcJ8V96TLdIl0iivuA3gSBgnnYUavCFdIH21fd9wD+pUnjkPV51FBESQ3pP+glp8JJ3hez13fKpVnvmbdIMNKIS65LAB/0Jd/lfdgDjuBD+TfoePJCYmora2FtnZ2YiLi0NsbCzW19fhdDqFlpeXMTMzA4fDgeHhYfG5tbVl6LvDwsKQkZGBrKws8ZmUlISYmBhERkYKRUREYGlpCYuLixgaGkJjYyNmZ2chgZMN2IMEnZ2dKC0tNVx+e3sbdrsdra2tGB0d1S2TmpqK6upqFBUVISQkBEbp6OhAeXk5ZLBBkpSUFJ/Kh4aGoqysDCMjI+jt7UVeXt7+voKCAvT392N8fBwlJSU+VZ5JS0uDLMEIABsbG+KqRkVFITo6WoQrh/Fh5Ofno6+vD21tbWK9oqLC6zk2NzexsrKC1dVVrK2tiaYRHh4OfwmIAdPT0+IqamET+Crn5uaisLAQOTk5B447quIDAwPo6enB4OCgiA6uvBbuV7iP8JeAGKAH/+Du7m4hJj4+HsXFxaLSycnJusdMTk6ivb0dXV1dmJ+fx3Eg3QcEBQX5VH5ubg4tLS2ivTY3Nx/Y39TUhPT0dFHGSOV9Pf9hSBuwtyd18xB3g6qqKkxNTe1v4+Wamhrs7OwY/h7Z83si3QT8vQLcceotH9f53UhHgFmwDIDiWAZAcSwDoDiWAVAcywAojmUAFMcyAIpjGQDFsQyA4ihvgPSgqHZUlhMUvK6XHOWMEafD+NPX5GhmZqaQXnI0UAR0VJh/GIuTIIw2W/Qzk6P+IN0ExsbGfCrvmRzV5vV42Z/kKKfJZJFOjyckJKCysnI/M2uz2QwnR2XwTI7u7u6K7RMTE2hoaMDCwgJkkDbAG0aSo0fhLTkaKH6aAZ6c1OTosRnghvuC+vp60Xy42TAczpwwraur8yk/GAiO3QA3fIfghCjDbZjD/Fcg/ZKUSXByDH6AunywDKA/DqiLgw14BnWxcyfIek3KgFrw//IXOAL4NvgE6vGI/7gf6VSLAnH1ecH9NMhRwC/bGntgP91wHcvcK9rHYb4b3IW54UfIO3BNEBN4zht8C5cR1+GaZ2cm+Mrz9KAfJk4e9rId9wU8gfI/mAOeOsuTJg+M4hw2IsRjVudI9+GagHxa4d/+AK666A5hGX3d8jLpGukiTv70eR5IGCC9JPV6O+gbAAAA//+1qKcwAAAABklEQVQDAM79hW8GFQIfAAAAAElFTkSuQmCC"
     />
     
-  <script src="src/theme.js"></script></head>
+  <script src="src/theme.js"></script><meta name="robots" content="noindex,follow"></head>
   <body><a class="skip-link" href="#principal">Pular para o conteúdo principal</a>
     <div class="app">
       <button type="button" id="drawer-toggle" aria-expanded="false" aria-controls="nv">Menu</button><nav aria-label="Seções do ReadTrack" id="nv"></nav>
@@ -29,7 +29,7 @@
     <script>
       /*
        * ReadTrack: acompanhamento de leitura.
-       * Arquivo único, sem backend. Os dados ficam no localStorage do navegador.
+       * Arquivo único, sem backend. Os dados ficam no IndexedDB do navegador.
        *
        * Organização deste script (de cima para baixo):
        *   1. Estado e utilitários     S, save, dk, fmtT, esc, pct ...
@@ -37,10 +37,10 @@
        *   3. Telas                    vDash, vLib, vRead, vStats, vHist, vBook, vGoals, vSet
        *   4. Tema e renderização      applyTheme, render, go
        *   5. Mapa da semana
-       *   6. Dicas ao passar o mouse  elemento #tip e atributo data-tip
+       *   6. Dicas ao passar o mouse  módulo tooltips.js e atributo data-tip
        *   7. Eventos e inicialização  cliques (data-act), formulários, importar/exportar
        */
-      // Estado, armazenamento (localStorage) e utilitários
+      // Estado, armazenamento local e utilitários
       const $ = (s) => document.querySelector(s),
         KEY = 'readtrack_v1',
         TK = 'readtrack_timer';
@@ -48,8 +48,8 @@
         T = null;
       try {
         const r = parent.records.getItem(KEY);
-        if (r) S = Object.assign(S, JSON.parse(r));
-        T = JSON.parse(parent.records.getItem(TK));
+        if (r) S = Object.assign(S, parent.validateReadTrack(JSON.parse(r),false));
+        T = parent.validateReadTrackTimer(JSON.parse(parent.records.getItem(TK)));
       } catch (e) {}
       S.articles = S.articles.map(article=>({...article,kind:"article"}));
       const save = () => {
@@ -148,16 +148,7 @@
           book: 'Livro',
           bookhist: 'Histórico do livro',
           artd: 'Artigo',
-        },
-        BG = {
-          allblack: ['#000000','#0c0c0c','#181818'],
-          preto: ['#171b1a', '#202423', '#2a2e2c'],
-          grafite: ['#121314', '#1b1d1f', '#232629'],
-          azul: ['#070b14', '#0e1424', '#151c33'],
-          roxo: ['#0c0814', '#151022', '#1d1730'],
-          verde: ['#060d0a', '#0d1812', '#14241b'],
-        },
-        ACS = ['#efb28c', '#4ade80', '#fbbf24', '#f472b6', '#f87171'];
+        };
       let mk = 'book', // tipo do formulário aberto: 'book' ou 'art'
         lt = 'all', // aba da biblioteca: 'all', 'book' ou 'art'
         wo = 0, // semana exibida na Visão geral (0 = esta, -1 = passada...)
@@ -384,9 +375,9 @@
       const bcard = (
         b,
         full,
-      ) => `<div class="card book${full ? ' full c' : ''}" data-kind="${b.kind==='article'?'article':'book'}" data-status="${esc(b.status)}"><div class="cov${b.cover ? '' : ' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover ? `<img src="${b.cover}" alt="">` : `<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</div><div class="bi"><small class="document-kind"><span class="document-type">${b.kind==='article'?'Artigo':'Livro'}</span>${b.category?' · '+esc(b.category):''}</small><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${b.id}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
-<div class="mu">${pct(b)}% · ${full ? `<input class="pg" type="number" min="0" max="${b.totalPages||''}" value="${b.currentPage}" data-id="${b.id}">` : b.currentPage} / ${b.totalPages||'—'} pág.${full ? ' · ' + ST[b.status] : ''}</div>
-<div class="row"><button class="sm pri" data-act="go" data-id="${b.id}">${full ? 'Ler' : 'Continuar leitura'}</button>${full ? `<button class="sm" data-act="${b.kind==='article'?'edita':'edit'}" data-id="${b.id}">Editar</button><button class="sm" data-act="hist" data-id="${b.id}">Histórico</button><button class="sm" data-act="del" data-id="${b.id}">Excluir</button>` : ''}</div></div></div>`;
+      ) => `<div class="card book${full ? ' full c' : ''}" data-kind="${b.kind==='article'?'article':'book'}" data-status="${esc(b.status)}"><div class="cov${b.cover ? '' : ' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover ? `<img src="${esc(parent.safeReadTrackCover(b.cover))}" alt="Capa de ${esc(b.title)}" loading="lazy" decoding="async">` : `<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</div><div class="bi"><small class="document-kind"><span class="document-type">${b.kind==='article'?'Artigo':'Livro'}</span>${b.category?' · '+esc(b.category):''}</small><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${esc(b.id)}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
+<div class="mu">${pct(b)}% · ${full ? `<input class="pg" type="number" min="0" max="${b.totalPages||''}" value="${b.currentPage}" data-id="${esc(b.id)}">` : b.currentPage} / ${b.totalPages||'—'} pág.${full ? ' · ' + ST[b.status] : ''}</div>
+<div class="row"><button class="sm pri" data-act="go" data-id="${esc(b.id)}">${full ? 'Ler' : 'Continuar leitura'}</button>${full ? `<button class="sm" data-act="${b.kind==='article'?'edita':'edit'}" data-id="${esc(b.id)}">Editar</button><button class="sm" data-act="hist" data-id="${esc(b.id)}">Histórico</button><button class="sm" data-act="del" data-id="${esc(b.id)}">Excluir</button>` : ''}</div></div></div>`;
       const tile = (k, l, detail = "") =>
         `<div class="card tl"><div class="mu">${l}</div><div class="k">${k}</div>${detail ? `<small>${detail}</small>` : ""}</div>`;
       // Visão geral
@@ -440,8 +431,8 @@ ${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doi
         )}</select></div><div id="library-items" class="bgrid">${libraryCards()}</div>`;
       }
       const registrationHeader = title => `<header class="registration-header"><h2 id="form-title">${title}</h2><button type="button" data-act="close" aria-label="Fechar cadastro">${navIcons.close}</button></header>`;
-      const registrationFooter = () => `<footer class="registration-footer"><button type="button" data-act="close">Cancelar</button><button type="submit" class="pri">Salvar</button></footer>`;
-      const registrationProgress = b => `<details class="registration-progress"><summary>Progresso e datas</summary><fieldset class="registration-section"><legend class="sr-only">Leitura</legend><div class="registration-grid"><label>Total de páginas (opcional)<input name="total" type="number" min="1" value="${b.totalPages||''}"></label><label>Página atual<input name="cur" type="number" min="0" value="${b.currentPage}"></label></div><label>Status<select name="st">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${b.status===k?' selected':''}>${v}</option>`).join('')}</select></label><details class="registration-dates"${b.startDate||b.finishDate?' open':''}><summary>Datas de leitura</summary><div class="registration-grid"><label>Início<input name="sd" type="date" value="${b.startDate||''}"></label><label>Conclusão<input name="fd" type="date" value="${b.finishDate||''}"></label></div></details></fieldset></details>`;
+      const registrationFooter = () => `<footer class="registration-footer"><p id="registration-status" role="alert"></p><button type="button" data-act="close">Cancelar</button><button type="submit" class="pri">Salvar</button></footer>`;
+      const registrationProgress = b => `<details class="registration-progress"><summary>Progresso e datas</summary><fieldset class="registration-section"><legend class="sr-only">Leitura</legend><div class="registration-grid"><label>Total de páginas (opcional)<input name="total" type="number" min="1" value="${b.totalPages||''}"></label><label>Página atual<input name="cur" type="number" min="0" max="${b.totalPages||''}" value="${b.currentPage}"></label></div><label>Status<select name="st">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${b.status===k?' selected':''}>${v}</option>`).join('')}</select></label><details class="registration-dates"${b.startDate||b.finishDate?' open':''}><summary>Datas de leitura</summary><div class="registration-grid"><label>Início<input name="sd" type="date" value="${b.startDate||''}"></label><label>Conclusão<input name="fd" type="date" value="${b.finishDate||''}"></label></div></details></fieldset></details>`;
       function bform() {
         if (mk === 'art') return aform();
         const b = editing
@@ -632,12 +623,12 @@ ${calSel ? `<div style="margin-top:10px"><b>${calSel.split('-').reverse().join('
           .map(([k, v]) => `<option value="${k}"${range == k ? ' selected' : ''}>${v}</option>`)
           .join(
             '',
-          )}</select>${cdate()}</div><label class="sr-only" for="hb">Filtrar histórico por livro</label><select id="hb"><option value="">Todos os livros e artigos</option>${[...S.books, ...S.articles].map((b) => `<option value="${b.id}"${hb === b.id ? ' selected' : ''}>${esc(b.title)}</option>`).join('')}</select>
+          )}</select>${cdate()}</div><label class="sr-only" for="hb">Filtrar histórico por livro</label><select id="hb"><option value="">Todos os livros e artigos</option>${[...S.books, ...S.articles].map((b) => `<option value="${esc(b.id)}"${hb === b.id ? ' selected' : ''}>${esc(b.title)}</option>`).join('')}</select>
 <div class="card" style="margin-top:8px">${
           h
             .map((s) => {
               const b = findItem(s.bookId);
-              return `<div class="hi"><span><b>${esc(b ? b.title : '(livro removido)')}</b><br><span class="mu">${new Date(s.startTime).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · págs. ${s.startPage}→${s.endPage}</span></span><span class="mu">${fmtT(s.duration)} · ${s.pagesRead} pág. · ${s.pomodoroCycles || 0} ciclos${s.completed === false ? ' · interrompida' : ''} <button class="sm" data-act="dels" data-id="${s.id}">×</button></span></div>`;
+              return `<div class="hi"><span><b>${esc(b ? b.title : '(livro removido)')}</b><br><span class="mu">${new Date(s.startTime).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · págs. ${s.startPage}→${s.endPage}</span></span><span class="mu">${fmtT(s.duration)} · ${s.pagesRead} pág. · ${s.pomodoroCycles || 0} ciclos${s.completed === false ? ' · interrompida' : ''} <button class="sm" data-act="dels" data-id="${esc(s.id)}">×</button></span></div>`;
             })
             .join('') || '<span class="mu">Nenhuma sessão registrada neste período.</span>'
         }</div></details><h3>Livros e metas</h3><div class="card">${btl()}</div>`;
@@ -768,8 +759,7 @@ ${bTail(a)}`;
                 startDate: '',
                 finishDate: '',
                 status: 'todo',
-              },
-          cats = [...new Set(S.articles.map((x) => (x.category || '').trim()).filter(Boolean))];
+              };
         return `<div id="modal"><form id="bf" class="registration-form" data-k="art">${registrationHeader(editing?'Editar artigo':'Novo artigo')}<div class="registration-body"><fieldset class="registration-section"><legend>Sobre o artigo</legend><label>Título<input name="title" required value="${esc(b.title)}" placeholder="Nome do artigo"></label>${categoryField(b.category||'Outros')}<label>Resumo<textarea name="sum" rows="4" placeholder="Ideias principais do artigo">${esc(b.summary||'')}</textarea></label></fieldset><details class="registration-sources"${(b.sources||[]).length||b.otherSources?' open':''}><summary>Fontes e livros de origem <small>Opcional</small></summary><fieldset class="srcs"><legend class="sr-only">Livros de origem</legend>${S.books.length?S.books.map(x=>`<label class="ck"><input type="checkbox" name="src" value="${esc(x.id)}"${(b.sources||[]).includes(x.id)?' checked':''}>${esc(x.title)}</label>`).join(''):'<p class="mu">Nenhum livro cadastrado.</p>'}</fieldset><label>Outras fontes<input name="osrc" value="${esc(b.otherSources||'')}" placeholder="Separe as fontes por vírgula"></label></details>${registrationProgress(b)}</div>${registrationFooter()}</form></div>`;
       }
       function gval(g) {
@@ -804,7 +794,7 @@ ${bTail(a)}`;
                 g.doneAt = dk(Date.now());
                 save();
               }
-              return `<div class="card"><b>${esc(g.name || GT[g.type])}</b> <span class="mu">${GT[g.type]}${g.deadline ? ' · prazo ' + g.deadline.split('-').reverse().join('/') : ''} · ${p >= 100 ? 'Concluída' : g.deadline && g.deadline < dk(Date.now()) ? 'Vencida' : 'Em andamento'}</span><div class="row"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--bd)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="${163.4 * (1 - p / 100)}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" font-size="13" fill="var(--tx)">${p}%</text></svg><div class="mu">${v} / ${g.target}<div class="row" style="margin-top:4px"><button class="sm" data-act="edg" data-id="${g.id}">Editar</button>${p >= 100 ? '' : `<button class="sm" data-act="cmp" data-id="${g.id}">Concluir</button>`}<button class="sm" data-act="delg" data-id="${g.id}">Remover</button></div></div></div></div>`;
+              return `<div class="card"><b>${esc(g.name || GT[g.type])}</b> <span class="mu">${GT[g.type]}${g.deadline ? ' · prazo ' + g.deadline.split('-').reverse().join('/') : ''} · ${p >= 100 ? 'Concluída' : g.deadline && g.deadline < dk(Date.now()) ? 'Vencida' : 'Em andamento'}</span><div class="row"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--bd)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--ac)" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="${163.4 * (1 - p / 100)}" transform="rotate(-90 32 32)"/><text x="32" y="36" text-anchor="middle" font-size="13" fill="var(--tx)">${p}%</text></svg><div class="mu">${v} / ${g.target}<div class="row" style="margin-top:4px"><button class="sm" data-act="edg" data-id="${esc(g.id)}">Editar</button>${p >= 100 ? '' : `<button class="sm" data-act="cmp" data-id="${esc(g.id)}">Concluir</button>`}<button class="sm" data-act="delg" data-id="${esc(g.id)}">Remover</button></div></div></div></div>`;
             })
             .join('') || '<div class="card mu">Nenhuma meta definida.</div>'
         }</div></section>`;
@@ -1259,25 +1249,23 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
         } else if (a === 'imp') return impJ($('#js').value);
         render();
       });
-      function impJ(txt) {
+      async function impJ(txt) {
         try {
-          const d = JSON.parse(txt);
-          if (!Array.isArray(d.books) || !Array.isArray(d.sessions)) throw 0;
+          const d = parent.validateReadTrack(JSON.parse(txt));
           if (!confirm("Substituir os dados do ReadTrack pelos dados importados?")) return;
-          S = {
+          const imported = {
             books: d.books,
             articles: Array.isArray(d.articles) ? d.articles.map(article=>({...article,kind:"article"})) : [],
             sessions: d.sessions,
             goals: d.goals || [],
             set: Object.assign(S.set, d.set || {}),
           };
-          T = null;
-          saveT();
-          save();
-          render();
+          await parent.records.setItemAsync(KEY,JSON.stringify(imported));
+          S=imported;T=null;saveT();render();
+          $('#settings-json').open=true;
           $('#transfer-status').textContent='Dados importados.';
         } catch (e) {
-          $('#transfer-status').textContent='Arquivo JSON inválido.';
+          $('#transfer-status').textContent='Não foi possível importar. Confira o arquivo e o espaço disponível.';
         }
       }
       document.addEventListener('click',event=>{
@@ -1291,6 +1279,7 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
       });
       document.addEventListener('change', async (e) => {
         const t = e.target;
+        if(t.name==='cat')t.setCustomValidity('');
         if(t.name==='coverMode'){$('#cover-upload').hidden=t.value!=='custom';$('#cover-feedback').textContent='';return;}
         if(t.name==='pdf'){
           const file=t.files[0];if(!file)return;
@@ -1302,6 +1291,7 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
             const meta=await pdfReader.inspect(file);
             if(t.files[0]===file && form.isConnected){
               form.elements.total.value=meta.totalPages;
+              form.elements.cur.max=meta.totalPages;
               const title=form.elements.title,author=form.elements.author;
               if(!initialTitle.trim() && title.value===initialTitle)title.value=meta.suggestedTitle||file.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' ');
               if(author && !initialAuthor?.trim() && author.value===initialAuthor)author.value=meta.suggestedAuthor||'';
@@ -1380,6 +1370,8 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
       });
       document.addEventListener('input', (e) => {
         const t = e.target;
+        if(t.name==='title')t.setCustomValidity('');
+        if(t.name==='total' && t.form?.elements.cur)t.form.elements.cur.max=t.value||'';
         if (t.id === 'ct') {
           S.set.ct = +t.value;
           save();
@@ -1398,11 +1390,18 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
         const f = e.target;
         if (f.id !== 'bf') return;
         if(f.dataset.saving)return;
+        if(!f.elements.title.value.trim()){
+          f.elements.title.setCustomValidity('Informe um título.');f.elements.title.reportValidity();return;
+        }
+        if(!parent.readTrackCategories.includes(f.elements.cat.value)){
+          f.elements.cat.setCustomValidity('Escolha uma categoria da lista.');f.elements.cat.reportValidity();return;
+        }
+        const originalState=parent.records.getItem(KEY);
         const attached=f.elements.pdf?.files[0];
         const saveButton=f.querySelector('[type="submit"]');
         let pdfFields={};
+        f.dataset.saving='1';saveButton.disabled=true;saveButton.textContent='Salvando…';
         if(attached){
-          f.dataset.saving='1';saveButton.disabled=true;saveButton.textContent='Salvando…';
           try{pdfFields=await pdfReader.prepare(attached,editing);f.elements.total.value=pdfFields.totalPages}
           catch(err){$('#pdf-info').textContent=err.message;delete f.dataset.saving;saveButton.disabled=false;saveButton.textContent='Salvar';return}
           if(!f.isConnected)return;
@@ -1428,6 +1427,7 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
             try{cv=await pdfReader.cover(source);}catch{$('#cover-feedback').textContent='Não foi possível gerar a capa desse PDF.';delete f.dataset.saving;saveButton.disabled=false;saveButton.textContent='Salvar';return;}
           }
         }
+        if(!f.isConnected)return;
         const d = {
           title: g('title').trim(),
           author: isA
@@ -1466,16 +1466,22 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
           Object.assign(d,pdfFields,{pdfPage:Math.max(1,cp)});
           const record={...(o||{id:uid(),cover:''}),...d};
           if(cv)record.cover=cv;
-          try{pdfReader.persistBook(record)}
+          try{await pdfReader.persistBook(record)}
           catch(err){$('#pdf-info').textContent=err.message;delete f.dataset.saving;saveButton.disabled=false;saveButton.textContent='Salvar';return}
         } else if (o) {
           Object.assign(o, d);
           if(o.pdfKey)o.pdfPage=Math.max(1,o.currentPage);
           if (cv) o.cover = cv;
         } else list.push({ id: uid(), cover: cv, ...d });
-        modal = false;
-        save();
-        render();
+        try{await parent.records.setItemAsync(KEY,JSON.stringify(S));}
+        catch(error){
+          if(originalState)S=parent.validateReadTrack(JSON.parse(originalState),false);
+          else S={books:[],articles:[],sessions:[],goals:[],set:S.set};
+          const feedback=f.querySelector('#registration-status');
+          feedback.textContent='Não foi possível salvar. Verifique o espaço disponível no navegador.';
+          delete f.dataset.saving;saveButton.disabled=false;saveButton.textContent='Salvar';return;
+        }
+        modal = false;render();
         if(attached&&!findPdf(pdfFields.pdfKey)?.pdfData){
           const msg=document.createElement('p');msg.setAttribute('role','status');msg.className='card';
           msg.textContent='Livro salvo. O PDF excede o espaço local disponível. Ao reabrir o aplicativo, selecione novamente o arquivo.';

@@ -249,7 +249,7 @@ async function show(n = page, rebuild = false) {
       );
       return await flow.jump(n);
     }
-    const key = [space,height,fit,scale,devicePixelRatio].join("/");
+    const key = [space,fit==="page"?height:0,fit,scale,devicePixelRatio].join("/");
     if (!cachedPages || key !== cacheKey) {
       cachedPages?.clear();
       cachedPages = pageCache(doc,widthFor);
@@ -478,11 +478,10 @@ reader.addEventListener("keyup", (e) => {
 let width = reader.clientWidth,
   height = reader.clientHeight;
 new ResizeObserver(() => {
-  if (reader.clientWidth !== width || reader.clientHeight !== height) {
-    width = reader.clientWidth;
-    height = reader.clientHeight;
-    show(page, true);
-  }
+  const changedWidth=reader.clientWidth!==width;
+  const changedHeight=reader.clientHeight!==height;
+  width=reader.clientWidth; height=reader.clientHeight;
+  if(changedWidth || (changedHeight && $("#fit").value==="page"))show(page,true);
 }).observe(reader);
 colors();
 studyTools(() => ({ doc, id, page, items, file: activeFile, show, notice }));

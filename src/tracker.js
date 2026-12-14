@@ -83,18 +83,18 @@ window.pdfReader = {
 
 const api = window.pdfReader;
 const heldFiles = new Map();
-api.persistBook = (record) => {
+api.persistBook = async (record) => {
   const books = S.books.slice(),
     index = books.findIndex((b) => b.id === record.id);
   if (index < 0) books.push(record);
   else books[index] = record;
   const state = { ...S, books };
   try {
-    parent.records.setItem(KEY, JSON.stringify(state));
+    await parent.records.setItemAsync(KEY, JSON.stringify(state));
   } catch {
     delete record.pdfData;
     try {
-      parent.records.setItem(KEY, JSON.stringify(state));
+      await parent.records.setItemAsync(KEY, JSON.stringify(state));
     } catch {
       throw Error(
         "Armazenamento local cheio. Não foi possível salvar o cadastro.",
@@ -113,7 +113,7 @@ api.cacheOpenFile = async (key, file, cover) => {
   const current = findPdf(key);
   if (!current) return false;
   const record = { ...current, cover:current.coverMode==="generated"?"":current.cover||cover, pdfName: file.name, pdfData: data };
-  api.persistBook(record);
+  await api.persistBook(record);
   return !!record.pdfData;
 };
 api.prepare = async (file, bookId) => {
@@ -137,9 +137,7 @@ api.prepare = async (file, bookId) => {
 function readingActions(book,pomodoro=false) {
   if(pomodoro)return book?.pdfKey?'<div class="row" style="justify-content:center"><button id="resume-pdf">Abrir leitor de PDF</button></div>':"";
   if (!book?.pdfKey) return "";
-  const message = !book.pdfKey
-    ? "PDF não encontrado. Vincule um arquivo ou leia fora do aplicativo."
-    : !book.pdfData
+  const message = !book.pdfData
       ? "PDF vinculado por referência. Pode ser necessário localizá-lo novamente."
       : "";
   return (
@@ -196,7 +194,7 @@ document.addEventListener("change", async (e) => {
         "Este PDF não corresponde ao livro. Use Editar para trocar o vínculo.",
       );
     const updated = { ...book, ...data, pdfPage: book.currentPage || 1 };
-    api.persistBook(updated);
+    await api.persistBook(updated);
     if (outside) {
       render();
       if(!document.querySelector("#pdf-status")){ob=book.id;focus=false;go("book")}
@@ -220,7 +218,7 @@ api.readerOpened = () => {parent.records.setItem("reader.seen","true");};
 api.readingPace = key => {
   const book=findPdf(key);
   const sessions=book?S.sessions.filter(s=>s.bookId===book.id):[];
-  const minutes=sessions.reduce((sum,s)=>sum+s.duration,0)/60000;
-  const pages=sessions.reduce((sum,s)=>sum+s.pagesRead,0);
+  const minutes=sessions.reduce((sum,s)=>sum+nonnegative(s.duration),0)/60000;
+  const pages=sessions.reduce((sum,s)=>sum+nonnegative(s.pagesRead),0);
   return {rate:minutes>0?pages/minutes:0};
 };

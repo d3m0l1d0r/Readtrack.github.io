@@ -1,5 +1,8 @@
 import fs from "node:fs/promises";
-import { build } from "esbuild";
+import { build, transform } from "esbuild";
+// Parse the embedded application too, so template syntax errors fail the build.
+const dashboard = await fs.readFile("src/readtrack.html","utf8");
+for (const match of dashboard.matchAll(/<script>([\s\S]*?)<\/script>/g)) await transform(match[1], {loader:"js"});
 const assets = {};
 for (const dir of ["cmaps", "standard_fonts"]) {
   const base = "node_modules/pdfjs-dist/" + dir + "/";
@@ -38,4 +41,11 @@ html = html
   .replace("/*STYLE*/", () => css)
   .replace("/*APP*/", () => js.replace(/<\/script/gi, "<\\/script"));
 
+html = html.replace('<meta name="robots" content="noindex,follow">','');
 await fs.writeFile("leitura.html", html);
+// Keep the deployed OCR worker, engine and language model in lockfile parity.
+for(const [source,target] of [
+ ["tesseract.js/dist/worker.min.js","worker.min.js"],
+ ["tesseract.js-core/tesseract-core-lstm.wasm.js","tesseract-core-lstm.wasm.js"],
+ ["@tesseract.js-data/por/4.0.0_best_int/por.traineddata.gz","por.traineddata.gz"]
+]) await fs.copyFile("node_modules/"+source,target);

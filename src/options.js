@@ -1,3 +1,4 @@
+import {normalizeLibrary,normalizeTimer,safeCover} from "./validation.js";
 import {categories} from "./categories.js";
 import {bookCover} from "./cover-library.js";
 import {setupNumberControls} from "./number-controls.js";
@@ -14,6 +15,9 @@ import { downloadMarkdown } from "./markdown.js";
 import * as store from "./storage.js";
 const $ = (s) => document.querySelector(s);
 window.readTrackHighlights = store.load;
+window.validateReadTrack = normalizeLibrary;
+window.validateReadTrackTimer = normalizeTimer;
+window.safeReadTrackCover = safeCover;
 window.readTrackCover = bookCover;
 window.readTrackCategories = categories;
 setupCommands(document);

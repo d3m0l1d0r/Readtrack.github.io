@@ -2134,3 +2134,6 @@ body.focus .ringw{margin-inline:auto}
 #nv a[aria-current=page]{background:color-mix(in srgb,var(--highlight) 20%,var(--surface));color:var(--ink)}
 .navigation-options [aria-pressed=true],.duration-presets [aria-pressed=true],.session-books [aria-pressed=true]{background:color-mix(in srgb,var(--highlight) 22%,var(--surface));color:var(--ink)}
 .week-comparison b{font-variant-numeric:tabular-nums}
+.registration-footer{flex-wrap:wrap}
+#registration-status{flex-basis:100%;margin:0;color:var(--danger);font-size:.875rem;line-height:1.5}
+#registration-status:empty{display:none}

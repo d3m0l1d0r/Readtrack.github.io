@@ -1,8 +1,8 @@
-import {icon} from "./icons.js";
+import {validateBackup} from "./validation.js";
 import { savePdf } from "./save-pdf.js";
 import { createWorker } from "tesseract.js";
 import { download, startBackup, chooseBackup, manual } from "./backup.js";
-import { colorValue,palette } from "./annotations.js";
+import { colorValue } from "./annotations.js";
 const $ = (s) => document.querySelector(s);
 const read = (k, def) => JSON.parse(records.getItem(k) || JSON.stringify(def));
 const put = (k, v) => records.setItem(k, JSON.stringify(v));
@@ -28,15 +28,6 @@ function button(parent, t, fn) {
   };
   parent.append(b);
   return b;
-}
-function field(label, value = "") {
-  const l = document.createElement("label"),
-    el = document.createElement("textarea");
-  l.textContent = label;
-  el.value = value;
-  l.append(el);
-  result.append(l);
-  return el;
 }
 export function studyTools(current) {
   const tools = $("#study-tools");
@@ -162,7 +153,8 @@ export function studyTools(current) {
   action("OCR da página", async (c) => {
     line("Reconhecendo texto em português…");
     const p = await c.doc.getPage(c.page),
-      v = p.getViewport({ scale: 2 }),
+      original=p.getViewport({scale:1}),
+      v = p.getViewport({ scale: Math.min(2,Math.sqrt(16000000/(original.width*original.height))) }),
       canvas = document.createElement("canvas");
     canvas.width = v.width;
     canvas.height = v.height;
@@ -195,18 +187,15 @@ export function studyTools(current) {
       result.append(input);
       input.onchange = async () => {
         try {
-          const data = JSON.parse(await input.files[0].text());
-          if (
-            data.schema !== "1" ||
-            Object.values(data).some((v) => typeof v !== "string")
-          )
-            throw Error();
+          if(!input.files[0])return;
+          const data = validateBackup(JSON.parse(await input.files[0].text()));
           if (!confirm("Substituir os dados locais pelos do backup?")) return;
           const tx = studyDB.transaction("records", "readwrite"),
             s = tx.objectStore("records");
           s.clear();
           for (const [k, v] of Object.entries(data)) s.put(v, k);
           tx.oncomplete = () => location.reload();
+          tx.onabort = () => line("Falha ao restaurar. Os dados anteriores foram preservados.");
         } catch {
           line("Backup inválido.");
         }
