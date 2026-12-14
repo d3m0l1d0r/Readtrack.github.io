@@ -2,7 +2,11 @@ import { openPdf } from "./reader.js";
 export async function inspectAttachment(file) {
   const pdf = await openPdf(new Uint8Array(await file.arrayBuffer()));
   try {
+    const metadata=await pdf.getMetadata().catch(()=>null);
+    const clean=value=>typeof value==="string"?value.replace(/[\u0000-\u001f]/g," ").trim():"";
     return {
+      suggestedTitle:clean(metadata?.info?.Title),
+      suggestedAuthor:clean(metadata?.info?.Author),
       pdfKey: pdf.fingerprints[0],
       totalPages: pdf.numPages,
       pdfName: file.name,

@@ -2107,3 +2107,20 @@ body.focus .ringw{margin-inline:auto}
 .registration-footer{position:sticky;bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:.75rem;height:auto;padding:1rem 1.5rem;background:var(--surface);border:0}
 .registration-footer button{min-height:2.5rem;padding:.5rem 1.25rem}
 @media(max-width:420px){.registration-header,.registration-footer{padding:1rem}.registration-body{padding:1rem;gap:1.5rem}.registration-grid{gap:.75rem}}
+
+.card,.settings-card,.duration-card,#mdl[open]{background:var(--surface);border:1px solid color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:var(--soft-shadow);border-radius:18px}
+.registration-header,.registration-footer{background:var(--surface)}
+#mdl .registration-body input:not([type=checkbox]):not([type=number]):not([type=file]),#mdl .registration-body select,#mdl .registration-body textarea{background:var(--surface);border:1px solid transparent;box-shadow:var(--soft-inset);border-radius:14px;padding:.75rem 1rem}
+.registration-upload{padding:1rem;background:var(--surface);box-shadow:var(--soft-inset);border-radius:16px}
+.registration-upload>span{display:flex;align-items:center;gap:.5rem}
+.registration-upload small{margin-left:auto}
+.registration-upload svg{width:1.125rem;height:1.125rem;stroke:currentColor}
+#mdl .registration-upload input[type=file]{border:0;padding:.5rem 0 0;background:transparent}
+.registration-body .registration-section:first-child>legend{display:none}
+.registration-progress>fieldset,.registration-cover>fieldset{margin-top:1rem}
+.registration-progress,.registration-cover,.registration-sources{padding:.25rem 0}
+#mdl .registration-footer button{box-shadow:var(--soft-shadow);border-radius:14px}
+#mdl .registration-footer button:active{box-shadow:var(--soft-inset)}
+.book .row button,.settings-links button,.duration-presets button{box-shadow:var(--soft-shadow)}
+.book .row button:active,.settings-links button:active,.duration-presets button:active{box-shadow:var(--soft-inset)}
+@media(max-width:600px){.card,.settings-card,.duration-card{box-shadow:var(--soft-shadow);border-radius:16px}.registration-body{padding:1rem 1.25rem}.registration-footer,.registration-header{padding:1rem 1.25rem}}
