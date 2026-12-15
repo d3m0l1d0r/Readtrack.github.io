@@ -52,9 +52,12 @@
       });
       calendarCache.set(cacheKey, palette);
     }
+    root.style.setProperty('--calendar-ink-0',dark ? '#ffffff' : '#000000');
+    root.style.setProperty('--calendar-halo-0',dark ? '#000000' : '#ffffff');
     calendarCache.get(cacheKey).forEach(([background, ink], index) => {
       root.style.setProperty('--calendar-' + (index + 1), background);
       root.style.setProperty('--calendar-ink-' + (index + 1), ink);
+      root.style.setProperty('--calendar-halo-' + (index + 1), ink === '#ffffff' ? '#000000' : '#ffffff');
     });
   }
   function apply(value) {

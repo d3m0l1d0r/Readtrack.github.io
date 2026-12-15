@@ -2185,8 +2185,8 @@ button svg{flex-shrink:0;vertical-align:middle}
 .wkg button.wd{border:1px solid var(--rule);box-shadow:none}
 .wkg button.wd.l0{background:var(--raised);color:var(--ink)}
 .wkg .wd .mu{color:inherit}
-.wkg .wd .wt{background:color-mix(in srgb,currentColor 12%,transparent)}
-.wkg .wd .wt i{background:currentColor;opacity:.65}
+.wkg .wd .wt{color:var(--chart-ink);background:color-mix(in srgb,currentColor 12%,transparent)}
+.wkg .wd .wt i{background:currentColor;opacity:1}
 .wkg .wd .wt em{border-color:currentColor}
 .wkg .wd.today{outline:2px solid var(--brand);outline-offset:2px}
 .goal-summary{padding:1.25rem 1.5rem;text-align:start}
@@ -2224,11 +2224,30 @@ button svg{flex-shrink:0;vertical-align:middle}
 .quick-goal-actions{display:flex;align-items:center;justify-content:flex-end;gap:1rem}
 .quick-goal-actions button{min-height:2.5rem}
 .quick-goal-error{color:var(--danger);font-size:.8125rem;margin:0}.quick-goal-error:empty{display:none}
-.wkg .wt .daily-goal-line{border:0;border-top:2px solid currentColor;opacity:1}
-.wkg .wt .daily-average-line{border:0;border-top:1px dashed currentColor;opacity:1}
+.wkg .wt .daily-goal-line{border:0;border-top:3px solid currentColor;opacity:1}
+.wkg .wt .daily-average-line{border:0;border-top:2px dashed currentColor;opacity:1}
 .weekly-goal-references{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.25rem;color:var(--ink);font-size:.75rem;margin:1rem 0 0}
 .weekly-goal-references>span{display:inline-flex;align-items:center;gap:.5rem}
 .weekly-goal-references i{display:inline-block;width:1rem;border-top:2px solid currentColor;flex-shrink:0}
 .weekly-goal-references .daily-average-line{border-top:1px dashed currentColor}
 .weekly-goal-references small{flex-basis:100%;text-align:center;color:var(--secondary);font-size:.75rem}
 @media(max-width:400px){.quick-goal-dialog{padding:1.25rem}.goal-summary-controls{gap:.25rem}.goal-summary-heading .sm{font-size:.75rem}}
+
+/* Opaque bars and a contrasting halo keep references visible across the fill. */
+.wkg .wd{--chart-ink:var(--calendar-ink-0,var(--ink));--chart-halo:var(--calendar-halo-0,var(--ground))}
+.wkg .wd.l1{--chart-ink:var(--calendar-ink-1);--chart-halo:var(--calendar-halo-1)}
+.wkg .wd.l2{--chart-ink:var(--calendar-ink-2);--chart-halo:var(--calendar-halo-2)}
+.wkg .wd.l3{--chart-ink:var(--calendar-ink-3);--chart-halo:var(--calendar-halo-3)}
+.wkg .wd .wt em{opacity:1;filter:drop-shadow(0 1px 0 var(--chart-halo)) drop-shadow(0 -1px 0 var(--chart-halo))}
+.wkg .wd:disabled{opacity:1}
+.wkg .wd:disabled>span:not(.wt){opacity:.6}
+.calendar-guide{margin:1rem 0 0;font-size:.75rem;color:var(--secondary)}
+.calendar-guide>summary{display:flex;align-items:center;justify-content:center;gap:.375rem;width:fit-content;min-height:2rem;margin-inline:auto;padding:.25rem .5rem;cursor:pointer;list-style:none;border-radius:8px}
+.calendar-guide>summary::-webkit-details-marker{display:none}
+.calendar-guide>summary svg{width:.875rem;height:.875rem;stroke-width:1.5}
+.calendar-guide[open]>summary svg{transform:rotate(180deg)}
+.calendar-guide>summary:hover{color:var(--ink)}
+.calendar-guide-note{margin:1rem 0 0;text-align:center;line-height:1.6}
+.calendar-guide .weekly-goal-references .daily-goal-line{border-top-width:3px}
+.calendar-guide .weekly-goal-references .daily-average-line{border-top-width:2px}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=off]) .calendar-guide>summary svg{transition:transform 180ms var(--ease)}}
