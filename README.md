@@ -10,4 +10,15 @@ No Obsidian, coloque o Markdown e o PDF de mesmo nome no cofre para usar os link
 Backup automático requer um navegador compatível e uma escolha inicial do arquivo. O download e a restauração manual usam JSON. O navegador decide se concede armazenamento persistente.
 
 ## Reconstruir
-Na pasta do projeto, execute npm ci e npm run build. O resultado principal é leitura.html na raiz, junto aos arquivos de OCR. Execute npm test para verificar as validações de produção.
+Na pasta do projeto, execute npm ci e npm run build. O resultado principal é index.html, que abre diretamente a Visão geral. leitura.html é um endereço alternativo do mesmo aplicativo. Os arquivos de OCR também ficam na raiz. Execute npm test para verificar as validações de produção.
+
+
+## Apresentação, movimento e contato
+
+No primeiro acesso a uma biblioteca vazia, uma apresentação opcional mostra as seções do ReadTrack. Pular ou concluir grava a preferência no IndexedDB; é possível repetir o guia em Configurações. Bibliotecas existentes não são interrompidas. O guia não inicia cronômetros nem altera leituras.
+
+As trocas de tela usam uma transição única, cancelada ao navegar novamente. Atualizações do cronômetro e do formulário não repetem a entrada da página. O aplicativo respeita a redução de movimento do sistema e o controle de animações das Configurações.
+
+O formulário em contato.html prepara um e-mail para André Colombo. Não há backend de mensagens nem envio automático: o usuário revisa o texto e abre o próprio aplicativo de e-mail, ou copia a mensagem. Os campos não são persistidos pelo site.
+
+Para verificar a experiência no navegador, instale o pacote Python `playwright` e seu Chromium (`python -m playwright install chromium`). Com o servidor local em execução na porta 3000, rode `python tests/browser-experience.py`. Para outro endereço, defina `READTRACK_TEST_URL`. O teste usa um contexto isolado, sem acessar a biblioteca real do usuário.

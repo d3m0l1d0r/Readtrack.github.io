@@ -827,7 +827,7 @@ ${bTail(a)}`;
             <output id="transfer-status" role="status"></output>
             <details class="settings-danger"><summary>Apagar dados</summary><p>Remove os dados salvos neste navegador.</p><button class="button-destructive" data-act="clr">Apagar tudo</button></details>
           </div></section>
-          <section class="settings-section settings-information"><div class="settings-heading"><h2>Sobre o ReadTrack</h2><p>Informações do projeto e de uso dos seus dados.</p></div><div><nav class="settings-information-links" aria-label="Informações do projeto"><a href="sobre.html" target="_blank" rel="noopener noreferrer">Sobre e acessibilidade</a><a href="privacidade.html" target="_blank" rel="noopener noreferrer">Privacidade</a><a href="termos.html" target="_blank" rel="noopener noreferrer">Termos de uso</a><a href="sobre.html#contato" target="_blank" rel="noopener noreferrer">Contato e suporte</a></nav><p class="settings-information-note">Os links abrem em uma nova aba.</p></div></section></div>`;
+          <section class="settings-section settings-information"><div class="settings-heading"><h2>Sobre o ReadTrack</h2><p>Informações do projeto e de uso dos seus dados.</p></div><div><div class="settings-links"><button type="button" data-onboarding>Conhecer o ReadTrack novamente</button></div><nav class="settings-information-links" aria-label="Informações do projeto"><a href="sobre.html" target="_blank" rel="noopener noreferrer">Sobre e acessibilidade</a><a href="privacidade.html" target="_blank" rel="noopener noreferrer">Privacidade</a><a href="termos.html" target="_blank" rel="noopener noreferrer">Termos de uso</a><a href="contato.html" target="_blank" rel="noopener noreferrer">Contato e suporte</a></nav><p class="settings-information-note">Os links abrem em uma nova aba.</p></div></section></div>`;
       }
       const V = {
         dash: vDash,
@@ -884,6 +884,7 @@ ${bTail(a)}`;
           swp = false;
         }
         paintT();
+        document.dispatchEvent(new CustomEvent("readtrack:render",{detail:{view:cur}}));
       }
       const go = (p) => {
         if (p === 'art') {

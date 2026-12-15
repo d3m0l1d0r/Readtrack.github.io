@@ -2,6 +2,8 @@
 const findPdf = (key) =>
   [...S.books, ...S.articles].find((book) => book.pdfKey === key);
 window.pdfReader = {
+  currentView:()=>cur,
+  navigate(view){if(["dash","lib","read","stats","hist","set"].includes(view))go(view)},
   focusActive:()=>focus,
   startDate(key){return findPdf(key)?.startDate||""},
   position(key) {

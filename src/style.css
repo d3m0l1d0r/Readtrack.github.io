@@ -2031,9 +2031,6 @@ body.focus .ringw{margin-inline:auto}
 
 @keyframes readtrack-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){
- html:not([data-motion=off]) #pg.sw{animation:readtrack-enter 180ms var(--ease)}
- html:not([data-motion=off]) .settings-card,
- html:not([data-motion=off]) .session-books button{animation:readtrack-enter 180ms var(--ease)}
  html:not([data-motion=off]) #nv a{transition:color 160ms ease,background-color 160ms ease}
  html:not([data-motion=off]) button{transition:background-color 160ms ease,color 160ms ease,box-shadow 160ms ease}
 }
@@ -2144,3 +2141,42 @@ body.focus .ringw{margin-inline:auto}
 .settings-information-note{color:var(--secondary);font-size:.75rem;margin:1rem 0 0}
 @keyframes app-arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:no-preference){html:not([data-motion=off]) #tracker[open]{animation:app-arrive 200ms var(--ease) both}}
+
+/* A single motion rhythm, with no overlapping page/card entrance effects. */
+#pg.sw,.settings-card,.session-books button{animation:none}
+button{vertical-align:middle}
+button:hover:not(:disabled){opacity:1}
+.row>button,.settings-links>button,.tour-actions>button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;line-height:1.4}
+.settings-links>button{justify-content:space-between}
+button svg{flex-shrink:0;vertical-align:middle}
+.settings-information-links{margin-top:1.25rem}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) button,
+ html:not([data-motion=off]) #nv a{transition:background-color 180ms var(--ease),color 180ms var(--ease),box-shadow 220ms var(--ease),transform 180ms var(--ease)}
+ html:not([data-motion=off]) button:active:not(:disabled){transform:translateY(1px)}
+ html:not([data-motion=off]) dialog[open]:not(#tracker):not(.welcome-tour){animation:readtrack-enter 220ms var(--ease)}
+ html:not([data-motion=off]) #tracker[open]{animation:app-arrive 280ms var(--ease)}
+}
+.welcome-tour{position:fixed;inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:0;background:transparent;overflow:hidden;color:var(--ink);pointer-events:none;box-shadow:none}
+.welcome-tour::backdrop{background:#0005}
+.welcome-tour.tour-welcome::backdrop{backdrop-filter:blur(4px)}
+.tour-spotlight{position:fixed;z-index:0;border:2px solid var(--brand);border-radius:12px;box-shadow:0 0 0 200vmax #0005;pointer-events:none}
+.tour-spotlight[hidden]{display:none}
+.tour-card{position:fixed;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:min(24rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;padding:1.5rem;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:20px;box-shadow:var(--soft-shadow);pointer-events:auto}
+.welcome-tour:not(.tour-welcome) .tour-card{transform:none}
+.tour-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.tour-count{font-size:.75rem;color:var(--secondary);letter-spacing:.03em}
+.tour-top button,.tour-actions [data-tour=back]{border:0;background:transparent;box-shadow:none;color:var(--secondary);padding:.5rem;min-height:2.5rem}
+.tour-symbol{display:grid;place-items:center;width:3rem;height:3rem;margin-bottom:1.5rem;color:var(--brand)}
+.tour-symbol[hidden]{display:none}.tour-symbol svg{width:2.5rem;height:2.5rem;stroke-width:1.25}
+.tour-card h2{font-size:1.5rem;line-height:1.2;font-weight:600;margin:0 0 1rem;letter-spacing:-.04em}
+.tour-card p{font-size:.9375rem;line-height:1.75;color:var(--secondary);margin:0 0 1.5rem}
+.tour-actions{display:flex;justify-content:flex-end;align-items:center;gap:1rem;flex-wrap:wrap}
+.tour-actions [data-tour=next]{min-height:2.75rem;padding:.625rem 1rem;border-radius:12px}
+.tour-actions [hidden]{display:none}
+.tour-notice{position:fixed;bottom:1rem;left:1rem;right:1rem;z-index:40;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:12px;padding:1rem;font-size:.875rem}
+@media(max-width:700px){.welcome-tour:not(.tour-welcome) .tour-card{left:1rem;right:1rem;bottom:1rem;top:auto;width:auto}.tour-card{padding:1.25rem}}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=off]) .tour-spotlight{transition:left 240ms var(--ease),top 240ms var(--ease),width 240ms var(--ease),height 240ms var(--ease)}html:not([data-motion=off]) .welcome-tour[open] .tour-card{animation:tour-reveal 240ms var(--ease)}}
+@keyframes tour-reveal{from{opacity:0}to{opacity:1}}
+/* Keep the empty PDF canvas out of the dashboard entrance transition. */
+#tracker::backdrop{background:var(--ground)}

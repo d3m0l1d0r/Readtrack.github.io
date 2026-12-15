@@ -44,7 +44,7 @@ A auditoria abrangeu o código próprio de `src/`, os três pontos de entrada p�
 - Criados `assets/favicon.svg` e `assets/social-preview.png`. A imagem social tem 1200 × 630 pixels e texto alternativo nos metadados.
 - As capas dinâmicas agora identificam o livro no atributo `alt`, com carregamento lazy e decodificação assíncrona. Símbolos decorativos continuam ocultos da árvore de acessibilidade.
 - `robots.txt` permite as páginas públicas e restringe os dois templates HTML internos. Os templates também têm `noindex`.
-- `sitemap.xml` contém as URLs canônicas da página inicial, do aplicativo, da demonstração e das páginas sobre, privacidade e termos. A página inicial tem um botão de entrada para o aplicativo.
+- `sitemap.xml` contém as URLs canônicas do aplicativo na raiz, da demonstração e das páginas sobre, privacidade, termos e contato. A raiz abre diretamente a Visão geral; `leitura.html` permanece como um endereço alternativo com canonical para a raiz.
 - A raiz recebeu conteúdo de fallback e link para a demonstração quando JavaScript estiver desativado.
 - A biblioteca do usuário é local ao navegador. Seus livros e comentários não são conteúdo público indexável do site.
 
@@ -89,3 +89,12 @@ A auditoria abrangeu o código próprio de `src/`, os três pontos de entrada p�
 - Build e regressões — `build.mjs`, `tests/validation.test.mjs`, `package.json`, `.gitignore` e README.
 
 O relatório documenta os achados e os testes executados. A ausência de vulnerabilidades conhecidas em dependências ou de falhas nos cenários testados não é uma garantia de ausência de todos os defeitos.
+
+
+## Atualização de experiência e contato
+
+A raiz abre o aplicativo diretamente na Visão geral, sem uma página intermediária. A entrada e as trocas de tela respeitam movimento reduzido; os efeitos não se repetem nos ticks do cronômetro ou em atualizações do mesmo formulário. A apresentação inicial é opcional, lembra a conclusão no IndexedDB e pode ser repetida em Configurações. Bibliotecas com conteúdo não são interrompidas automaticamente.
+
+O contato identifica André Colombo e utiliza o e-mail fornecido pelo responsável. O formulário valida assunto e mensagem e prepara um rascunho para revisão no aplicativo de e-mail do usuário. Não envia mensagens pelo servidor nem persiste os campos.
+
+Validação: build, testes Node e TypeScript aprovados; teste Chromium em quatro larguras (320, 375, 768 e 1280 px), seis telas e quatro formatos de menu, incluindo navegação por teclado, tour, persistência, preferências de movimento e validação do formulário. O teste reproduzível está em `tests/browser-experience.py`.

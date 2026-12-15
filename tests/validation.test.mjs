@@ -27,7 +27,7 @@ test('validates complete backups before restoration',()=>{
  assert.throws(()=>validation.validateBackup({schema:'1',readtrack_timer:'{"mode":"work","cycles":"<img onerror=alert(1)>"}'}));
 });
 test('production pages carry metadata and deployed local SEO assets',async()=>{
- for(const path of ['index.html','leitura.html','demo.html','sobre.html','privacidade.html','termos.html']){
+ for(const path of ['index.html','leitura.html','demo.html','sobre.html','privacidade.html','termos.html','contato.html']){
   const html=await fs.readFile(path,'utf8');
   for(const pattern of [/<title>.+?<\/title>/,/<meta name="description"/,/property="og:title"/,/property="og:description"/,/property="og:image"/,/rel="icon"/,/rel="canonical"/])assert.match(html,pattern,path);
   assert.doesNotMatch(html.slice(0,html.indexOf('</head>')),/name="robots" content="noindex/);
