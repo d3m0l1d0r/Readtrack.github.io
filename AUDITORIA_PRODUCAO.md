@@ -44,7 +44,7 @@ A auditoria abrangeu o código próprio de `src/`, os três pontos de entrada p�
 - Criados `assets/favicon.svg` e `assets/social-preview.png`. A imagem social tem 1200 × 630 pixels e texto alternativo nos metadados.
 - As capas dinâmicas agora identificam o livro no atributo `alt`, com carregamento lazy e decodificação assíncrona. Símbolos decorativos continuam ocultos da árvore de acessibilidade.
 - `robots.txt` permite as páginas públicas e restringe os dois templates HTML internos. Os templates também têm `noindex`.
-- `sitemap.xml` contém as URLs canônicas de `leitura.html` e `demo.html`. A raiz é um iniciador com redirecionamento JavaScript e canonical para o aplicativo, por isso não foi duplicada no sitemap.
+- `sitemap.xml` contém as URLs canônicas da página inicial, do aplicativo, da demonstração e das páginas sobre, privacidade e termos. A página inicial tem um botão de entrada para o aplicativo.
 - A raiz recebeu conteúdo de fallback e link para a demonstração quando JavaScript estiver desativado.
 - A biblioteca do usuário é local ao navegador. Seus livros e comentários não são conteúdo público indexável do site.
 

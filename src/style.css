@@ -2137,3 +2137,10 @@ body.focus .ringw{margin-inline:auto}
 .registration-footer{flex-wrap:wrap}
 #registration-status{flex-basis:100%;margin:0;color:var(--danger);font-size:.875rem;line-height:1.5}
 #registration-status:empty{display:none}
+
+/* Informações institucionais, sem interromper a leitura. */
+.settings-information-links{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center}
+.settings-information-links a{color:var(--ink);font-size:.875rem;text-underline-offset:.25em}
+.settings-information-note{color:var(--secondary);font-size:.75rem;margin:1rem 0 0}
+@keyframes app-arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=off]) #tracker[open]{animation:app-arrive 200ms var(--ease) both}}
