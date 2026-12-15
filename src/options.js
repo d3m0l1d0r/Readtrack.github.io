@@ -5,6 +5,7 @@ import {setupNumberControls} from "./number-controls.js";
 import {setupTooltips} from "./tooltips.js";
 import {focusExperience} from "./focus-experience.js";
 import {setupMotion,revealTracker} from "./motion.js";
+import {setupQuickGoal} from "./quick-goal.js";
 import {setupOnboarding} from "./onboarding.js";
 import {setupCommands} from "./commands.js";
 import {setupDrawer} from "./menus.js";
@@ -29,7 +30,7 @@ const frame = $("#rt-frame");
 focusExperience(frame);
 
 export const trackerReady = new Promise((resolve) => {
-  frame.addEventListener("load", () => { revealTracker($("#tracker"),$("#startup")); setupNumberControls(frame.contentDocument); setupTooltips(frame.contentDocument); setupDrawer(frame.contentDocument); setupCommands(frame.contentDocument); setupMotion(frame.contentDocument); setupOnboarding(frame.contentDocument,window.records,frame.contentWindow.pdfReader); resolve(); }, { once: true });
+  frame.addEventListener("load", () => { revealTracker($("#tracker"),$("#startup")); setupNumberControls(frame.contentDocument); setupTooltips(frame.contentDocument); setupDrawer(frame.contentDocument); setupCommands(frame.contentDocument); setupMotion(frame.contentDocument); setupQuickGoal(frame.contentDocument,frame.contentWindow.pdfReader); setupOnboarding(frame.contentDocument,window.records,frame.contentWindow.pdfReader); resolve(); }, { once: true });
   frame.srcdoc = trackHTML.replace('<script src="src/theme.js"></script>',()=>"<script>"+themeScript+"</script>").replace("</head>",()=>"<style>"+styles.split("/* Dashboard components */")[1].split("/* Shared components */")[0]+design+styles.split("/* Shared components */")[1]+"</style></head>").replace("/*NAV_ICONS*/{}",()=>JSON.stringify(APP_ICONS)).replace(
     "</body>",
     () => "<script>" + adapter + "</script></body>",

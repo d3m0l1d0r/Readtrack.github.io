@@ -2,6 +2,14 @@
 const findPdf = (key) =>
   [...S.books, ...S.articles].find((book) => book.pdfKey === key);
 window.pdfReader = {
+  goalTypes:()=>Object.entries(GT),
+  async createQuickGoal(type,target) {
+    if (!Object.hasOwn(GT,type) || !Number.isFinite(target) || target <= 0 || target > 1000000 || (type==='hoursWeek' ? target % .5 !== 0 : !Number.isInteger(target))) throw Error('Meta inválida.');
+    const goal={id:uid(),type,target,name:'',deadline:'',manual:false,period:PER[type]};
+    const next={...S,goals:[goal,...S.goals],set:{...S.set,...(['pagesDay','minDay'].includes(type)?{calendarGoal:goal.id}:{})}};
+    await parent.records.setItemAsync(KEY,JSON.stringify(next));
+    S=next;render();
+  },
   currentView:()=>cur,
   navigate(view){if(["dash","lib","read","stats","hist","set"].includes(view))go(view)},
   focusActive:()=>focus,
