@@ -2,6 +2,13 @@
 const findPdf = (key) =>
   [...S.books, ...S.articles].find((book) => book.pdfKey === key);
 window.pdfReader = {
+  goalCalendarSnapshot() {
+    const days={};
+    for(const session of S.sessions){const key=dk(session.startTime),day=days[key]||(days[key]={p:0,ms:0,n:0});day.p+=nonnegative(session.pagesRead);day.ms+=nonnegative(session.duration);day.n++;}
+    for(const day of Object.values(days))day.level=activityLevel(day.ms,day.p);
+    const goal=dailyCalendarGoal();
+    return {today:dk(Date.now()),days,goal:goal?{type:goal.type,target:goal.target}:null};
+  },
   goalTypes:()=>Object.entries(GT),
   async createQuickGoal(type,target) {
     if (!Object.hasOwn(GT,type) || !Number.isFinite(target) || target <= 0 || target > 1000000 || (type==='hoursWeek' ? target % .5 !== 0 : !Number.isInteger(target))) throw Error('Meta inválida.');

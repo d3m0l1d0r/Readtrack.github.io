@@ -387,8 +387,8 @@
         let days = 1;
         if (S.sessions.length)
           days = Math.max(1, Math.round((Date.now() - rstart('all')) / 864e5) + 1);
-        return `<h2>Dashboard</h2>${goalSummary()}${weekMap()}<div class="grid" style="margin-top:12px">${tile(doing.length, 'Em andamento')}${tile(S.books.filter((b) => b.status === 'done').length, 'Livros concluídos')}${tile(a.p, 'Páginas lidas')}${tile(fmtT(a.ms), 'Tempo total de leitura')}${tile((a.p / days).toFixed(1), 'Páginas por dia (média)')}${tile(streak(), 'Dias consecutivos')}</div>
-${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}`;
+        return `<h2>Dashboard</h2>${weekMap()}<div class="grid overview-metrics" style="margin-top:12px">${tile(doing.length, 'Em andamento')}${tile(S.books.filter((b) => b.status === 'done').length, 'Livros concluídos')}${tile(a.p, 'Páginas lidas')}${tile(fmtT(a.ms), 'Tempo total de leitura')}${tile((a.p / days).toFixed(1), 'Páginas por dia (média)')}${tile(streak(), 'Dias consecutivos')}</div>
+<div class="study-planning">${goalSummary()}</div>${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}`;
       }
       // Biblioteca: livros e artigos juntos, separados por abas (vídeos podem entrar aqui no futuro)
       const KINDS = [
@@ -790,7 +790,7 @@ ${bTail(a)}`;
         const goals = S.goals.map(goal => {
           return {goal,...goalProgress(goal)};
         }).sort((a,b) => Number(a.percent >= 100) - Number(b.percent >= 100));
-        return `<section class="card goal-summary" aria-labelledby="goal-summary-title"><div class="goal-summary-heading"><div><h2 id="goal-summary-title">Suas metas</h2><p>Progresso do período atual</p></div><div class="goal-summary-controls">${goals.length ? '<button type="button" class="sm" data-act="manage-goals">Ver todas</button>' : ''}<button type="button" class="goal-summary-add" data-quick-goal aria-label="Criar meta" title="Criar meta">${navIcons.plus}${goals.length ? '' : '<span>Criar meta</span>'}</button></div></div>${goals.length ? `<div class="goal-summary-items">${goals.slice(0,3).map(({goal,value,percent}) => {
+        return `<section class="card goal-summary" aria-labelledby="goal-summary-title"><div class="goal-summary-heading"><div><h2 id="goal-summary-title">Suas metas</h2><p>Progresso do período atual</p></div><div class="goal-summary-controls"><button type="button" class="goal-summary-add" data-goal-calendar aria-label="Calendário das metas" title="Calendário das metas">${navIcons.hist}</button>${goals.length ? '<button type="button" class="sm" data-act="manage-goals">Ver todas</button>' : ''}<button type="button" class="goal-summary-add" data-quick-goal aria-label="Criar meta" title="Criar meta">${navIcons.plus}${goals.length ? '' : '<span>Criar meta</span>'}</button></div></div>${goals.length ? `<div class="goal-summary-items">${goals.slice(0,3).map(({goal,value,percent}) => {
           const name = goal.name || GT[goal.type];
           const state = goal.manual ? 'Concluída manualmente' : percent >= 100 ? 'Concluída' : goal.deadline && goal.deadline < dk(Date.now()) ? 'Prazo encerrado' : periods[goal.type];
           return `<div class="goal-summary-item"><div class="goal-summary-label"><strong>${esc(name)}</strong><span>${percent}%</span></div><div class="goal-summary-bar" role="progressbar" aria-label="${esc(name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-valuetext="${value} de ${goal.target} ${units[goal.type]}. ${state}"><i style="width:${percent}%"></i></div><div class="goal-summary-detail"><span>${value} de ${goal.target} ${units[goal.type]}</span><span>${state}</span></div></div>`;
@@ -1041,25 +1041,10 @@ ${bTail(a)}`;
                   };
         const difference=tms-lw;
         const comparison=lw>0?(Math.abs(difference)<30000?"Mesmo tempo":(difference>0?"+":"−")+fmtT(Math.abs(difference))):"Sem base anterior";
-        const dailyGoal=dailyCalendarGoal();
-        const pageMode=dailyGoal?.type==='pagesDay';
-        const quantity=day=>pageMode ? day.p : day.ms/60000;
-        const recentAverage=Array.from({length:7},(_,index)=>{
-          const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()-index-1);
-          const day=by[dk(date.getTime())] || {p:0,ms:0};
-          return quantity(day);
-        }).reduce((sum,value)=>sum+value,0)/7;
-        const mx=dailyGoal ? Math.max(1,dailyGoal.target,recentAverage,...days.map(quantity))*1.12 : Math.max(45,...days.map(day=>day.m),Math.round(base*1.5));
-        const referenceLine=(value,kind)=>`<em class="${kind}" style="bottom:${Math.max(0,Math.min(100,value/mx*100))}%" aria-hidden="true"></em>`;
-        const col = (x) => {
-          const value=quantity(x);
-          return `<button class="wd l${x.f ? 0 : activityLevel(x.ms,x.p)}${x.t ? ' today' : ''}" data-act="wkd" data-id="${x.k}"${x.f ? ' disabled' : ''}${dailyGoal ? ' aria-describedby="weekly-goal-references"' : ''} data-tip="${x.p} páginas · ${x.m} min · ${S.sessions.filter(s=>dk(s.startTime)===x.k).length} sessões de Pomodoro" aria-label="${x.n} ${x.d}: ${x.m} minutos, ${x.p} páginas"><span class="wv">${x.f ? '' : pageMode ? x.p+'p' : cm(x.m)}</span><span class="wt"><i style="height:${x.f || !value ? 0 : Math.max(4,Math.min(100,value/mx*100))}%"></i>${dailyGoal ? referenceLine(recentAverage,'daily-average-line')+referenceLine(dailyGoal.target,'daily-goal-line') : base > 0 ? referenceLine(base,'') : ''}</span><span>${x.n}</span><span class="mu">${x.d}</span></button>`;
-        };
-        const format=value=>value.toLocaleString('pt-BR',{maximumFractionDigits:1});
-        const unit=pageMode ? 'pág.' : 'min';
-        const references=dailyGoal ? `<div id="weekly-goal-references" class="weekly-goal-references"><span><i class="daily-goal-line" aria-hidden="true"></i>Meta atual: ${format(dailyGoal.target)} ${unit}/dia</span><span><i class="daily-average-line" aria-hidden="true"></i>Média dos 7 dias anteriores: ${format(recentAverage)} ${unit}/dia</span><small>Barras: ${pageMode ? 'páginas' : 'minutos'}. Cores: tempo de leitura.</small></div>` : '';
-        return `<div class="card wk"><div class="wkn"><button class="sm" data-act="wp"${canPrev ? '' : ' disabled'} aria-label="Semana anterior">‹</button><b>${lbl}</b>${wo >= -1 ? `<span class="mu">${rng}</span>` : ''}<button class="sm" data-act="wn"${wo < 0 ? '' : ' disabled'} aria-label="Próxima semana">›</button>${wo < 0 ? '<button class="sm" data-act="w0">Esta semana</button>' : ''}</div><div class="wkh"><div><div class="wkt" data-tip="${!dailyGoal && base > 0 ? `A linha pontilhada nas barras marca o seu dia normal (${Math.round(base)} min).\n` : ''}Compara a sua média por dia nesta semana com a das últimas 4 semanas."><span class="dot ${v.c}"></span>${v.t}</div><div class="mu">${v.s}</div></div><span class="badge">Leu em ${rd} de ${el} ${el > 1 ? 'dias' : 'dia'}</span></div>
-<div class="wkg">${days.map(col).join('')}</div><details class="calendar-guide"><summary>Como ler o calendário ${navIcons.down}</summary><div>${references}${activityLegend()}${!dailyGoal && base > 0 ? `<p class="calendar-guide-note">A linha pontilhada marca o seu dia normal nas últimas semanas (${Math.round(base)} min).</p>` : ''}</div></details>
+        const mx = Math.max(45,...days.map(day=>day.m),Math.round(base*1.5));
+        const col = x => `<button class="wd l${x.f ? 0 : activityLevel(x.ms,x.p)}${x.t ? ' today' : ''}" data-act="wkd" data-id="${x.k}"${x.f ? ' disabled' : ''} data-tip="${x.p} páginas · ${x.m} min · ${S.sessions.filter(s=>dk(s.startTime)===x.k).length} sessões de Pomodoro" aria-label="${x.n} ${x.d}: ${x.m} minutos, ${x.p} páginas"><span class="wv">${x.f ? '' : cm(x.m)}</span><span class="wt"><i style="height:${x.f || !x.ms ? 0 : Math.max(4,Math.min(100,x.m/mx*100))}%"></i>${base>0 ? `<em style="bottom:${Math.min(100,base/mx*100)}%" aria-hidden="true"></em>` : ''}</span><span>${x.n}</span><span class="mu">${x.d}</span></button>`;
+        return `<div class="card wk"><div class="wkn"><button class="sm" data-act="wp"${canPrev ? '' : ' disabled'} aria-label="Semana anterior">‹</button><b>${lbl}</b>${wo >= -1 ? `<span class="mu">${rng}</span>` : ''}<button class="sm" data-act="wn"${wo < 0 ? '' : ' disabled'} aria-label="Próxima semana">›</button>${wo < 0 ? '<button class="sm" data-act="w0">Esta semana</button>' : ''}</div><div class="wkh"><div><div class="wkt" data-tip="${base > 0 ? `A linha pontilhada nas barras marca o seu dia normal (${Math.round(base)} min).\n` : ''}Compara a sua média por dia nesta semana com a das últimas 4 semanas."><span class="dot ${v.c}"></span>${v.t}</div><div class="mu">${v.s}</div></div><span class="badge">Leu em ${rd} de ${el} ${el > 1 ? 'dias' : 'dia'}</span></div>
+<div class="wkg">${days.map(col).join('')}</div><details class="calendar-guide"><summary>Como ler o calendário ${navIcons.down}</summary><div>${activityLegend()}${base > 0 ? `<p class="calendar-guide-note">A linha pontilhada marca o seu dia normal nas últimas semanas (${Math.round(base)} min).</p>` : ''}</div></details>
 <div class="ws"><div><b>${fmtT(tms)}</b><span class="mu">lidos na semana</span></div><div><b>${tp}</b><span class="mu">páginas</span></div><div><b>${fmtT(tms / el)}</b><span class="mu">${wo === 0 ? 'por dia, até hoje' : 'por dia'}</span></div><div class="week-comparison" data-tip-heading="Comparação semanal" data-tip="${wo===0?'Segunda-feira até hoje nas duas semanas':'Duas semanas completas'} · Período selecionado: ${fmtT(tms)} · Período anterior: ${fmtT(lw)}"><b>${comparison}</b><span class="mu">vs. semana anterior${wo===0?' · mesmos dias':''}</span></div></div>
 
 </div>`;
