@@ -18,10 +18,50 @@
     } else {root.style.removeProperty('--highlight');root.style.removeProperty('--on-action');}
     document.querySelectorAll('[data-accent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===(choice||'default'))));
   }
+  // Keep perceived brightness steps consistent across hues and both color schemes.
+  const calendarCache = new Map();
+  const luminance = rgb => rgb.reduce((sum, channel, index) => {
+    const value = channel / 255;
+    return sum + (value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4) * [.2126,.7152,.0722][index];
+  }, 0);
+  function calendarColors() {
+    const root = document.documentElement;
+    const tokens = getComputedStyle(root);
+    const color = tokens.getPropertyValue('--highlight').trim();
+    const dark = tokens.colorScheme === 'dark';
+    const cacheKey = color + ':' + dark;
+    if (!calendarCache.has(cacheKey)) {
+      let hex = color.slice(1);
+      if (hex.length === 3) hex = [...hex].map(char => char + char).join('');
+      if (!/^#[a-f\d]{3}(?:[a-f\d]{3})?$/i.test(color)) return;
+      const base = hex.match(/../g).map(channel => parseInt(channel, 16));
+      // Blend the selected accent toward black/white, then choose readable text.
+      const palette = (dark ? [.10,.28,.62] : [.62,.28,.075]).map(target => {
+        const endpoint = luminance(base) < target ? 255 : 0;
+        let low = 0, high = 1;
+        for (let i = 0; i < 20; i++) {
+          const amount = (low + high) / 2;
+          const sample = base.map(channel => channel + (endpoint - channel) * amount);
+          if ((luminance(sample) < target) === (endpoint === 255)) low = amount;
+          else high = amount;
+        }
+        const rgb = base.map(channel => Math.round(channel + (endpoint - channel) * (low + high) / 2));
+        const background = '#' + rgb.map(channel => channel.toString(16).padStart(2,'0')).join('');
+        const light = luminance(rgb);
+        return [background, (light + .05) / .05 >= 1.05 / (light + .05) ? '#000000' : '#ffffff'];
+      });
+      calendarCache.set(cacheKey, palette);
+    }
+    calendarCache.get(cacheKey).forEach(([background, ink], index) => {
+      root.style.setProperty('--calendar-' + (index + 1), background);
+      root.style.setProperty('--calendar-ink-' + (index + 1), ink);
+    });
+  }
   function apply(value) {
     const theme = themes.has(value) ? value : 'midnight-slate';
     document.documentElement.dataset.theme = theme;
     accent(theme);
+    calendarColors();
     const filter = document.getElementById('page-tones');
     if (filter) {
       const tokens = getComputedStyle(document.documentElement);

@@ -387,7 +387,7 @@
         let days = 1;
         if (S.sessions.length)
           days = Math.max(1, Math.round((Date.now() - rstart('all')) / 864e5) + 1);
-        return `<h2>Dashboard</h2>${weekMap()}<div class="grid" style="margin-top:12px">${tile(doing.length, 'Em andamento')}${tile(S.books.filter((b) => b.status === 'done').length, 'Livros concluídos')}${tile(a.p, 'Páginas lidas')}${tile(fmtT(a.ms), 'Tempo total de leitura')}${tile((a.p / days).toFixed(1), 'Páginas por dia (média)')}${tile(streak(), 'Dias consecutivos')}</div>
+        return `<h2>Dashboard</h2>${goalSummary()}${weekMap()}<div class="grid" style="margin-top:12px">${tile(doing.length, 'Em andamento')}${tile(S.books.filter((b) => b.status === 'done').length, 'Livros concluídos')}${tile(a.p, 'Páginas lidas')}${tile(fmtT(a.ms), 'Tempo total de leitura')}${tile((a.p / days).toFixed(1), 'Páginas por dia (média)')}${tile(streak(), 'Dias consecutivos')}</div>
 ${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}`;
       }
       // Biblioteca: livros e artigos juntos, separados por abas (vídeos podem entrar aqui no futuro)
@@ -580,6 +580,9 @@ ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${t
             )
           : '<span class="mu">Nenhum livro concluído com data registrada.</span>';
       };
+      // One activity scale for the dashboard, weekly history and monthly history.
+      const activityLevel = (milliseconds, pages = 0) => milliseconds <= 0 && pages <= 0 ? 0 : milliseconds < 15 * 60000 ? 1 : milliseconds < 60 * 60000 ? 2 : 3;
+      const activityLegend = () => `<div class="calendar-legend" aria-label="Tempo de leitura por dia">${[[0,'Sem leitura'],[1,'Pouco · menos de 15 min'],[2,'Médio · 15–59 min'],[3,'Muito · 60 min ou mais']].map(([level,label])=>`<span><i class="calendar-key level-${level}" aria-hidden="true"></i>${label}</span>`).join('')}</div>`;
       // Histórico e calendário
       function calHTML() {
         const y = calM.getFullYear(),
@@ -606,12 +609,12 @@ ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${t
             d = dd.getDate(),
             k = dk(dd.getTime()),
             mi = mp[k] ? agg(mp[k]).ms / 6e4 : 0,
-            lv = !mp[k] ? 0 : mi < 15 ? 1 : mi < 60 ? 2 : 3;
+            lv = activityLevel(agg(mp[k] || []).ms, agg(mp[k] || []).p);
           c += `<button class="cd l${lv}${calSel === k ? ' sel' : ''}" aria-pressed="${calSel===k}" aria-label="${dd.toLocaleDateString('pt-BR')}, ${lv ? Math.round(mi)+' minutos de leitura' : 'sem leitura'}" ${k===dk(Date.now())?'aria-current="date"':''} data-tip-heading="${dd.toLocaleDateString('pt-BR')}" data-tip="${agg(mp[k]||[]).p} páginas · ${Math.round(mi)} min · ${(mp[k]||[]).length} sessões de Pomodoro" data-act="day" data-id="${k}"><span>${d}</span><small>${lv ? Math.round(mi)+" min" : "—"}</small></button>`;
         }
         const ds = mp[calSel],
           a = ds ? agg(ds) : null;
-        return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 8px"><button class="sm" data-act="cw">${cw ? 'Ver mês' : 'Ver semana'}</button><button aria-label="Período anterior" class="sm" data-act="cp">‹</button><b>${calM.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b><button aria-label="Próximo período" class="sm" data-act="cn">›</button></div><div class="cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((x) => `<span class="mu">${x}</span>`).join('')}${c}</div><div class="calendar-legend" aria-label="Tempo de leitura por dia">${[[0,'Sem leitura'],[1,'Pouco · até 14 min'],[2,'Médio · 15–59 min'],[3,'Muito · 60 min ou mais']].map(([level,label])=>`<span><i class="calendar-key level-${level}" aria-hidden="true"></i>${label}</span>`).join('')}</div>
+        return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 8px"><button class="sm" data-act="cw">${cw ? 'Ver mês' : 'Ver semana'}</button><button aria-label="Período anterior" class="sm" data-act="cp">‹</button><b>${calM.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b><button aria-label="Próximo período" class="sm" data-act="cn">›</button></div><div class="cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((x) => `<span class="mu">${x}</span>`).join('')}${c}</div>${activityLegend()}
 ${calSel ? `<div style="margin-top:10px"><b>${calSel.split('-').reverse().join('/')}</b>: ${a ? `${fmtT(a.ms)} · ${a.n} sessões · ${a.p} páginas · ${[...new Set(ds.map((x) => (findItem(x.bookId) || {}).title).filter(Boolean))].map(esc).join(', ')}` : '<span class="mu">Sem leitura neste dia.</span>'}</div>` : '<div class="mu" style="margin-top:8px">Toque em um dia para ver os detalhes.</div>'}</div>`;
       }
       function vHist() {
@@ -650,9 +653,8 @@ ${calSel ? `<div style="margin-top:10px"><b>${calSel.split('-').reverse().join('
         return (
           S.goals
             .map((g) => {
-              const v = gval(g),
-                p = Math.min(100, Math.round((v / g.target) * 100));
-              return `<div class="mu">${esc(g.name || GT[g.type])}: ${v} de ${g.target} (${Math.round((v / g.target) * 100)}%)</div><div class="bar"><i style="width:${p}%"></i></div>`;
+              const {value:v,percent:p} = goalProgress(g);
+              return `<div class="mu">${esc(g.name || GT[g.type])}: ${v} de ${g.target} (${p}%)</div><div class="bar"><i style="width:${p}%"></i></div>`;
             })
             .join('') || '<span class="mu">Defina metas para compará-las com os resultados.</span>'
         );
@@ -777,8 +779,25 @@ ${bTail(a)}`;
         return S.books.filter((b) => b.status === 'done' && (b.finishDate || '').slice(0, n) === p)
           .length;
       }
+      function goalProgress(goal) {
+        const value = gval(goal);
+        const percent = goal.manual || value >= goal.target ? 100 : Math.max(0,Math.min(99,Math.round(value / goal.target * 100)));
+        return {value,percent};
+      }
+      function goalSummary() {
+        const periods = {pagesDay:'Hoje', minDay:'Hoje', hoursWeek:'Esta semana', booksMonth:'Este mês', booksYear:'Este ano'};
+        const units = {pagesDay:'pág.', minDay:'min', hoursWeek:'h', booksMonth:'livros', booksYear:'livros'};
+        const goals = S.goals.map(goal => {
+          return {goal,...goalProgress(goal)};
+        }).sort((a,b) => Number(a.percent >= 100) - Number(b.percent >= 100));
+        return `<section class="card goal-summary" aria-labelledby="goal-summary-title"><div class="goal-summary-heading"><div><h2 id="goal-summary-title">Suas metas</h2><p>Progresso do período atual</p></div><button type="button" class="sm" data-act="manage-goals">${goals.length ? 'Ver todas' : 'Criar meta'}</button></div>${goals.length ? `<div class="goal-summary-items">${goals.slice(0,3).map(({goal,value,percent}) => {
+          const name = goal.name || GT[goal.type];
+          const state = goal.manual ? 'Concluída manualmente' : percent >= 100 ? 'Concluída' : goal.deadline && goal.deadline < dk(Date.now()) ? 'Prazo encerrado' : periods[goal.type];
+          return `<div class="goal-summary-item"><div class="goal-summary-label"><strong>${esc(name)}</strong><span>${percent}%</span></div><div class="goal-summary-bar" role="progressbar" aria-label="${esc(name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-valuetext="${value} de ${goal.target} ${units[goal.type]}. ${state}"><i style="width:${percent}%"></i></div><div class="goal-summary-detail"><span>${value} de ${goal.target} ${units[goal.type]}</span><span>${state}</span></div></div>`;
+        }).join('')}</div>${goals.length > 3 ? `<p class="goal-summary-more">Mostrando 3 de ${goals.length} metas</p>` : ''}` : '<p class="goal-summary-empty">Defina uma meta simples para acompanhar seu ritmo de leitura.</p>'}</section>`;
+      }
       function vGoals() {
-        return `<section class="goals"><h2>Metas</h2><div class="row"><label class="sr-only" for="gt">Tipo de meta</label><select id="gt">${Object.entries(GT)
+        return `<section class="goals" id="goals"><h2 tabindex="-1">Metas</h2><div class="row"><label class="sr-only" for="gt">Tipo de meta</label><select id="gt">${Object.entries(GT)
           .map(
             ([k, v]) => `<option value="${k}"${EG().type === k ? ' selected' : ''}>${v}</option>`,
           )
@@ -788,8 +807,7 @@ ${bTail(a)}`;
 <div style="margin-top:14px;display:grid;gap:10px">${
           S.goals
             .map((g) => {
-              const v = gval(g),
-                p = g.manual ? 100 : Math.min(100, Math.round((v / g.target) * 100));
+              const {value:v,percent:p} = goalProgress(g);
               if (p >= 100 && !g.doneAt) {
                 g.doneAt = dk(Date.now());
                 save();
@@ -1021,13 +1039,11 @@ ${bTail(a)}`;
         const comparison=lw>0?(Math.abs(difference)<30000?"Mesmo tempo":(difference>0?"+":"−")+fmtT(Math.abs(difference))):"Sem base anterior";
         const mx = Math.max(45, ...days.map((x) => x.m), Math.round(base * 1.5)),
           col = (x) =>
-            `<button class="wd${x.t ? ' today' : ''}" data-act="wkd" data-id="${x.k}"${x.f ? ' disabled' : ''} data-tip="${x.p} páginas · ${x.m} min · ${S.sessions.filter(s=>dk(s.startTime)===x.k).length} sessões de Pomodoro" aria-label="${x.n} ${x.d}: ${x.m} minutos, ${x.p} páginas"><span class="wv">${x.f ? '' : cm(x.m)}</span><span class="wt"><i style="height:${x.f || !x.ms ? 0 : Math.max(4, Math.min(100, (x.m / mx) * 100))}%"></i>${base > 0 ? `<em style="bottom:${Math.min(100, (base / mx) * 100)}%"></em>` : ''}</span><span>${x.n}</span><span class="mu">${x.d}</span></button>`,
-          g = S.goals.find((x) => x.type === 'hoursWeek'),
-          gv = g ? +(tms / 36e5).toFixed(1) : 0;
+            `<button class="wd l${x.f ? 0 : activityLevel(x.ms,x.p)}${x.t ? ' today' : ''}" data-act="wkd" data-id="${x.k}"${x.f ? ' disabled' : ''} data-tip="${x.p} páginas · ${x.m} min · ${S.sessions.filter(s=>dk(s.startTime)===x.k).length} sessões de Pomodoro" aria-label="${x.n} ${x.d}: ${x.m} minutos, ${x.p} páginas"><span class="wv">${x.f ? '' : cm(x.m)}</span><span class="wt"><i style="height:${x.f || !x.ms ? 0 : Math.max(4, Math.min(100, (x.m / mx) * 100))}%"></i>${base > 0 ? `<em style="bottom:${Math.min(100, (base / mx) * 100)}%"></em>` : ''}</span><span>${x.n}</span><span class="mu">${x.d}</span></button>`;
         return `<div class="card wk"><div class="wkn"><button class="sm" data-act="wp"${canPrev ? '' : ' disabled'} aria-label="Semana anterior">‹</button><b>${lbl}</b>${wo >= -1 ? `<span class="mu">${rng}</span>` : ''}<button class="sm" data-act="wn"${wo < 0 ? '' : ' disabled'} aria-label="Próxima semana">›</button>${wo < 0 ? '<button class="sm" data-act="w0">Esta semana</button>' : ''}</div><div class="wkh"><div><div class="wkt" data-tip="${base > 0 ? `A linha pontilhada nas barras marca o seu dia normal (${Math.round(base)} min).\n` : ''}Compara a sua média por dia nesta semana com a das últimas 4 semanas."><span class="dot ${v.c}"></span>${v.t}</div><div class="mu">${v.s}</div></div><span class="badge">Leu em ${rd} de ${el} ${el > 1 ? 'dias' : 'dia'}</span></div>
-<div class="wkg">${days.map(col).join('')}</div>
+<div class="wkg">${days.map(col).join('')}</div>${activityLegend()}
 <div class="ws"><div><b>${fmtT(tms)}</b><span class="mu">lidos na semana</span></div><div><b>${tp}</b><span class="mu">páginas</span></div><div><b>${fmtT(tms / el)}</b><span class="mu">${wo === 0 ? 'por dia, até hoje' : 'por dia'}</span></div><div class="week-comparison" data-tip-heading="Comparação semanal" data-tip="${wo===0?'Segunda-feira até hoje nas duas semanas':'Duas semanas completas'} · Período selecionado: ${fmtT(tms)} · Período anterior: ${fmtT(lw)}"><b>${comparison}</b><span class="mu">vs. semana anterior${wo===0?' · mesmos dias':''}</span></div></div>
-${g ? `<div class="mu" style="margin-top:10px">Meta da semana: ${gv} de ${g.target} h</div><div class="bar"><i style="width:${Math.min(100, Math.round((gv / g.target) * 100))}%"></i></div>` : ''}
+
 ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca o seu dia normal nas últimas semanas (${Math.round(base)} min).</div>` : ''}</div>`;
       }
       /* ---- Events ---- */
@@ -1040,6 +1056,12 @@ ${base > 0 ? `<div class="mu hn" style="margin-top:8px">A linha pontilhada marca
         if (!t) return;
         const a = t.dataset.act,
           id = t.dataset.id;
+        if (a === 'manage-goals') {
+          go('hist');
+          $('#goals').scrollIntoView({block:'start'});
+          $('#goals h2').focus({preventScroll:true});
+          return;
+        }
         if (a === 'del' || a === 'clr') {
           if (!t.dataset.c) {
             t.dataset.c = 1;
