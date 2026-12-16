@@ -75,6 +75,12 @@ export function createEcoEngine(
         if (k.startsWith("asset:")) data[k] = v;
     return data;
   };
+  const durable = () =>
+    new Promise((ok, no) => {
+      const tx = studyDB.transaction("records");
+      tx.oncomplete = ok;
+      tx.onabort = () => no(tx.error || Error("Gravação local indisponível."));
+    });
   async function exchange() {
     if (stopped) return;
     let s = await readEco();
@@ -96,6 +102,7 @@ export function createEcoEngine(
     }
     s.device.status = "active";
     if (!s.pending.length) {
+      await durable();
       const local = wire(s);
       for (const key of new Set([
         ...Object.keys(s.shadow),
@@ -140,6 +147,7 @@ export function createEcoEngine(
       if (++batches > 100)
         throw Error("Muitas alterações. Sincronize novamente para continuar.");
     } while (more);
+    await durable();
     const stamp = { ...revisions },
       local = wire(s),
       merged = {};

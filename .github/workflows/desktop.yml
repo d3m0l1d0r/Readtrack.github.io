@@ -55,9 +55,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view desktop-v1.2.0-preview.1 2>$null
+          gh release view desktop-v1.2.0-preview.2 2>$null
           if ($LASTEXITCODE -ne 0) {
-            gh release create desktop-v1.2.0-preview.1 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md ECO.md ReadTrack-Computador.png ReadTrack-Celular.png --target "$env:GITHUB_SHA" --prerelease --title "ReadTrack para Windows — versão de teste" --notes-file desktop/RELEASE.md
+            gh release create desktop-v1.2.0-preview.2 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md ECO.md ReadTrack-Computador.png ReadTrack-Celular.png --target "$env:GITHUB_SHA" --prerelease --title "ReadTrack para Windows — versão de teste" --notes-file desktop/RELEASE.md
           } else {
-            gh release upload desktop-v1.2.0-preview.1 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md ECO.md ReadTrack-Computador.png ReadTrack-Celular.png --clobber
+            gh release upload desktop-v1.2.0-preview.2 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md ECO.md ReadTrack-Computador.png ReadTrack-Celular.png --clobber
           }
