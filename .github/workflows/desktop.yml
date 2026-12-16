@@ -1,0 +1,51 @@
+name: ReadTrack desktop Windows
+on:
+  push:
+    branches: [feature/readtrack-desktop]
+    paths: [desktop/**, tests/browser-desktop.mjs, .github/workflows/desktop.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run desktop:package:win
+      - name: Test packaged desktop app
+        shell: pwsh
+        env:
+          READTRACK_DESKTOP_BINARY: ${{ github.workspace }}\..\desktop-build\packages\ReadTrack-win32-x64\ReadTrack.exe
+        run: node tests/browser-desktop.mjs
+      - name: Create portable archive
+        shell: pwsh
+        run: |
+          Copy-Item DESKTOP.md ../desktop-build/packages/ReadTrack-win32-x64/LEIA-ME.txt
+          Compress-Archive -Path ../desktop-build/packages/ReadTrack-win32-x64 -DestinationPath ReadTrack-Windows-x64.zip
+          $hash = (Get-FileHash ReadTrack-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  ReadTrack-Windows-x64.zip" | Set-Content SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReadTrack-Windows-x64
+          path: |
+            ReadTrack-Windows-x64.zip
+            SHA256SUMS.txt
+            DESKTOP.md
+      - name: Publish test release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view desktop-v1.1.0-preview.1 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create desktop-v1.1.0-preview.1 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md --target "$env:GITHUB_SHA" --prerelease --title "ReadTrack para Windows — versão de teste" --notes-file desktop/RELEASE.md
+          } else {
+            gh release upload desktop-v1.1.0-preview.1 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md --clobber
+          }
