@@ -1,4 +1,6 @@
 # Knowledge OS
+
+A versão para computador está documentada em [DESKTOP.md](DESKTOP.md). Ela funciona offline e utiliza um perfil separado do navegador.
 Veja [sincronização opcional, custos, instalação do operador e limitações](SINCRONIZACAO.md). O GitHub Pages permanece na edição local.
 
 O aplicativo abre no ReadTrack. Abra um livro com PDF vinculado ou use o atalho do leitor, quando ativado, e selecione um PDF e use o menu Destaques para acessar as marcações, o sumário e os marcadores. As opções de estudo e de exportação ficam nas Configurações do ReadTrack. O cadastro, os documentos e a leitura ficam no IndexedDB do navegador. A primeira execução importa registros reconhecidos do localStorage da versão anterior quando o endereço do aplicativo é o mesmo.

@@ -33,7 +33,7 @@ export async function setupSync(account, cache, revisions) {
   const frame = document.querySelector("#rt-frame"),
     doc = frame.contentDocument;
   if (!account) {
-    if (location.hostname.endsWith(".github.io")) return;
+    if (location.protocol === "readtrack:" || location.hostname.endsWith(".github.io")) return;
     try {
       if (!(await request("status")).readtrack) return;
     } catch {

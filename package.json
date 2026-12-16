@@ -5,7 +5,10 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "start": "node server/main.mjs"
+    "start": "node server/main.mjs",
+    "desktop:dev": "npm run build && node desktop/package.mjs stage && electron ../desktop-build/source/desktop/main.cjs",
+    "desktop:package:win": "npm run build && node desktop/package.mjs win32",
+    "desktop:package:linux": "npm run build && node desktop/package.mjs linux"
   },
   "type": "commonjs",
   "dependencies": {
@@ -19,7 +22,10 @@
   },
   "private": true,
   "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.7.0",
     "lucide-static": "^1.87.0",
+    "playwright": "^1.66.0",
     "typescript": "^7.0.2"
   }
 }
