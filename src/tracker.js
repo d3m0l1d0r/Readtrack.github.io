@@ -2,6 +2,10 @@
 const findPdf = (key) =>
   [...S.books, ...S.articles].find((book) => book.pdfKey === key);
 window.pdfReader = {
+  receiveSync(value){
+    if(value) S={...value,set:{...S.set,...value.set}};
+    if(!modal && cur!=="set" && !document.querySelector("dialog[open],input:focus,textarea:focus,select:focus")) render();
+  },
   goalCalendarSnapshot() {
     const days={};
     for(const session of S.sessions){const key=dk(session.startTime),day=days[key]||(days[key]={p:0,ms:0,n:0});day.p+=nonnegative(session.pagesRead);day.ms+=nonnegative(session.duration);day.n++;}

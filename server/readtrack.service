@@ -1,0 +1,17 @@
+[Unit]
+Description=ReadTrack
+After=network.target
+[Service]
+WorkingDirectory=/opt/readtrack
+DynamicUser=yes
+StateDirectory=readtrack
+Environment=NODE_ENV=production
+Environment=DB_PATH=/var/lib/readtrack/readtrack.sqlite
+EnvironmentFile=/etc/readtrack.env
+ExecStart=/usr/bin/node server/main.mjs
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target
