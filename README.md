@@ -1,5 +1,7 @@
 # Knowledge OS
 
+A conexão por QR Code com Eco está descrita em [ECO.md](ECO.md), incluindo requisitos do serviço, limites e testes.
+
 A versão para computador está documentada em [DESKTOP.md](DESKTOP.md). Ela funciona offline e utiliza um perfil separado do navegador.
 Veja [sincronização opcional, custos, instalação do operador e limitações](SINCRONIZACAO.md). O GitHub Pages permanece na edição local.
 

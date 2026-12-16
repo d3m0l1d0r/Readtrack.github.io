@@ -1,4 +1,5 @@
 import express from "express";
+import {ecoRouter} from "./eco.mjs";
 import { rateLimit } from "express-rate-limit";
 import { DatabaseSync } from "node:sqlite";
 import {
@@ -25,6 +26,7 @@ CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,owner TEXT,expiry INT
 CREATE INDEX IF NOT EXISTS expires ON sessions(expiry);`);
 const app = express();
 app.disable("x-powered-by");
+app.use("/eco/api",ecoRouter(db,origin.origin));
 if (secure) app.set("trust proxy", "loopback");
 const cookie = secure ? "__Host-rt" : "rt";
 const digest = (t) => createHash("sha256").update(t).digest("hex");

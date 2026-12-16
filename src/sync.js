@@ -30,6 +30,8 @@ const commit = (fn) =>
   });
 export async function setupSync(account, cache, revisions) {
   await trackerReady;
+  const {readEco}=await import("./eco-engine.js");
+  if((await readEco()).device)return;
   const frame = document.querySelector("#rt-frame"),
     doc = frame.contentDocument;
   if (!account) {

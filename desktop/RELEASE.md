@@ -1,7 +1,7 @@
-ReadTrack para Windows 10/11 x64, em versão de teste portátil. Extraia todo o ZIP e abra ReadTrack.exe. Não é necessário instalar Python, Node.js ou executar um terminal.
+ReadTrack para Windows 10/11 x64 com integração Eco e pareamento por QR Code. Extraia todo o ZIP e abra ReadTrack.exe.
 
-Inclui biblioteca, leitor de PDF, metas, destaques, comentários, OCR local e opções de execução em segundo plano. A biblioteca do navegador deve ser transferida por backup. O arquivo ReadTrack-Instrucoes.md explica o processo.
+Em Configurações → Conectar dispositivos, crie um convite, leia o QR Code no outro aparelho e aprove a solicitação comparando o código exibido. Depois do vínculo, leituras, metas, destaques e comentários sincronizam automaticamente, com retomada offline. PDFs e capas são opcionais. Há leitura pela câmera, imagem ou convite colado, gerenciamento de dispositivos e cópia local anterior a conflitos.
 
-A sincronização direta entre computador e celular ainda não está implementada. O aplicativo pode conectar a um serviço ReadTrack existente com HTTPS, mas esta distribuição não inclui uma hospedagem pública. Instalar o aplicativo não publica seu computador na internet.
+Esta versão depende de uma instalação ReadTrack com Eco em HTTPS acessível aos dispositivos. O serviço usa SQLite central. Não é sincronização direta Syncthing ou WebRTC. Não há hospedagem pública contratada ou incluída. O aplicativo funciona offline mesmo sem serviço de conexão. O GitHub Pages não executa a API.
 
-Testes de execução realizados com o pacote Linux do mesmo código. PDF, exportação/restauração, persistência após reabrir, execução em segundo plano e isolamento do renderizador passaram. Os 9 testes automatizados do projeto também passaram. O pacote Windows foi gerado e inspecionado, sem execução em uma máquina Windows. Não há assinatura de editor nem atualização automática nesta versão.
+A distribuição é uma versão de teste sem assinatura de editor. Os testes automatizados incluem o aplicativo empacotado no Windows, QR Code por câmera sintética, aprovação explícita, retomada offline, preservação dos dados, PDF opcional e comentários nos dois sentidos. Ainda falta validação em Android físico e em redes móveis reais. Consulte ECO.md para arquitetura, limites e operação.

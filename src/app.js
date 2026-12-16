@@ -553,3 +553,16 @@ setInterval(updateReadingDates,1000);
 const resetFind=setupFind(()=>({doc,id,page,show}));
 
 $("#menu-search").onclick = () => { $("#options").hidden=true; $("#more").setAttribute("aria-expanded","false"); $("#find-open").click(); };
+
+// Incoming notes are reflected without rerendering the PDF canvas or moving the reader.
+let incomingMarks=false;
+function refreshIncomingMarks(){
+ if(!incomingMarks||!doc||document.querySelector("#editor").open)return;
+ incomingMarks=false;
+ try{items=store.load(id);notes();repaint()}catch{notice("Não foi possível atualizar as marcações recebidas.")}
+}
+addEventListener("readtrack-sync",event=>{
+ if(!id||!event.detail.some(key=>key==="knowledge-os.highlights.v1."+id||key==="page-writing."+id))return;
+ incomingMarks=true;refreshIncomingMarks();
+});
+document.querySelector("#editor").addEventListener("close",refreshIncomingMarks);

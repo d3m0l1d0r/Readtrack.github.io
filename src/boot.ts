@@ -5,6 +5,12 @@ interface RecordCache {
   setItemAsync(key: string, value: string): Promise<void>;
   keys(): string[];
   snapshot(): Record<string, string>;
+  applySync(
+    changes: Record<string, string | null>,
+    expected: Record<string, number>,
+    key: string,
+    value: unknown,
+  ): Promise<boolean>;
 }
 declare global {
   interface Window {
@@ -17,27 +23,27 @@ async function boot() {
   const account = JSON.parse(localStorage.getItem("rt.account") || "null");
   if (account) {
     if (!/^[a-f0-9-]{36}$/.test(account.id)) throw Error("Conta inválida");
-    if (navigator.locks)
-      await new Promise<void>((ok, no) => {
-        navigator.locks.request(
-          "rt:" + account.id,
-          { ifAvailable: true },
-          (lock) => {
-            if (!lock) {
-              no(Error("A biblioteca já está aberta em outra aba."));
-              return;
-            }
-            ok();
-            return new Promise<void>((release) =>
-              addEventListener("pagehide", () => release(), { once: true }),
-            );
-          },
-        );
-      });
-    addEventListener("pageshow", (e) => {
-      if (e.persisted) location.reload();
-    });
   }
+  if (navigator.locks)
+    await new Promise<void>((ok, no) => {
+      navigator.locks.request(
+        "rt:" + (account?.id || "guest"),
+        { ifAvailable: true },
+        (lock) => {
+          if (!lock) {
+            no(Error("A biblioteca já está aberta em outra aba."));
+            return;
+          }
+          ok();
+          return new Promise<void>((release) =>
+            addEventListener("pagehide", () => release(), { once: true }),
+          );
+        },
+      );
+    });
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) location.reload();
+  });
   addEventListener("storage", (e) => {
     if (e.key === "rt.account") location.reload();
   });
@@ -113,6 +119,47 @@ async function boot() {
     removeItem: (k: string) => write(k, null),
     keys: () => Object.keys(cache),
     snapshot: () => ({ ...cache }),
+    applySync: (
+      changes: Record<string, string | null>,
+      expected: Record<string, number>,
+      key: string,
+      value: unknown,
+    ): Promise<boolean> => {
+      if (JSON.stringify(expected) !== JSON.stringify(revisions))
+        return Promise.resolve(false);
+      return new Promise((resolve, reject) => {
+        const t = db.transaction(["records", "settings"], "readwrite"),
+          store = t.objectStore("records");
+        for (const [k, v] of Object.entries(changes)) {
+          if (v === null) store.delete(k);
+          else store.put(v, k);
+        }
+        t.objectStore("settings").put(value, key);
+        t.oncomplete = () => {
+          for (const [k, v] of Object.entries(changes)) {
+            if (v === null) delete confirmed[k];
+            else confirmed[k] = v;
+            if (expected[k] !== revisions[k]) continue;
+            if (v === null) delete cache[k];
+            else cache[k] = v;
+            revisions[k] = (revisions[k] || 0) + 1;
+          }
+          if (Object.keys(changes).length) {
+            dispatchEvent(
+              new CustomEvent("readtrack-sync", {
+                detail: Object.keys(changes),
+              }),
+            );
+            dispatchEvent(new Event("studychange"));
+          }
+          resolve(true);
+        };
+        t.onabort = () =>
+          reject(
+            t.error || Error("Não foi possível concluir o recebimento local."),
+          );
+      });
+    },
   });
   if (!cache["schema"]) {
     if (!account)
@@ -123,6 +170,8 @@ async function boot() {
   }
 
   await import("./app.js");
+  const { setupEco } = await import("./eco-ui.js");
+  await setupEco(window.records, revisions);
   const { setupSync } = await import("./sync.js");
   await setupSync(account, cache, revisions);
 }

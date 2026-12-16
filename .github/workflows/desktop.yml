@@ -1,8 +1,8 @@
 name: ReadTrack desktop Windows
 on:
   push:
-    branches: [feature/readtrack-desktop]
-    paths: [desktop/**, tests/browser-desktop.mjs, .github/workflows/desktop.yml]
+    branches: [feature/eco-readtrack]
+    paths: [desktop/**, src/**, server/**, tests/**, .github/workflows/desktop.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -24,10 +24,19 @@ jobs:
         env:
           READTRACK_DESKTOP_BINARY: ${{ github.workspace }}\..\desktop-build\packages\ReadTrack-win32-x64\ReadTrack.exe
         run: node tests/browser-desktop.mjs
+      - run: npx playwright install chromium
+      - name: Test Eco pairing in packaged app
+        shell: pwsh
+        env:
+          READTRACK_DESKTOP_BINARY: ${{ github.workspace }}\..\desktop-build\packages\ReadTrack-win32-x64\ReadTrack.exe
+        run: node tests/browser-desktop-eco.mjs
       - name: Create portable archive
         shell: pwsh
         run: |
           Copy-Item DESKTOP.md ../desktop-build/packages/ReadTrack-win32-x64/LEIA-ME.txt
+          $testOutput = Get-ChildItem ../qa -Directory -Filter "desktop-eco-*" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          Copy-Item "$($testOutput.FullName)/paired-desktop.png" ReadTrack-Computador.png
+          Copy-Item "$($testOutput.FullName)/paired-phone.png" ReadTrack-Celular.png
           Compress-Archive -Path ../desktop-build/packages/ReadTrack-win32-x64 -DestinationPath ReadTrack-Windows-x64.zip
           $hash = (Get-FileHash ReadTrack-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
           "$hash  ReadTrack-Windows-x64.zip" | Set-Content SHA256SUMS.txt
@@ -38,14 +47,17 @@ jobs:
             ReadTrack-Windows-x64.zip
             SHA256SUMS.txt
             DESKTOP.md
+            ECO.md
+            ReadTrack-Computador.png
+            ReadTrack-Celular.png
       - name: Publish test release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view desktop-v1.1.0-preview.1 2>$null
+          gh release view desktop-v1.2.0-preview.1 2>$null
           if ($LASTEXITCODE -ne 0) {
-            gh release create desktop-v1.1.0-preview.1 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md --target "$env:GITHUB_SHA" --prerelease --title "ReadTrack para Windows — versão de teste" --notes-file desktop/RELEASE.md
+            gh release create desktop-v1.2.0-preview.1 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md ECO.md ReadTrack-Computador.png ReadTrack-Celular.png --target "$env:GITHUB_SHA" --prerelease --title "ReadTrack para Windows — versão de teste" --notes-file desktop/RELEASE.md
           } else {
-            gh release upload desktop-v1.1.0-preview.1 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md --clobber
+            gh release upload desktop-v1.2.0-preview.1 ReadTrack-Windows-x64.zip SHA256SUMS.txt DESKTOP.md ECO.md ReadTrack-Computador.png ReadTrack-Celular.png --clobber
           }

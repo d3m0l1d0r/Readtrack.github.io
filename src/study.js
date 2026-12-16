@@ -189,7 +189,7 @@ export function studyTools(current) {
         try {
           if(!input.files[0])return;
           const data = validateBackup(JSON.parse(await input.files[0].text()));
-          if (!confirm("Substituir os dados locais pelos do backup?")) return;
+          if (!confirm("Substituir os dados locais pelos do backup? Se a sincronização estiver ativa, as alterações também serão enviadas aos outros dispositivos.")) return;
           const tx = studyDB.transaction("records", "readwrite"),
             s = tx.objectStore("records");
           s.clear();

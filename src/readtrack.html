@@ -821,7 +821,7 @@ ${bTail(a)}`;
       function vSet() {
         const modes=[['lado','Lateral'],['mini','Lateral compacta'],['topo','Topo'],['topo-mini','Topo compacto']];
         const accents=[['default','Do tema'],['blue','Azul'],['green','Verde'],['violet','Violeta'],['amber','Âmbar'],['rose','Rosa']];
-        return `<div class="settings-page"><section class="settings-section" id="sync" hidden></section>
+        return `<div class="settings-page"><section class="settings-section" id="eco-settings"></section><section class="settings-section" id="sync" hidden></section>
           <section class="settings-section"><div class="settings-heading"><h2>Aparência</h2><p>Seu espaço de leitura.</p></div><div class="settings-card">
             <label class="setting-row"><span>Tema</span><select class="theme-select" aria-label="Tema da interface"></select></label>
             <fieldset class="accent-options"><legend>Cor dos botões</legend>${accents.map(([id,label])=>`<button type="button" data-accent="${id}" aria-pressed="false">${label}</button>`).join('')}</fieldset>
