@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   monthlyRecap,
+  yearlyRecap,
+  yearBounds,
   recapCaption,
   monthBounds,
 } from "../src/reading-recap-model.mjs";
@@ -113,4 +115,17 @@ test("social captions stay within Instagram length with unusually long metadata"
   const caption = recapCaption(monthlyRecap(data, "2026-11", now));
   assert(caption.length <= 2200);
   assert(caption.includes("…"));
+});
+
+
+test("year recap aggregates all months, deduplicates sessions and uses actual elapsed calendar days", () => {
+  const s=library();
+  const a={id:"jan",bookId:"a",startTime:new Date(2026,0,1,10).getTime(),pagesRead:20,duration:30*60000};
+  s.sessions=[a,a,session("dec","b",15,40,60),session("future","b",16,999,999),{id:"old",startTime:new Date(2025,11,31,10).getTime(),pagesRead:999}];
+  const r=yearlyRecap(s,2026,now);
+  assert.equal(r.pages,60);assert.equal(r.sessions,2);assert.equal(r.duration,90*60000);assert.equal(r.completedCount,1);assert.equal(r.activeDays,2);assert.equal(r.elapsedDays,349);assert.equal(r.average,60/349);
+  assert.equal(r.period,"year");assert.equal(r.periodKey,"2026");assert.equal(r.month,null);assert.equal(r.ranked[0].title,"Livro B");
+  const caption=recapCaption(r);assert(caption.includes("Meu ano de 2026"));assert(caption.includes("#MeuAnoNoReadTrack"));assert(!caption.includes("no mês"));
+  assert.equal(yearBounds(2024).days,366);assert.equal(yearlyRecap({books:[],sessions:[]},2024,now).elapsedDays,366);
+  assert.throws(()=>yearlyRecap(s,2027,now));for(const value of ["2026<script>","",1899,9999])assert.throws(()=>yearBounds(value));
 });

@@ -14,11 +14,12 @@ export const defaults = Object.freeze({
   showClock: false,
   showTime: false,
   showWeek: true,
-  showMetrics: true,
+  showMetrics: false,
   showGoals: true,
   showLast: true,
   showContinue: true,
   heatmap: true,
+  recapInvitations: true,
 });
 const one = (value, values, fallback) =>
   values.includes(value) ? value : fallback;
@@ -50,10 +51,12 @@ export function normalizeWorkspace(input = {}) {
     calendar: "squares",
     calendarPosition: one(input.calendarPosition, ["left", "right", "bottom"], "right"),
     calendarPalette: one(input.calendarPalette, ["theme", "mono"], "theme"),
-    ...Object.fromEntries(["showCalendar", "showWeek", "showMetrics", "showGoals", "showLast", "showContinue"].map(key => [key, input[key] !== false])),
+    ...Object.fromEntries(["showCalendar", "showWeek", "showGoals", "showLast", "showContinue"].map(key => [key, input[key] !== false])),
+    showMetrics: false,
     showDate: input.showDate === true,
     showClock: input.showClock === true,
     showTime: input.showTime === true,
     heatmap: input.heatmap !== false,
+    recapInvitations: input.recapInvitations !== false,
   };
 }

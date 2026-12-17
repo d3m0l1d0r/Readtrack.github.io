@@ -178,13 +178,13 @@ export async function drawRecap(canvas, recap, options) {
   book(c, 900, header - 31, 42, p.ink);
   c.fillStyle = p.ink;
   const month =
-    recap.label[0].toLocaleUpperCase("pt-BR") + recap.label.slice(1) + ".";
+    recap.label[0].toLocaleUpperCase("pt-BR") + recap.label.slice(1) + (recap.period === "year" ? "" : ".");
   font(c, story ? 112 : 94, 400, serif);
   line(c, month, margin, header + (story ? 123 : 104), 920);
   font(c, 24, 400);
   c.fillStyle = p.muted;
   c.fillText(
-    String(recap.year) + (options.name ? "  /  " + options.name : ""),
+    (recap.period === "year" ? "Meu ano em leituras" : String(recap.year)) + (options.name ? "  /  " + options.name : ""),
     margin,
     header + (story ? 174 : 147),
   );
@@ -240,7 +240,7 @@ export async function drawRecap(canvas, recap, options) {
     c.fillStyle = p.muted;
     wrap(
       c,
-      "Ainda não há leituras registradas neste mês.",
+      `Ainda não há leituras registradas neste ${recap.period === "year" ? "ano" : "mês"}.`,
       listX,
       heroY + 170,
       listWidth,
@@ -287,7 +287,7 @@ export async function drawRecap(canvas, recap, options) {
   c.fillText(pagesText, margin + 40, metricY + (story ? 132 : 110));
   font(c, 28);
   c.fillText("páginas registradas", margin + 42, metricY + (story ? 181 : 144));
-  const bookLabel = `${recap.bookCount} ${recap.bookCount === 1 ? "livro" : "livros"} no mês${recap.articleCount ? " · " + recap.articleCount + " " + (recap.articleCount === 1 ? "artigo" : "artigos") : ""}`;
+  const bookLabel = `${recap.bookCount} ${recap.bookCount === 1 ? "livro" : "livros"} no ${recap.period === "year" ? "ano" : "mês"}${recap.articleCount ? " · " + recap.articleCount + " " + (recap.articleCount === 1 ? "artigo" : "artigos") : ""}`;
   font(c, 23);
   line(c, bookLabel, margin + 42, metricY + metricH - 31, 600);
   c.textAlign = "right";

@@ -23,7 +23,7 @@ with sync_playwright() as p:
    result=f.locator('body').evaluate('''(e,args)=>{
     pdfReader.navigate('set');const select=document.querySelector('.theme-select');select.value=args[0];select.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-accent='+args[1]+']').click();pdfReader.navigate('dash');
     const colors=selector=>[0,1,2,3,4,5].map(level=>{const node=document.querySelector(selector+'.l'+level);if(!node)throw Error('Missing '+selector+' l'+level+' '+document.querySelector('.cal')?.outerHTML);const style=getComputedStyle(node);return [style.backgroundColor,style.color]});
-    const dashboard=colors('.wkg .wd');const dark=getComputedStyle(document.documentElement).colorScheme==='dark';pdfReader.navigate('hist');if(document.querySelector('[data-act=cw]').textContent==='Ver semana'){const day=document.querySelector('[data-act=day][data-id="2026-03-15"]');if(day.getAttribute('aria-pressed')!=='true')day.click();document.querySelector('[data-act=cw]').click();}const weekly=colors('.cal .cd');document.querySelector('[data-act=cw]').click();const monthly=colors('.cal .cd');
+    const dashboard=colors('.wkg .wd');const dark=getComputedStyle(document.documentElement).colorScheme==='dark';const monthly=colors('.widget-month-day');document.querySelector('[data-goal-calendar]').click();const weekly=colors('.goal-calendar-day');document.querySelector('[data-calendar=close]').click();
     return {dashboard,weekly,monthly,dark,accent:getComputedStyle(document.documentElement).getPropertyValue('--highlight')};
    }''',[theme,accent])
    assert result['dashboard']==result['weekly']==result['monthly'],(theme,accent,result)
@@ -32,7 +32,7 @@ with sync_playwright() as p:
    levels=[lum(pair[0]) for pair in palette[1:]];assert levels==sorted(levels,reverse=not result['dark']),(theme,accent,levels)
    observed[(theme,accent)]=palette
   assert len({tuple(tuple(c) for c in observed[(theme,a)]) for a in accents})>=5
- print('PASS: 54 theme/accent combinations, whole-cell color equality in dashboard/week/month, 6 distinct levels, ordered luminance and >=4.5 text contrast',flush=True)
+ print('PASS: 54 theme/accent combinations, whole-cell color equality in dashboard/goals/month, 6 distinct levels, ordered luminance and >=4.5 text contrast',flush=True)
  # Persisted accent in OLED and responsive summary/calendar.
  f.locator('body').evaluate('()=>{pdfReader.navigate("set");const s=document.querySelector(".theme-select");s.value="all-black";s.dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("[data-accent=green]").click();pdfReader.navigate("dash")}')
  t.wait_for_timeout(320);before=f.locator('.wkg .wd.l3').first.evaluate('e=>getComputedStyle(e).backgroundColor');t.reload();assert before==f.locator('.wkg .wd.l3').first.evaluate('e=>getComputedStyle(e).backgroundColor')

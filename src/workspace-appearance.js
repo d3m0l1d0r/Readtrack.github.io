@@ -9,6 +9,7 @@ export function applyWorkspaceAppearance(doc, prefs) {
   for (const key of ["showCalendar", "showDate", "showClock", "showTime", "showWeek", "showMetrics", "showGoals", "showLast", "showContinue"])
     root.dataset[key] = prefs[key] ? "on" : "off";
   if (paletteChanged) doc.defaultView.refreshReadTrackTheme?.();
+  root.dataset.recapInvitations = prefs.recapInvitations ? "on" : "off";
   root.dataset.yearMap = prefs.heatmap ? "on" : "off";
   root.style.setProperty("--workspace-alpha", 100 - prefs.transparency + "%");
   root.style.setProperty("--workspace-shade", prefs.shade + "%");

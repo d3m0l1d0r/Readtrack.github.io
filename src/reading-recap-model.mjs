@@ -15,10 +15,22 @@ export function monthBounds(month) {
     days: new Date(year, m, 0).getDate(),
   };
 }
+export function yearBounds(year) {
+  const value = String(year);
+  if (!/^\d{4}$/.test(value) || +value < 1900 || +value > 9998) throw Error("Escolha um ano válido.");
+  return {start:new Date(+value,0,1).getTime(),end:new Date(+value+1,0,1).getTime(),days:(Date.UTC(+value+1,0,1)-Date.UTC(+value,0,1))/86400000};
+}
 export function monthlyRecap(state, month, now = new Date()) {
   const bounds = monthBounds(month);
-  if (month > currentMonth(now))
-    throw Error("Escolha o mês atual ou um mês anterior.");
+  if (month > currentMonth(now)) throw Error("Escolha o mês atual ou um mês anterior.");
+  return periodRecap(state, month, bounds, false, now);
+}
+export function yearlyRecap(state, year, now = new Date()) {
+  const bounds = yearBounds(year);
+  if (+year > now.getFullYear()) throw Error("Escolha o ano atual ou um ano anterior.");
+  return periodRecap(state, String(year), bounds, true, now);
+}
+function periodRecap(state, period, bounds, annual, now) {
   const books = Array.isArray(state.books) ? state.books : [],
     articles = Array.isArray(state.articles) ? state.articles : [];
   const library = new Map(
@@ -71,7 +83,7 @@ export function monthlyRecap(state, month, now = new Date()) {
     (b) =>
       b.status === "done" &&
       /^\d{4}-\d{2}-\d{2}$/.test(b.finishDate || "") &&
-      (b.finishDate || "").slice(0, 7) === month &&
+      (b.finishDate || "").slice(0, annual ? 4 : 7) === period &&
       new Date(b.finishDate + "T12:00:00").getDate() ===
         Number(b.finishDate.slice(-2)) &&
       b.finishDate <= dayKey(now),
@@ -134,13 +146,17 @@ export function monthlyRecap(state, month, now = new Date()) {
       )[0]?.name || ""
     );
   }
-  const elapsedDays = month === currentMonth(now) ? now.getDate() : bounds.days;
+  const elapsedDays = annual
+    ? (+period === now.getFullYear() ? (Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,1))/86400000+1 : bounds.days)
+    : (period === currentMonth(now) ? now.getDate() : bounds.days);
   return {
-    month,
-    label: new Date(bounds.start).toLocaleDateString("pt-BR", {
+    month: annual ? null : period,
+    period: annual ? "year" : "month",
+    periodKey: period,
+    label: annual ? period : new Date(bounds.start).toLocaleDateString("pt-BR", {
       month: "long",
     }),
-    year: Number(month.slice(0, 4)),
+    year: Number(period.slice(0, 4)),
     pages,
     duration,
     sessions,
@@ -176,14 +192,14 @@ export function recapCaption(recap) {
       `${i + 1}. ${short(b.title, 160)}${b.author ? " — " + short(b.author, 100) : ""}`,
   );
   return [
-    `Meu mês de ${recap.label} de ${recap.year} no ReadTrack.`,
+    recap.period === "year" ? `Meu ano de ${recap.year} no ReadTrack.` : `Meu mês de ${recap.label} de ${recap.year} no ReadTrack.`,
     `${formatCount(recap.pages)} páginas registradas · ${formatReadingTime(recap.duration)} de leitura · ${recap.activeDays} dias com atividade.`,
-    `${recap.bookCount} ${recap.bookCount === 1 ? "livro" : "livros"} no mês${recap.articleCount ? " e " + recap.articleCount + " " + (recap.articleCount === 1 ? "artigo" : "artigos") : ""}.`,
+    `${recap.bookCount} ${recap.bookCount === 1 ? "livro" : "livros"} no ${recap.period === "year" ? "ano" : "mês"}${recap.articleCount ? " e " + recap.articleCount + " " + (recap.articleCount === 1 ? "artigo" : "artigos") : ""}.`,
     items.length
       ? "Minhas leituras em destaque\n" + items.join("\n")
       : "Meu próximo capítulo começa aqui.",
-    "Qual leitura marcou o seu mês?",
+    recap.period === "year" ? "Qual leitura marcou o seu ano?" : "Qual leitura marcou o seu mês?",
     "https://d3m0l1d0r.github.io/",
-    "#MeuMesNoReadTrack #ReadTrack #Leitura",
+    recap.period === "year" ? "#MeuAnoNoReadTrack #ReadTrack #Leitura" : "#MeuMesNoReadTrack #ReadTrack #Leitura",
   ].join("\n\n");
 }

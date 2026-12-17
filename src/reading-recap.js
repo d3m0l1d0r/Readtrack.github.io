@@ -1,5 +1,7 @@
+import {setupRecapInvitations} from "./recap-invitations.js";
 import {
   monthlyRecap,
+  yearlyRecap,
   currentMonth,
   recapCaption,
   formatCount,
@@ -14,7 +16,8 @@ export function setupReadingRecap(doc, api) {
     const source = event.target.closest("[data-reading-recap]");
     if (source) { const menu = source.closest("details"); if(menu) menu.open = false; open(menu?.querySelector("summary") || source); }
   });
-  function open(returnFocus) {
+  setupRecapInvitations(doc, api, open);
+  function open(returnFocus, request) {
     if (dialog?.open) return;
     let saved = {};
     try {
@@ -24,10 +27,12 @@ export function setupReadingRecap(doc, api) {
     dialog = d;
     d.className = "recap-dialog";
     d.setAttribute("aria-labelledby", "recap-title");
-    d.innerHTML = `<header class="recap-dialog-heading"><div><p>PARA GUARDAR E COMPARTILHAR</p><h2 id="recap-title">Meu mês em leituras</h2></div><button type="button" data-recap-close aria-label="Fechar retrospectiva">${APP_ICONS.close}</button></header><div class="recap-body"><section class="recap-controls" aria-label="Personalizar retrospectiva"><label for="recap-month">Mês<input id="recap-month" type="month" required></label><div class="recap-selects"><label for="recap-format">Formato<select id="recap-format"><option value="story">Stories · 9:16</option><option value="feed">Feed · 4:5</option></select></label><label for="recap-look">Visual<select id="recap-look"><option value="theme">Do meu tema</option><option value="paper">Papel</option><option value="night">Noturno</option></select></label></div><details class="recap-customize"><summary>Personalizar</summary><label for="recap-name">Seu nome ou @ (opcional)<input id="recap-name" maxlength="32" autocomplete="off" placeholder="Como quer aparecer na imagem"></label><label class="recap-check"><input id="recap-covers" type="checkbox" checked> Mostrar capa da leitura em destaque</label></details><p class="recap-explanation">Páginas e tempo vêm das sessões registradas no mês. Livros concluídos usam a data de término. O ranking prioriza páginas e tempo.</p><p class="recap-explanation">A imagem é gerada neste dispositivo. Confira a prévia antes de compartilhar.</p><button type="button" id="recap-caption">${APP_ICONS.copy} Copiar legenda</button><label id="recap-caption-fallback" hidden>Legenda pronta<textarea readonly aria-label="Legenda para copiar"></textarea></label><p id="recap-feedback" role="status"></p><dl class="sr-only" id="recap-accessible"></dl></section><section class="recap-preview-pane" aria-label="Prévia da imagem"><div class="recap-preview"><canvas role="img" aria-label="Retrospectiva mensal de leitura"></canvas></div><p class="recap-size">1080 × 1920 · PNG</p></section></div><footer class="recap-actions"><span>Seu mês merece uma história.</span><div><button type="button" id="recap-download">${APP_ICONS.download} Salvar imagem</button><button type="button" class="pri" id="recap-share">${APP_ICONS.share} Compartilhar</button></div></footer>`;
+    d.innerHTML = `<header class="recap-dialog-heading"><div><p>PARA GUARDAR E COMPARTILHAR</p><h2 id="recap-title">Meu mês em leituras</h2></div><button type="button" data-recap-close aria-label="Fechar retrospectiva">${APP_ICONS.close}</button></header><div class="recap-body"><section class="recap-controls" aria-label="Personalizar retrospectiva"><label for="recap-period">Retrospectiva<select id="recap-period"><option value="month">Do mês</option><option value="year">Do ano</option></select></label><label id="recap-month-label" for="recap-month">Mês<input id="recap-month" type="month" required></label><label id="recap-year-label" for="recap-year" hidden>Ano<select id="recap-year"></select></label><div class="recap-selects"><label for="recap-format">Formato<select id="recap-format"><option value="story">Stories · 9:16</option><option value="feed">Feed · 4:5</option></select></label><label for="recap-look">Visual<select id="recap-look"><option value="theme">Do meu tema</option><option value="paper">Papel</option><option value="night">Noturno</option></select></label></div><details class="recap-customize"><summary>Personalizar</summary><label for="recap-name">Seu nome ou @ (opcional)<input id="recap-name" maxlength="32" autocomplete="off" placeholder="Como quer aparecer na imagem"></label><label class="recap-check"><input id="recap-covers" type="checkbox" checked> Mostrar capa da leitura em destaque</label></details><p class="recap-explanation">Páginas e tempo vêm das sessões registradas no período. Livros concluídos usam a data de término. O ranking prioriza páginas e tempo.</p><p class="recap-explanation">A imagem é gerada neste dispositivo. Confira a prévia antes de compartilhar.</p><button type="button" id="recap-caption">${APP_ICONS.copy} Copiar legenda</button><label id="recap-caption-fallback" hidden>Legenda pronta<textarea readonly aria-label="Legenda para copiar"></textarea></label><p id="recap-feedback" role="status"></p><dl class="sr-only" id="recap-accessible"></dl></section><section class="recap-preview-pane" aria-label="Prévia da imagem"><div class="recap-preview"><canvas role="img" aria-label="Retrospectiva mensal de leitura"></canvas></div><p class="recap-size">1080 × 1920 · PNG</p></section></div><footer class="recap-actions"><span>Seu mês merece uma história.</span><div><button type="button" id="recap-download">${APP_ICONS.download} Salvar imagem</button><button type="button" class="pri" id="recap-share">${APP_ICONS.share} Compartilhar</button></div></footer>`;
     doc.body.append(d);
     const $ = (s) => d.querySelector(s),
       month = $("#recap-month"),
+      period = $("#recap-period"),
+      year = $("#recap-year"),
       format = $("#recap-format"),
       look = $("#recap-look"),
       name = $("#recap-name"),
@@ -36,6 +41,15 @@ export function setupReadingRecap(doc, api) {
       feedback = $("#recap-feedback");
     month.value = currentMonth();
     month.max = month.value;
+    const now = new Date(), years = new Set([now.getFullYear(),now.getFullYear()-1,now.getFullYear()-2]);
+    const snapshot = api.monthlyShareSnapshot();
+    for(const time of [...snapshot.sessions.map(s=>Number(s.startTime)),...snapshot.books.map(b=>new Date(b.finishDate+'T12:00').getTime())]) {
+      const y = new Date(time).getFullYear();if(y>=1900&&y<=now.getFullYear())years.add(y);
+    }
+    for(const y of [...years].sort((a,b)=>b-a)) {const option=doc.createElement('option');option.value=y;option.textContent=y;year.append(option);}
+    period.value = request?.period === 'year' || (!request && saved.period === 'year') ? 'year' : 'month';
+    if(request?.period === 'month') month.value=request.key;
+    year.value = request?.period === 'year' ? request.key : String(now.getFullYear());
     format.value = saved.format === "feed" ? "feed" : "story";
     look.value = ["paper", "night"].includes(saved.look) ? saved.look : "theme";
     covers.checked = saved.covers !== false;
@@ -61,9 +75,13 @@ export function setupReadingRecap(doc, api) {
       tell("Preparando sua retrospectiva…");
       $("#recap-caption-fallback").hidden = true;
       try {
-        if (!month.checkValidity())
-          throw Error("Escolha o mês atual ou um mês anterior.");
-        recap = monthlyRecap(api.monthlyShareSnapshot(), month.value);
+        const annual = period.value === 'year';
+        $('#recap-month-label').hidden = annual;
+        $('#recap-year-label').hidden = !annual;
+        $('#recap-title').textContent = annual ? 'Meu ano em leituras' : 'Meu mês em leituras';
+        $('.recap-actions>span').textContent = annual ? 'Seu ano merece uma história.' : 'Seu mês merece uma história.';
+        if (!annual && !month.checkValidity()) throw Error("Escolha o mês atual ou um mês anterior.");
+        recap = annual ? yearlyRecap(api.monthlyShareSnapshot(),year.value) : monthlyRecap(api.monthlyShareSnapshot(), month.value);
         const styles = getComputedStyle(doc.documentElement),
           accent = styles.getPropertyValue("--highlight").trim();
         const palette = recapPalette(look.value, accent, {
@@ -85,11 +103,11 @@ export function setupReadingRecap(doc, api) {
         canvas.style.opacity = "1";
         file = new File(
           [blob],
-          `readtrack-${month.value}-${format.value}.png`,
+          `readtrack-${recap.periodKey}-${format.value}.png`,
           { type: "image/png" },
         );
         caption = recapCaption(recap);
-        const label = `${recap.label} de ${recap.year}. ${formatCount(recap.pages)} páginas, ${formatReadingTime(recap.duration)} de leitura, ${recap.bookCount} livros e ${recap.articleCount} artigos. ${recap.ranked.map((b) => b.title).join(". ")}`;
+        const label = `${recap.period === "year" ? recap.year : recap.label+" de "+recap.year}. ${formatCount(recap.pages)} páginas, ${formatReadingTime(recap.duration)} de leitura, ${recap.bookCount} livros e ${recap.articleCount} artigos. ${recap.ranked.map((b) => b.title).join(". ")}`;
         canvas.setAttribute("aria-label", label);
         $(".recap-size").textContent =
           `1080 × ${format.value === "story" ? "1920" : "1350"} · PNG`;
@@ -110,6 +128,7 @@ export function setupReadingRecap(doc, api) {
         window.records.setItem(
           key,
           JSON.stringify({
+            period: period.value,
             format: format.value,
             look: look.value,
             covers: covers.checked,
@@ -118,7 +137,7 @@ export function setupReadingRecap(doc, api) {
         tell(
           recap.sessions || recap.completedCount
             ? "Sua imagem está pronta."
-            : "Este mês ainda não tem atividade registrada. Você pode compartilhar o começo da sua jornada.",
+            : "Este período ainda não tem atividade registrada. Você pode compartilhar o começo da sua jornada.",
         );
         disable(false);
       } catch (e) {
@@ -146,7 +165,7 @@ export function setupReadingRecap(doc, api) {
         ) {
           await navigator.share({
             files: [file],
-            title: "Meu mês no ReadTrack",
+            title: recap.period === "year" ? "Meu ano no ReadTrack" : "Meu mês no ReadTrack",
           });
           tell("Imagem entregue ao compartilhamento do seu dispositivo.");
         } else {
@@ -186,7 +205,7 @@ export function setupReadingRecap(doc, api) {
       canvas.style.opacity = ".35";
       typing = setTimeout(render, 200);
     };
-    for (const field of [month, format, look, covers]) field.onchange = render;
+    for (const field of [period, month, year, format, look, covers]) field.onchange = render;
     const themeChanged = () => {
       if (look.value === "theme") render();
     };

@@ -102,7 +102,7 @@ export function setupOverviewWidgets(doc, api) {
     footer.append(legend,today);root.append(footer,detail);select(selected,Boolean(focusDate));
   }
   function render() {
-    const menu=doc.querySelector('.reading-share-menu');
+    const menu=doc.querySelector('.reading-share-menu,.library-share');
     if(menu) doc.querySelector('#hd')?.append(menu);
     time();calendar();
     const total=doc.querySelector('[data-overview-block=time]');

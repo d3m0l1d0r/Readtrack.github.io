@@ -58,6 +58,7 @@ test("annual activity uses complete local calendar dates, duplicate protection a
 test("overview preferences migrate dot calendars and validate layout and widget switches", () => {
   const prefs=normalizeWorkspace({calendar:"dots",calendarPosition:"bottom",calendarPalette:"mono",showCalendar:false,showWeek:false,showMetrics:false,showClock:true,showDate:true,showTime:true});
   assert.equal(prefs.calendar,"squares");assert.equal(prefs.calendarPosition,"bottom");assert.equal(prefs.calendarPalette,"mono");
+  assert.equal(normalizeWorkspace({showMetrics:true}).showMetrics,false);
   assert.equal(prefs.showCalendar,false);assert.equal(prefs.showWeek,false);assert.equal(prefs.showMetrics,false);
   assert.equal(prefs.showClock,true);assert.equal(prefs.showDate,true);assert.equal(prefs.showTime,true);
   assert.equal(normalizeWorkspace({calendarPosition:"injected",calendarPalette:"remote"}).calendarPosition,"right");

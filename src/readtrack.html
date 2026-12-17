@@ -165,10 +165,7 @@
         q = '',
         fs = '',
         so = 'rec',
-        calM = new Date(),
-        calSel = '',
         ob = '',
-        cw = true,
         rf = '',
         rt = '',
         eg = '';
@@ -382,15 +379,11 @@
         `<div class="card tl"><span class="kpi-symbol" aria-hidden="true">${/Tempo|hora/i.test(l)?navIcons.read:/Páginas/i.test(l)?navIcons.file:/Dias|sequência/i.test(l)?navIcons.hist:/Metas/i.test(l)?navIcons.goals:navIcons.book}</span><div class="mu">${l}</div><div class="k">${k}</div>${detail ? `<small>${detail}</small>` : ""}</div>`;
       // Visão geral
       function vDash(lastReading = "") {
-        const a = agg(S.sessions),
-          doing = [...S.books, ...S.articles].filter((b) => b.status === 'doing');
-        let days = 1;
-        if (S.sessions.length)
-          days = Math.max(1, Math.round((Date.now() - rstart('all')) / 864e5) + 1);
+        const doing = [...S.books, ...S.articles].filter((b) => b.status === 'doing');
         return `<div class="overview-title"><button type="button" data-overview-customize aria-expanded="false" aria-controls="overview-editor">${navIcons.set}<span>Personalizar</span></button></div><section id="overview-editor" class="card overview-editor" hidden aria-label="Personalizar visão geral"></section>
 <div class="overview-context"><section class="card date-widget" data-overview-block="date" aria-label="Data atual"></section><section class="card clock-widget" data-overview-block="clock" aria-label="Horário local"></section><section class="card time-widget" data-overview-block="time" aria-label="Tempo de leitura acumulado"></section></div>
-<div class="overview-layout"><div class="overview-main"><div class="grid overview-metrics" data-overview-block="metrics">${tile(doing.length, 'Em andamento')}${tile(S.books.filter((b) => b.status === 'done').length, 'Livros concluídos')}${tile(a.p, 'Páginas lidas')}${tile(fmtT(a.ms), 'Tempo total de leitura')}${tile((a.p / days).toFixed(1), 'Páginas por dia (média)')}${tile(streak(), 'Dias consecutivos')}</div><div class="study-planning" data-overview-block="goals">${goalSummary()}</div></div><section class="card overview-calendar" data-overview-block="calendar" aria-label="Calendário de leitura"></section></div>
-<section data-overview-block="week">${weekMap()}</section><section class="card activity-widget" data-activity-widget aria-label="Mapa anual de leitura"></section><section data-overview-block="last">${lastReading}</section><section data-overview-block="continue"><h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}</section>`;
+<div class="overview-layout"><div class="overview-main"><div class="study-planning" data-overview-block="goals">${goalSummary()}</div><section data-overview-block="week">${weekMap()}</section></div><section class="card overview-calendar" data-overview-block="calendar" aria-label="Calendário de leitura"></section></div>
+<section class="card activity-widget" data-activity-widget aria-label="Mapa anual de leitura"></section><section data-overview-block="last">${lastReading}</section><section data-overview-block="continue"><h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}</section>`;
       }
       // Biblioteca: livros e artigos juntos, separados por abas (vídeos podem entrar aqui no futuro)
       const KINDS = [
@@ -424,7 +417,7 @@
             ([k, t]) =>
               `<button class="tb${lt === k ? ' on' : ''}" data-act="lt" data-id="${k}">${t}<span>${cnt[k]}</span></button>`,
           ).join('');
-        return `<div class="section-title library-title"><h2>Biblioteca</h2>${shareMenu()}</div><div class="tabs">${tabs}</div><div class="row">${showB ? '<button class="pri" data-act="add">+ Livro</button>' : ''}${showA ? '<button class="pri" data-act="adda">+ Artigo</button>' : ''}<label class="sr-only" for="q">Buscar na biblioteca</label><input id="q" placeholder="Buscar título, autor ou categoria" value="${esc(q)}" style="flex:1;min-width:160px"><label class="sr-only" for="fs">Filtrar por status</label><select id="fs"><option value="">Todos os status</option>${o(Object.entries(ST), fs)}</select><label class="sr-only" for="so">Ordenar biblioteca</label><select id="so">${o(
+        return `<div class="section-title library-title"><h2>Biblioteca</h2><button type="button" class="library-share" data-reading-recap>${navIcons.share} Compartilhar suas leituras</button></div><div class="tabs">${tabs}</div><div class="row">${showB ? '<button class="pri" data-act="add">+ Livro</button>' : ''}${showA ? '<button class="pri" data-act="adda">+ Artigo</button>' : ''}<label class="sr-only" for="q">Buscar na biblioteca</label><input id="q" placeholder="Buscar título, autor ou categoria" value="${esc(q)}" style="flex:1;min-width:160px"><label class="sr-only" for="fs">Filtrar por status</label><select id="fs"><option value="">Todos os status</option>${o(Object.entries(ST), fs)}</select><label class="sr-only" for="so">Ordenar biblioteca</label><select id="so">${o(
           [
             ['rec', 'Mais recentes'],
             ['title', 'Título'],
@@ -588,45 +581,12 @@ ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${t
       const activityLabels = /*ACTIVITY_LABELS*/[];
       const activityLegend = () => `<div class="calendar-legend" aria-label="Tempo de leitura por dia">${activityLabels.map((label,level)=>`<span><i class="calendar-key level-${level}" aria-hidden="true"></i>${label}</span>`).join('')}</div>`;
       // Histórico e calendário
-      function calHTML() {
-        const y = calM.getFullYear(),
-          m = calM.getMonth(),
-          off = (new Date(y, m, 1).getDay() + 6) % 7,
-          nd = new Date(y, m + 1, 0).getDate(),
-          mp = {};
-        S.sessions.forEach((x) => {
-          (mp[dk(x.startTime)] = mp[dk(x.startTime)] || []).push(x);
-        });
-        let c = '';
-        const W = cw
-          ? (() => {
-              const d = new Date(calM);
-              d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-              return d;
-            })()
-          : null;
-        for (let i = 0; !cw && i < off; i++) c += '<i></i>';
-        for (let n = 0, N = cw ? 7 : nd; n < N; n++) {
-          const dd = cw
-              ? new Date(W.getFullYear(), W.getMonth(), W.getDate() + n)
-              : new Date(y, m, n + 1),
-            d = dd.getDate(),
-            k = dk(dd.getTime()),
-            mi = mp[k] ? agg(mp[k]).ms / 6e4 : 0,
-            lv = activityLevel(agg(mp[k] || []).ms, agg(mp[k] || []).p);
-          c += `<button class="cd l${lv}${calSel === k ? ' sel' : ''}" aria-pressed="${calSel===k}" aria-label="${dd.toLocaleDateString('pt-BR')}, ${lv ? Math.round(mi)+' minutos de leitura' : 'sem leitura'}" ${k===dk(Date.now())?'aria-current="date"':''} data-tip-heading="${dd.toLocaleDateString('pt-BR')}" data-tip="${agg(mp[k]||[]).p} páginas · ${Math.round(mi)} min · ${(mp[k]||[]).length} sessões de Pomodoro" data-act="day" data-id="${k}"><span>${d}</span><small>${lv ? Math.round(mi)+" min" : "—"}</small></button>`;
-        }
-        const ds = mp[calSel],
-          a = ds ? agg(ds) : null;
-        return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 8px"><button class="sm" data-act="cw">${cw ? 'Ver mês' : 'Ver semana'}</button><button aria-label="Período anterior" class="sm" data-act="cp">‹</button><b>${calM.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</b><button aria-label="Próximo período" class="sm" data-act="cn">›</button></div><div class="cal">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((x) => `<span class="mu">${x}</span>`).join('')}${c}</div>${activityLegend()}
-${calSel ? `<div style="margin-top:10px"><b>${calSel.split('-').reverse().join('/')}</b>: ${a ? `${fmtT(a.ms)} · ${a.n} sessões · ${a.p} páginas · ${[...new Set(ds.map((x) => (findItem(x.bookId) || {}).title).filter(Boolean))].map(esc).join(', ')}` : '<span class="mu">Sem leitura neste dia.</span>'}</div>` : '<div class="mu" style="margin-top:8px">Toque em um dia para ver os detalhes.</div>'}</div>`;
-      }
       function vHist() {
         const rs = rstart(range),
           h = S.sessions
             .filter((x) => x.startTime >= rs && x.startTime <= rend() && (!hb || x.bookId === hb))
             .sort((x, y) => y.startTime - x.startTime);
-        return `<h2>Histórico</h2>${calHTML()}${vGoals()}<details id="session-history"><summary>Histórico de sessões</summary><div class="row"><label class="sr-only" for="rg">Período</label><select id="rg">${Object.entries(RG)
+        return `<h2>Histórico</h2>${vGoals()}<details id="session-history"><summary>Histórico de sessões</summary><div class="row"><label class="sr-only" for="rg">Período</label><select id="rg">${Object.entries(RG)
           .map(([k, v]) => `<option value="${k}"${range == k ? ' selected' : ''}>${v}</option>`)
           .join(
             '',
@@ -1170,27 +1130,12 @@ ${bTail(a)}`;
           save();
           if (T && !T.running && T.mode === 'work' && !T.readMs) T.rem = dur('work');
           saveT();
-        } else if (a === 'day') {
-          calSel = calSel === id ? '' : id;
-        } else if (a === 'cp') {
-          calM = cw
-            ? new Date(calM.getFullYear(), calM.getMonth(), calM.getDate() - 7)
-            : new Date(calM.getFullYear(), calM.getMonth() - 1, 1);
-        } else if (a === 'cn') {
-          calM = cw
-            ? new Date(calM.getFullYear(), calM.getMonth(), calM.getDate() + 7)
-            : new Date(calM.getFullYear(), calM.getMonth() + 1, 1);
-        } else if (a === 'cw') {
-          cw = !cw;
-          calM =
-            cw && calSel
-              ? new Date(calSel + 'T00:00')
-              : new Date(calM.getFullYear(), calM.getMonth(), cw ? calM.getDate() : 1);
         } else if (a === 'wkd') {
-          calSel = id;
-          calM = new Date(id + 'T00:00');
-          cw = false;
-          return go('hist');
+          range = 'c'; rf = id; rt = id; hb = '';
+          go('hist');
+          document.querySelector('#session-history').open = true;
+          document.querySelector('#session-history summary').focus();
+          return;
         } else if (a === 'open') {
           ob = id;
           cur = 'book';

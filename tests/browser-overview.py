@@ -31,7 +31,7 @@ with sync_playwright() as p:
   channels=f.locator('.widget-month-day.l'+str(level)).first.evaluate('e=>getComputedStyle(e).backgroundColor');nums=re.findall(r'\d+',channels);assert len(set(nums[:3]))==1,channels
  f.locator('[data-overview-close]').click();expect(f.locator('[data-overview-customize]')).to_be_focused();t.reload();expect(f.locator('.clock-widget time')).to_contain_text('12:35');expect(f.locator('html')).to_have_attribute('data-calendar-position','bottom');expect(f.locator('html')).to_have_attribute('data-activity-palette','mono')
  # Every optional block can be independently hidden, with the customizer always accessible.
- f.locator('[data-overview-customize]').click();panel=f.locator('#overview-editor');fields={'showCalendar':'calendar','showDate':'date','showClock':'clock','showTime':'time','showWeek':'week','showMetrics':'metrics','showGoals':'goals','showLast':'last','showContinue':'continue'}
+ f.locator('[data-overview-customize]').click();panel=f.locator('#overview-editor');fields={'showCalendar':'calendar','showDate':'date','showClock':'clock','showTime':'time','showWeek':'week','showGoals':'goals','showLast':'last','showContinue':'continue'}
  for key,block in fields.items():
   panel.locator('[data-workspace='+key+']').uncheck();expect(f.locator('[data-overview-block='+block+']')).not_to_be_visible()
  panel.locator('[data-workspace=heatmap]').uncheck();expect(f.locator('.activity-widget')).not_to_be_visible();expect(f.locator('[data-overview-customize]')).to_be_visible();expect(panel.locator('.workspace-feedback')).to_contain_text('salva');t.reload();expect(f.locator('[data-overview-block=calendar]')).not_to_be_visible();f.locator('[data-overview-customize]').click();panel=f.locator('#overview-editor')
@@ -45,11 +45,15 @@ with sync_playwright() as p:
    panel.locator('[data-workspace=calendarPosition]').select_option(position);assert f.locator('html').evaluate('e=>e.scrollWidth<=innerWidth'),(width,position)
   f.locator('[data-overview-close]').click()
   if width==390:t.clock.run_for(350);t.screenshot(path='../qa/overview-mono-mobile.png')
- # Share controls are collapsed, discoverable, keyboard-operable and no longer on overview.
+ # Library sharing is a visible top-right action; Statistics keeps its compact menu.
  t.set_viewport_size({'width':1440,'height':1100})
  for view in ['lib','stats']:
-  f.locator('#nv [data-nav='+view+']').first.evaluate('e=>e.click()');share=f.locator('[data-reading-recap]');expect(share).not_to_be_visible();menu=f.locator('.reading-share-menu summary');menu.focus();t.keyboard.press('Enter');expect(share).to_be_visible();share.click();expect(f.locator('.recap-dialog')).to_be_visible();expect(f.locator('#recap-download')).to_be_enabled();t.keyboard.press('Escape');expect(f.locator('.recap-dialog')).not_to_be_visible();expect(menu).to_be_focused();expect(share).not_to_be_visible()
-  menu.click();t.keyboard.press('Escape');expect(share).not_to_be_visible();menu.click();f.locator('#hd h1').click();expect(share).not_to_be_visible()
+  f.locator('#nv [data-nav='+view+']').first.evaluate('e=>e.click()');share=f.locator('[data-reading-recap]')
+  if view=='stats':f.locator('.reading-share-menu summary').click()
+  else:expect(share).to_be_visible();assert f.locator('.reading-share-menu').count()==0
+  share.click();expect(f.locator('.recap-dialog')).to_be_visible();expect(f.locator('#recap-download')).to_be_enabled();t.keyboard.press('Escape');expect(f.locator('.recap-dialog')).not_to_be_visible()
+  expect(f.locator('.reading-share-menu summary') if view=='stats' else share).to_be_focused()
+ f.locator('#nv [data-nav=hist]').first.evaluate('e=>e.click()');assert f.locator('.cal,.overview-calendar,[data-goal-calendar]').count()==0
  assert t.evaluate('records.getItem("readtrack_v1")')==snapshot;assert not errors,errors;assert not posts,posts
- print('PASS overview: 3 calendar positions, 10 persistent switches, date/clock/reading time, shared 6-level palettes, keyboard month navigation, monochrome, 4 widths, hidden sharing in Library/Statistics, focus restoration, immutable library and no POST')
+ print('PASS overview: 3 calendar positions, 9 persistent switches, date/clock/reading time, shared 6-level palettes, keyboard month navigation, monochrome, 4 widths, visible Library sharing and compact Statistics sharing, focus restoration, immutable library and no POST')
  b.close()
