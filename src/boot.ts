@@ -71,6 +71,8 @@ async function boot() {
         write(k, localStorage.getItem(k));
     write("schema", "1");
   }
+  const {initWorkspace}=await import("./workspace.js");
+  await initWorkspace();
   await import("./app.js");
 }
 boot().catch(

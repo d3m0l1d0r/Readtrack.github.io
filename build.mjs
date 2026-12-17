@@ -33,7 +33,7 @@ const tokens = await fs.readFile("src/design.css","utf8");
 const components = await fs.readFile("src/style.css","utf8");
 const reader = components.split("/* Dashboard components */")[0];
 const shared = components.split("/* Shared components */")[1];
-const css = [tokens,reader,shared].join("\n");
+const css = [tokens,reader,shared,await fs.readFile("assets/workspace.css","utf8")].join("\n");
 let html = await fs.readFile("src/template.html", "utf8");
 const theme = await fs.readFile("src/theme.js","utf8");
 html = html
@@ -51,3 +51,6 @@ for(const [source,target] of [
  ["tesseract.js-core/tesseract-core-lstm.wasm.js","tesseract-core-lstm.wasm.js"],
  ["@tesseract.js-data/por/4.0.0_best_int/por.traineddata.gz","por.traineddata.gz"]
 ]) await fs.copyFile("node_modules/"+source,target);
+
+const publicWorkspace=(await build({entryPoints:["src/workspace-public.js"],bundle:true,format:"iife",minify:true,write:false,logLevel:"silent"})).outputFiles[0].text;
+await fs.writeFile("assets/workspace-public.js",publicWorkspace);

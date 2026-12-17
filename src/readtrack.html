@@ -379,7 +379,7 @@
 <div class="mu">${pct(b)}% · ${full ? `<input class="pg" type="number" min="0" max="${b.totalPages||''}" value="${b.currentPage}" data-id="${esc(b.id)}">` : b.currentPage} / ${b.totalPages||'—'} pág.${full ? ' · ' + ST[b.status] : ''}</div>
 <div class="row"><button class="sm pri" data-act="go" data-id="${esc(b.id)}">${full ? 'Ler' : 'Continuar leitura'}</button>${full ? `<button class="sm" data-act="${b.kind==='article'?'edita':'edit'}" data-id="${esc(b.id)}">Editar</button><button class="sm" data-act="hist" data-id="${esc(b.id)}">Histórico</button><button class="sm" data-act="del" data-id="${esc(b.id)}">Excluir</button>` : ''}</div></div></div>`;
       const tile = (k, l, detail = "") =>
-        `<div class="card tl"><div class="mu">${l}</div><div class="k">${k}</div>${detail ? `<small>${detail}</small>` : ""}</div>`;
+        `<div class="card tl"><span class="kpi-symbol" aria-hidden="true">${/Tempo|hora/i.test(l)?navIcons.read:/Páginas/i.test(l)?navIcons.file:/Dias|sequência/i.test(l)?navIcons.hist:/Metas/i.test(l)?navIcons.goals:navIcons.book}</span><div class="mu">${l}</div><div class="k">${k}</div>${detail ? `<small>${detail}</small>` : ""}</div>`;
       // Visão geral
       function vDash(lastReading = "") {
         const a = agg(S.sessions),
@@ -388,7 +388,7 @@
         if (S.sessions.length)
           days = Math.max(1, Math.round((Date.now() - rstart('all')) / 864e5) + 1);
         return `<h2>Dashboard</h2><div class="recap-entry"><button type="button" data-reading-recap>${navIcons.share} Meu mês em leituras</button></div>${weekMap()}<div class="grid overview-metrics" style="margin-top:12px">${tile(doing.length, 'Em andamento')}${tile(S.books.filter((b) => b.status === 'done').length, 'Livros concluídos')}${tile(a.p, 'Páginas lidas')}${tile(fmtT(a.ms), 'Tempo total de leitura')}${tile((a.p / days).toFixed(1), 'Páginas por dia (média)')}${tile(streak(), 'Dias consecutivos')}</div>
-<div class="study-planning">${goalSummary()}</div>${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}`;
+<div class="study-planning">${goalSummary()}</div><section class="card activity-widget" data-activity-widget aria-label="Mapa anual de leitura"></section>${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}`;
       }
       // Biblioteca: livros e artigos juntos, separados por abas (vídeos podem entrar aqui no futuro)
       const KINDS = [
@@ -827,7 +827,7 @@ ${bTail(a)}`;
             <fieldset class="accent-options"><legend>Cor dos botões</legend>${accents.map(([id,label])=>`<button type="button" data-accent="${id}" aria-pressed="false">${label}</button>`).join('')}</fieldset>
             <fieldset class="navigation-options"><legend>Posição do menu</legend><div class="row">${modes.map(([id,label])=>`<button type="button" data-act="nv" data-id="${id}" aria-pressed="${S.set.nav===id}">${label}</button>`).join('')}</div></fieldset>
           </div></section>
-          <section class="settings-section"><div class="settings-heading"><h2>Leitura</h2><p>Ajuste o conforto do texto e do PDF.</p></div><div class="settings-card">
+          <section class="settings-section" id="workspace-settings"></section><section class="settings-section"><div class="settings-heading"><h2>Leitura</h2><p>Ajuste o conforto do texto e do PDF.</p></div><div class="settings-card">
             <label class="setting-row"><span>Fonte dos artigos</span><select data-experience="font"><option value="sans">Moderna</option><option value="serif">Editorial</option></select></label>
             <label class="setting-range"><span>Tamanho do texto <output></output> px</span><input data-experience="size" type="range" min="16" max="28" step="1"></label>
             <label class="setting-range"><span>Entrelinhas <output></output></span><input data-experience="line" type="range" min="1.65" max="1.8" step=".05"></label>

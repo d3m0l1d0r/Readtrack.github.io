@@ -37,3 +37,16 @@ Na visão geral, use **Meu mês em leituras**. Em Estatísticas, use **Compartil
 Páginas e tempo vêm das sessões registradas naquele mês, pelo horário local. O ranking ordena páginas, tempo e leitura mais recente. As conclusões usam livros com status concluído e data de término no mês. Livros sem sessões podem aparecer se foram concluídos no período, sem inventar páginas ou tempo. Artigos são identificados separadamente nos totais. As médias usam os dias decorridos no mês atual ou todos os dias de um mês encerrado. Metas históricas, avaliações, curtidas e resenhas não são inferidas. Livros removidos mantêm suas páginas e tempo no total, mas não aparecem no ranking sem seus metadados.
 
 As capas são imagens locais já cadastradas. Arquivos PDF, comentários, destaques e resumos privados não entram no retrato de compartilhamento. O resumo é uma leitura dos dados, sem modificar livros ou sessões. Formato, visual e preferência de capa ficam guardados no IndexedDB. As funções estão separadas em reading-recap-model.mjs (cálculos), reading-recap-canvas.js (imagem) e reading-recap.js (interface).
+
+
+## Ambiente e widgets
+
+Em **Configurações → Ambiente e widgets**, escolha superfícies suaves, sólidas ou glass, ajuste a transparência e selecione um dos três fundos ilustrados locais. Também é possível escolher uma imagem PNG, JPEG ou WebP do dispositivo (até 20 MiB). A imagem é decodificada, reduzida para no máximo 1920 pixels e regravada como WebP antes de ser salva no IndexedDB. Não há envio da imagem a servidores, URLs externas ou carregamento de fotografias de terceiros.
+
+A personalização acompanha o ReadTrack, as ferramentas do leitor de PDF e as páginas de informações. A página renderizada do PDF permanece opaca. A transparência é limitada a 40%, com suavização do fundo entre 70% e 95% para manter a legibilidade. Navegadores sem suporte a backdrop-filter e sistemas com redução de transparência recebem superfícies opacas. Os controles de movimento existentes continuam ativos.
+
+A Visão geral oferece métricas em widgets e um mapa anual de atividade, com seleção de ano, consulta de data e navegação por teclado. Os quadrados ou pontos usam os quatro níveis de cor já compartilhados pelos calendários. Use as setas para percorrer os dias, Home/End para a semana e Ctrl+Home/End para os extremos do ano disponível. No celular, apenas o mapa rola na horizontal. A opção Compacta reduz os blocos de métricas, e o mapa anual pode ser ocultado.
+
+As preferências e a imagem ficam na chave readtrack.workspace.v1 do armazenamento settings. São locais ao navegador e não fazem parte do backup JSON da biblioteca nem da retrospectiva para redes sociais. Restaurar personalização não remove livros, PDFs, metas ou sessões. Falhas ao salvar restauram a última aparência confirmada.
+
+Os módulos workspace-model.mjs e workspace-appearance.js separam validação e aplicação visual; workspace.js controla a interface e a persistência. reading-activity-model.mjs e reading-activity.js cuidam do mapa anual. O CSS compartilhado está em assets/workspace.css. Execute npm test e python tests/browser-workspace.py para verificar os cálculos, arquivos inválidos, persistência, falha de gravação, contraste em nove temas, quatro larguras de tela e integração com o leitor. O teste de navegador usa uma biblioteca isolada e gera um PDF temporário de duas páginas.
