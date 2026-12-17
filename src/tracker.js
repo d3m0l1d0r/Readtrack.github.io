@@ -2,6 +2,11 @@
 const findPdf = (key) =>
   [...S.books, ...S.articles].find((book) => book.pdfKey === key);
 window.pdfReader = {
+  monthlyShareSnapshot(){
+    const book=b=>({id:b.id,title:b.title,author:b.author,category:b.category,status:b.status,finishDate:b.finishDate,cover:b.cover});
+    const session=s=>({id:s.id,bookId:s.bookId,startTime:s.startTime,pagesRead:s.pagesRead,duration:s.duration,pomodoroCycles:s.pomodoroCycles});
+    return {books:S.books.map(book),articles:S.articles.map(book),sessions:S.sessions.map(session)};
+  },
   goalCalendarSnapshot() {
     const days={};
     for(const session of S.sessions){const key=dk(session.startTime),day=days[key]||(days[key]={p:0,ms:0,n:0});day.p+=nonnegative(session.pagesRead);day.ms+=nonnegative(session.duration);day.n++;}

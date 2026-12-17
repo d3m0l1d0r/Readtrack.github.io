@@ -387,7 +387,7 @@
         let days = 1;
         if (S.sessions.length)
           days = Math.max(1, Math.round((Date.now() - rstart('all')) / 864e5) + 1);
-        return `<h2>Dashboard</h2>${weekMap()}<div class="grid overview-metrics" style="margin-top:12px">${tile(doing.length, 'Em andamento')}${tile(S.books.filter((b) => b.status === 'done').length, 'Livros concluídos')}${tile(a.p, 'Páginas lidas')}${tile(fmtT(a.ms), 'Tempo total de leitura')}${tile((a.p / days).toFixed(1), 'Páginas por dia (média)')}${tile(streak(), 'Dias consecutivos')}</div>
+        return `<h2>Dashboard</h2><div class="recap-entry"><button type="button" data-reading-recap>${navIcons.share} Meu mês em leituras</button></div>${weekMap()}<div class="grid overview-metrics" style="margin-top:12px">${tile(doing.length, 'Em andamento')}${tile(S.books.filter((b) => b.status === 'done').length, 'Livros concluídos')}${tile(a.p, 'Páginas lidas')}${tile(fmtT(a.ms), 'Tempo total de leitura')}${tile((a.p / days).toFixed(1), 'Páginas por dia (média)')}${tile(streak(), 'Dias consecutivos')}</div>
 <div class="study-planning">${goalSummary()}</div>${lastReading}<h3>Continuar lendo</h3>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}`;
       }
       // Biblioteca: livros e artigos juntos, separados por abas (vídeos podem entrar aqui no futuro)
@@ -510,7 +510,7 @@ ${fin && b ? `<div class="row"><label>Em que página você parou?<input id="ep" 
         });
         const best = Object.entries(dayP).sort((x, y) => y[1] - x[1])[0],
           h = all.filter((s) => !hb || s.bookId === hb).sort((x, y) => y.startTime - x.startTime);
-        return `<h2>Minha evolução</h2><div class="row"><label class="sr-only" for="rg">Período</label><select id="rg">${Object.entries(RG)
+        return `<div class="recap-heading"><h2>Minha evolução</h2><button type="button" data-reading-recap>${navIcons.share} Compartilhar meu mês</button></div><div class="row"><label class="sr-only" for="rg">Período</label><select id="rg">${Object.entries(RG)
           .map(([k, v]) => `<option value="${k}"${range == k ? ' selected' : ''}>${v}</option>`)
           .join('')}</select>
 ${cdate()}<label class="sr-only" for="gp">Período da meta</label><select id="gp">${[

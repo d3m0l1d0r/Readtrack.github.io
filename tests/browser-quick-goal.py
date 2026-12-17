@@ -4,6 +4,8 @@ import os,shutil,json
 base=os.environ.get('READTRACK_TEST_URL','http://127.0.0.1:3000/')
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox']);t=b.new_page(viewport={'width':1280,'height':1000});t.clock.install(time=datetime(2026,3,15,12,tzinfo=timezone.utc));errors=[];t.on('pageerror',lambda e:errors.append(str(e)));t.goto(base);f=t.frame_locator('#rt-frame');expect(f.locator('.welcome-tour')).to_be_visible();f.locator('[data-tour=skip]').click()
+ # Wait for the dashboard reveal before reading geometry.
+ expect(f.locator('.wk')).to_be_visible()
  # Weekly overview and metrics stay first; planning is below them.
  assert f.locator('.wk').bounding_box()['y']<f.locator('.overview-metrics').bounding_box()['y']<f.locator('.study-planning').bounding_box()['y']
  f.locator('[data-goal-calendar]').click();expect(f.locator('.goal-calendar-dialog')).to_be_visible();f.locator('[data-calendar=create]').click();expect(f.locator('.quick-goal-dialog')).to_be_visible();expect(f.locator('#quick-goal-target')).to_have_value('20');f.locator('[data-value="25"]').click();f.locator('.quick-goal-dialog [type=submit]').click();expect(f.locator('.quick-goal-dialog')).not_to_be_visible();expect(f.locator('.goal-summary-detail')).to_contain_text('0 de 25 pág.');assert not f.locator('.wkg .daily-goal-line').count()
