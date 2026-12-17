@@ -1,3 +1,4 @@
+import { activityLevel } from "./activity-scale.mjs";
 export const activityDate = (date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const positive = (value) =>
@@ -31,8 +32,7 @@ export function activityYear(sessions, year, now = new Date()) {
     duration += ms;
   }
   for (const day of Object.values(map)) {
-    const minutes = day.duration / 60000;
-    day.level = minutes >= 60 ? 3 : minutes >= 15 ? 2 : 1;
+    day.level = activityLevel(day.duration, day.pages);
   }
   const days = [];
   for (

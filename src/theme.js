@@ -27,7 +27,7 @@
   function calendarColors() {
     const root = document.documentElement;
     const tokens = getComputedStyle(root);
-    const color = tokens.getPropertyValue('--highlight').trim();
+    const color = root.dataset.activityPalette === 'mono' ? '#888888' : tokens.getPropertyValue('--highlight').trim();
     const dark = tokens.colorScheme === 'dark';
     const cacheKey = color + ':' + dark;
     if (!calendarCache.has(cacheKey)) {
@@ -36,7 +36,7 @@
       if (!/^#[a-f\d]{3}(?:[a-f\d]{3})?$/i.test(color)) return;
       const base = hex.match(/../g).map(channel => parseInt(channel, 16));
       // Blend the selected accent toward black/white, then choose readable text.
-      const palette = (dark ? [.10,.28,.62] : [.62,.28,.075]).map(target => {
+      const palette = (dark ? [.065,.13,.24,.41,.65] : [.73,.52,.32,.16,.065]).map(target => {
         const endpoint = luminance(base) < target ? 255 : 0;
         let low = 0, high = 1;
         for (let i = 0; i < 20; i++) {

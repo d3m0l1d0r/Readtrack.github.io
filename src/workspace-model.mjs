@@ -7,6 +7,17 @@ export const defaults = Object.freeze({
   shade: 78,
   layout: "blocks",
   calendar: "squares",
+  calendarPosition: "right",
+  calendarPalette: "theme",
+  showCalendar: true,
+  showDate: false,
+  showClock: false,
+  showTime: false,
+  showWeek: true,
+  showMetrics: true,
+  showGoals: true,
+  showLast: true,
+  showContinue: true,
   heatmap: true,
 });
 const one = (value, values, fallback) =>
@@ -36,7 +47,13 @@ export function normalizeWorkspace(input = {}) {
     transparency: clamp(input.transparency, 0, 40, 24),
     shade: clamp(input.shade, 70, 95, 78),
     layout: one(input.layout, ["blocks", "classic"], "blocks"),
-    calendar: one(input.calendar, ["squares", "dots"], "squares"),
+    calendar: "squares",
+    calendarPosition: one(input.calendarPosition, ["left", "right", "bottom"], "right"),
+    calendarPalette: one(input.calendarPalette, ["theme", "mono"], "theme"),
+    ...Object.fromEntries(["showCalendar", "showWeek", "showMetrics", "showGoals", "showLast", "showContinue"].map(key => [key, input[key] !== false])),
+    showDate: input.showDate === true,
+    showClock: input.showClock === true,
+    showTime: input.showTime === true,
     heatmap: input.heatmap !== false,
   };
 }

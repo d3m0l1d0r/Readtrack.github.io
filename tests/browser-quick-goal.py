@@ -6,8 +6,8 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium'),args=['--no-sandbox']);t=b.new_page(viewport={'width':1280,'height':1000});t.clock.install(time=datetime(2026,3,15,12,tzinfo=timezone.utc));errors=[];t.on('pageerror',lambda e:errors.append(str(e)));t.goto(base);f=t.frame_locator('#rt-frame');expect(f.locator('.welcome-tour')).to_be_visible();f.locator('[data-tour=skip]').click()
  # Wait for the dashboard reveal before reading geometry.
  expect(f.locator('.wk')).to_be_visible()
- # Weekly overview and metrics stay first; planning is below them.
- assert f.locator('.wk').bounding_box()['y']<f.locator('.overview-metrics').bounding_box()['y']<f.locator('.study-planning').bounding_box()['y']
+ # Metrics and goals share the top composition, followed by the weekly summary.
+ assert f.locator('.overview-metrics').bounding_box()['y']<f.locator('.study-planning').bounding_box()['y']<f.locator('.wk').bounding_box()['y']
  f.locator('[data-goal-calendar]').click();expect(f.locator('.goal-calendar-dialog')).to_be_visible();f.locator('[data-calendar=create]').click();expect(f.locator('.quick-goal-dialog')).to_be_visible();expect(f.locator('#quick-goal-target')).to_have_value('20');f.locator('[data-value="25"]').click();f.locator('.quick-goal-dialog [type=submit]').click();expect(f.locator('.quick-goal-dialog')).not_to_be_visible();expect(f.locator('.goal-summary-detail')).to_contain_text('0 de 25 pág.');assert not f.locator('.wkg .daily-goal-line').count()
  library=json.loads(t.evaluate('records.getItem("readtrack_v1")'))
  for i in range(7):library['sessions'].append({'id':'s'+str(i),'startTime':int(datetime(2026,3,9+i,10,tzinfo=timezone.utc).timestamp()*1000),'pagesRead':i+5 if i<6 else 15,'duration':(i+1)*600000,'startPage':0,'endPage':15})
@@ -24,4 +24,4 @@ with sync_playwright() as p:
  t.reload();f.locator('[data-goal-calendar]').click();expect(f.locator('.goal-calendar-references')).to_contain_text('70 de 90 min');expect(f.locator('.goal-calendar-references')).to_contain_text('30 min/dia');t.keyboard.press('Escape')
  for width,height in [(320,568),(375,812),(768,900),(1280,1000)]:
   t.set_viewport_size({'width':width,'height':height});f.locator('[data-goal-calendar]').click();r=f.locator('.goal-calendar-dialog').bounding_box();assert r['x']>=0 and r['y']>=0 and r['x']+r['width']<=width+1 and r['y']+r['height']<=height+1;assert f.locator('html').evaluate('e=>e.scrollWidth<=innerWidth');t.keyboard.press('Escape');f.locator('[data-quick-goal]').click();r=f.locator('.quick-goal-dialog').bounding_box();assert r['x']>=0 and r['y']>=0 and r['x']+r['width']<=width+1 and r['y']+r['height']<=height+1;t.keyboard.press('Escape')
- assert not errors,errors;print('PASS: original minute overview, planning below metrics, quick creation, readonly monthly popup, navigation/selection, page/minute averages, persistence, keyboard, validation, failed save/retry and 4 viewport sizes. No JS errors.');b.close()
+ assert not errors,errors;print('PASS: minute overview, goals below metrics, quick creation, readonly monthly popup, navigation/selection, page/minute averages, persistence, keyboard, validation, failed save/retry and 4 viewport sizes. No JS errors.');b.close()

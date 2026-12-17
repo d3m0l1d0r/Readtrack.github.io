@@ -1,3 +1,4 @@
+import { activityLabels } from "./activity-scale.mjs";
 import { activityYear, activityDate } from "./reading-activity-model.mjs";
 export function setupActivityWidget(doc, api) {
   let year = new Date().getFullYear(),
@@ -182,16 +183,11 @@ export function setupActivityWidget(doc, api) {
       legend = element("div", undefined, "activity-legend");
     legend.setAttribute("aria-label", "Intensidade por tempo de leitura");
     legend.append(element("span", "Menos"));
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < activityLabels.length; i++) {
       const key = element("i", undefined, "level-" + i);
       key.setAttribute(
         "aria-label",
-        [
-          "Sem leitura",
-          "Menos de 15 minutos",
-          "15 a 59 minutos",
-          "60 minutos ou mais",
-        ][i],
+        activityLabels[i],
       );
       legend.append(key);
     }

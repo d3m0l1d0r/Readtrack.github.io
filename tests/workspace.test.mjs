@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeWorkspace, safeWallpaper } from "../src/workspace-model.mjs";
+import { activityLevel } from "../src/activity-scale.mjs";
 import { activityYear } from "../src/reading-activity-model.mjs";
 test("workspace preferences validate image sources and preserve safe configurable bounds", () => {
   const s = normalizeWorkspace({
@@ -18,7 +19,7 @@ test("workspace preferences validate image sources and preserve safe configurabl
   assert.equal(s.transparency, 40);
   assert.equal(s.shade, 70);
   assert.equal(s.layout, "blocks");
-  assert.equal(s.calendar, "dots");
+  assert.equal(s.calendar, "squares");
   for (const value of [
     "javascript:alert(1)",
     "data:image/svg+xml,<svg/>",
@@ -48,8 +49,21 @@ test("annual activity uses complete local calendar dates, duplicate protection a
   assert.equal(year.pages, 65);
   assert.equal(year.days.find((d) => d.date === "2024-02-29").level, 1);
   assert.equal(year.days.find((d) => d.date === "2024-03-01").level, 2);
-  assert.equal(year.days.find((d) => d.date === "2024-03-02").level, 3);
+  assert.equal(year.days.find((d) => d.date === "2024-03-02").level, 4);
   assert.equal(year.days.find((d) => d.date === "2024-03-03").level, 1);
   assert.equal(year.days[0].level, 0);
   assert.throws(() => activityYear([], 2025, now));
+});
+
+test("overview preferences migrate dot calendars and validate layout and widget switches", () => {
+  const prefs=normalizeWorkspace({calendar:"dots",calendarPosition:"bottom",calendarPalette:"mono",showCalendar:false,showWeek:false,showMetrics:false,showClock:true,showDate:true,showTime:true});
+  assert.equal(prefs.calendar,"squares");assert.equal(prefs.calendarPosition,"bottom");assert.equal(prefs.calendarPalette,"mono");
+  assert.equal(prefs.showCalendar,false);assert.equal(prefs.showWeek,false);assert.equal(prefs.showMetrics,false);
+  assert.equal(prefs.showClock,true);assert.equal(prefs.showDate,true);assert.equal(prefs.showTime,true);
+  assert.equal(normalizeWorkspace({calendarPosition:"injected",calendarPalette:"remote"}).calendarPosition,"right");
+});
+
+test("five activity shades have exact shared boundaries and a neutral no-reading day", () => {
+  assert.deepEqual([0,14,15,29,30,59,60,119,120,300].map(minutes=>activityLevel(minutes*60000)),[0,1,2,2,3,3,4,4,5,5]);
+  assert.equal(activityLevel(0,1),1);assert.equal(activityLevel(-1,-1),0);
 });

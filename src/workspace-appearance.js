@@ -3,6 +3,12 @@ export function applyWorkspaceAppearance(doc, prefs) {
   root.dataset.surfaceStyle = prefs.surface;
   root.dataset.widgetLayout = prefs.layout;
   root.dataset.calendarLook = prefs.calendar;
+  const paletteChanged = root.dataset.activityPalette !== prefs.calendarPalette;
+  root.dataset.activityPalette = prefs.calendarPalette;
+  root.dataset.calendarPosition = prefs.calendarPosition;
+  for (const key of ["showCalendar", "showDate", "showClock", "showTime", "showWeek", "showMetrics", "showGoals", "showLast", "showContinue"])
+    root.dataset[key] = prefs[key] ? "on" : "off";
+  if (paletteChanged) doc.defaultView.refreshReadTrackTheme?.();
   root.dataset.yearMap = prefs.heatmap ? "on" : "off";
   root.style.setProperty("--workspace-alpha", 100 - prefs.transparency + "%");
   root.style.setProperty("--workspace-shade", prefs.shade + "%");

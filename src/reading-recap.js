@@ -11,9 +11,10 @@ const key = "readtrack.share.v1";
 export function setupReadingRecap(doc, api) {
   let dialog = null;
   doc.addEventListener("click", (event) => {
-    if (event.target.closest("[data-reading-recap]")) open();
+    const source = event.target.closest("[data-reading-recap]");
+    if (source) { const menu = source.closest("details"); if(menu) menu.open = false; open(menu?.querySelector("summary") || source); }
   });
-  function open() {
+  function open(returnFocus) {
     if (dialog?.open) return;
     let saved = {};
     try {
@@ -214,6 +215,7 @@ export function setupReadingRecap(doc, api) {
         doc.defaultView.removeEventListener("readtrack-theme", themeChanged);
         d.remove();
         dialog = null;
+        if(returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
       },
       { once: true },
     );

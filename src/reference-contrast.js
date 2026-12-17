@@ -24,5 +24,6 @@ export function setupReferenceContrast(doc) {
   const paint = () => paintReferenceLines(doc);
   doc.addEventListener('readtrack:render',paint);
   doc.defaultView.addEventListener('readtrack-theme',paint);
+  doc.defaultView.addEventListener('readtrack-workspace',paint);
   paint();
 }

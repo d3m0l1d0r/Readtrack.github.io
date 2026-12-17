@@ -1,3 +1,5 @@
+import {activityLevel,activityLabels} from "./activity-scale.mjs";
+import {setupOverviewWidgets} from "./overview-widgets.js";
 import {normalizeLibrary,normalizeTimer,safeCover} from "./validation.js";
 import {categories} from "./categories.js";
 import {bookCover} from "./cover-library.js";
@@ -36,8 +38,8 @@ const frame = $("#rt-frame");
 focusExperience(frame);
 
 export const trackerReady = new Promise((resolve) => {
-  frame.addEventListener("load", () => { revealTracker($("#tracker"),$("#startup")); setupNumberControls(frame.contentDocument); setupTooltips(frame.contentDocument); setupDrawer(frame.contentDocument); setupCommands(frame.contentDocument); setupMotion(frame.contentDocument); setupReferenceContrast(frame.contentDocument); setupGoalCalendar(frame.contentDocument,frame.contentWindow.pdfReader); setupQuickGoal(frame.contentDocument,frame.contentWindow.pdfReader); setupOnboarding(frame.contentDocument,window.records,frame.contentWindow.pdfReader); setupWorkspace(frame.contentDocument); setupActivityWidget(frame.contentDocument,frame.contentWindow.pdfReader); setupReadingRecap(frame.contentDocument,frame.contentWindow.pdfReader); resolve(); }, { once: true });
-  frame.srcdoc = trackHTML.replace('<script src="src/theme.js"></script>',()=>"<script>"+themeScript+"</script>").replace("</head>",()=>"<style>"+styles.split("/* Dashboard components */")[1].split("/* Shared components */")[0]+design+styles.split("/* Shared components */")[1]+workspaceStyles+"</style></head>").replace("/*NAV_ICONS*/{}",()=>JSON.stringify(APP_ICONS)).replace(
+  frame.addEventListener("load", () => { revealTracker($("#tracker"),$("#startup")); setupNumberControls(frame.contentDocument); setupTooltips(frame.contentDocument); setupDrawer(frame.contentDocument); setupCommands(frame.contentDocument); setupMotion(frame.contentDocument); setupReferenceContrast(frame.contentDocument); setupGoalCalendar(frame.contentDocument,frame.contentWindow.pdfReader); setupQuickGoal(frame.contentDocument,frame.contentWindow.pdfReader); setupOnboarding(frame.contentDocument,window.records,frame.contentWindow.pdfReader); setupWorkspace(frame.contentDocument); setupOverviewWidgets(frame.contentDocument,frame.contentWindow.pdfReader); setupActivityWidget(frame.contentDocument,frame.contentWindow.pdfReader); setupReadingRecap(frame.contentDocument,frame.contentWindow.pdfReader); resolve(); }, { once: true });
+  frame.srcdoc = trackHTML.replace("/*ACTIVITY_LEVEL*/null",()=>activityLevel.toString()).replace("/*ACTIVITY_LABELS*/[]",()=>JSON.stringify(activityLabels)).replace('<script src="src/theme.js"></script>',()=>"<script>"+themeScript+"</script>").replace("</head>",()=>"<style>"+styles.split("/* Dashboard components */")[1].split("/* Shared components */")[0]+design+styles.split("/* Shared components */")[1]+workspaceStyles+"</style></head>").replace("/*NAV_ICONS*/{}",()=>JSON.stringify(APP_ICONS)).replace(
     "</body>",
     () => "<script>" + adapter + "</script></body>",
   );
