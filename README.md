@@ -114,3 +114,13 @@ para compatibilidade; a gravação calcula diferenças por entidade. Capas e PDF
 são regravados ao atualizar páginas. A migração valida e relê os destinos na mesma
 transação antes de remover o JSON original; uma interrupção reverte a transação.
 Backups antigos continuam restauráveis, independentemente do nome do arquivo.
+
+### Backup rotativo
+
+Em navegadores com File System Access, escolha uma pasta em **Configurações →
+Exportações → Backup automático**. Cada gravação validada gera um JSON com data;
+versões anteriores só são removidas após gravar e reler o novo arquivo. O padrão
+preserva cinco cópias; escolha de 3 a 30. A permissão pode precisar ser renovada
+após reabrir o navegador. Sem essa API, use o download manual. Um lembrete semanal
+é exibido se não houver backup recente. O aplicativo precisa estar aberto para
+gravar: não é um serviço de backup em segundo plano.
