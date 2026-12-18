@@ -61,6 +61,7 @@ async function boot() {
   const {initWorkspace}=await import("./workspace.js");
   await initWorkspace();
   await import("./app.js");
+  const {registerPwa}=await import("./pwa.js");registerPwa();
 }
 boot().catch(
   (e) => {document.querySelector("#startup")?.remove();
