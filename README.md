@@ -72,3 +72,18 @@ Quando há atividade registrada, um convite não modal aparece na Visão geral o
 O Histórico contém metas e sessões, sem calendário. O calendário mensal opcional fica na Visão geral e a consulta rápida das metas também parte dessa tela. Clicar em um dia do resumo semanal abre as sessões daquele dia no Histórico, já filtradas pelo período.
 
 Execute python tests/browser-period-recaps.py para verificar os convites nas viradas de mês/ano, persistência, falha de gravação, controles opcionais, cálculos e PNGs anuais, quatro larguras de tela, ausência de calendário no Histórico e preservação da biblioteca. Os testes de modelo em npm test cobrem limites anuais, anos bissextos e dispensa dos convites.
+
+
+## Registrar leitura sem Pomodoro
+
+Na Biblioteca, abra o livro (ou artigo) e use **Registrar leitura**. Informe a data, as páginas lidas e/ou os minutos de leitura. Datas anteriores são permitidas; datas futuras, valores negativos, páginas fracionárias e registros sem páginas nem tempo são recusados. O tempo máximo de um registro diário é 1.440 minutos. A data manual é uma data de calendário local, sem inventar um horário de início/fim.
+
+O registro entra nas médias, metas, resumo semanal, mapa anual, calendário e retrospectivas do período correspondente. Ele conta como leitura e permanece identificado como **Registro manual**. Não cria ciclos nem sessões de Pomodoro e não inicia, pausa ou conclui o cronômetro. Os indicadores de Pomodoro dos calendários distinguem registros manuais de sessões do temporizador.
+
+A posição atual do livro/PDF permanece como estava. Se quiser alterá-la, abra **Atualizar página do livro (opcional)** e informe a página. A alteração respeita o total do documento e é impedida enquanto houver uma sessão deste mesmo livro em andamento ou pausada. Nesse caso é possível lançar a leitura deixando a página em branco. A alteração explícita da página pode atualizar o status e a data de conclusão do livro.
+
+No **Histórico do livro → Sessões deste documento**, use **Editar registro** para corrigir data, páginas ou minutos. O mesmo botão existe no Histórico geral. O formulário também permite excluir o lançamento, com uma confirmação dentro da interface. Edição e exclusão recalculam os totais; excluir não desfaz uma mudança de posição feita antes. Os registros gerados pelo temporizador não são convertidos em registros manuais.
+
+A gravação da sessão e da alteração opcional do livro ocorre em uma única transação do registro JSON da biblioteca no IndexedDB. A interface só confirma a operação depois da gravação; uma falha mantém o formulário e permite tentar novamente. Os registros seguem no backup JSON já existente. Ao restaurar ou abrir em outro fuso, manualDate mantém o dia escolhido e o timestamp local é recalculado para as consultas de calendário.
+
+manual-reading-model.mjs valida e produz as mudanças sem modificar o estado anterior. manual-reading.js controla o formulário. O adaptador tracker.js persiste e atualiza os consumidores existentes. Execute npm test e python tests/browser-manual-reading.py para validar datas, correções, exclusão, médias e metas, ausência de Pomodoros artificiais, falha/repetição da gravação, persistência, progresso opcional, teclado e quatro larguras de tela.

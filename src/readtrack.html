@@ -595,7 +595,7 @@ ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${t
           h
             .map((s) => {
               const b = findItem(s.bookId);
-              return `<div class="hi"><span><b>${esc(b ? b.title : '(livro removido)')}</b><br><span class="mu">${new Date(s.startTime).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · págs. ${s.startPage}→${s.endPage}</span></span><span class="mu">${fmtT(s.duration)} · ${s.pagesRead} pág. · ${s.pomodoroCycles || 0} ciclos${s.completed === false ? ' · interrompida' : ''} <button class="sm" data-act="dels" data-id="${esc(s.id)}">×</button></span></div>`;
+              return `<div class="hi"><span><b>${esc(b ? b.title : '(livro removido)')}</b><br><span class="mu">${sessionDateLabel(s)} · ${s.source==='manual'?'Registro manual':`págs. ${s.startPage}→${s.endPage}`}</span></span><span class="mu">${fmtT(s.duration)} · ${s.pagesRead} pág. · ${s.source==='manual'?'Manual':(s.pomodoroCycles || 0)+' ciclos'}${s.completed === false ? ' · interrompida' : ''} ${s.source==='manual'?sessionEditButton(s):`<button class="sm" data-act="dels" data-id="${esc(s.id)}">×</button>`}</span></div>`;
             })
             .join('') || '<span class="mu">Nenhuma sessão registrada neste período.</span>'
         }</div></details><h3>Livros e metas</h3><div class="card">${btl()}</div>`;
@@ -657,15 +657,18 @@ ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${t
           `<tr><td>Página ${esc(String(note.page))}</td><td><blockquote>${esc(note.text)}</blockquote></td><td>${esc(note.comment || "—")}</td></tr>`);
         return `<section class="book-highlights"><h3>Destaques e comentários</h3>${rows.length ? '<table><thead><tr><th scope="col">Referência</th><th scope="col">Destaque</th><th scope="col">Comentário</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>' : '<p class="mu">Nenhum destaque neste documento.</p>'}</section>`;
       }
+      const manualReadingButton = book => `<div class="manual-reading-entry"><button type="button" data-manual-reading data-book-id="${esc(book.id)}">${navIcons.plus} Registrar leitura</button></div>`;
+      const sessionDateLabel = session => new Date(session.startTime).toLocaleString('pt-BR',session.source==='manual'?{dateStyle:'short'}:{dateStyle:'short',timeStyle:'short'});
+      const sessionEditButton = session => session.source==='manual'?`<button type="button" class="sm" data-manual-edit="${esc(session.id)}">Editar registro</button>`:'';
       function vBookHistory() {
         const book = findItem(ob);
         if (!book) return vLib();
         const sessions = S.sessions.filter(session=>session.bookId===book.id)
           .sort((a,b)=>b.startTime-a.startTime);
         return `<div class="row"><button data-act="${book.kind==='article'?'opena':'open'}" data-id="${esc(book.id)}">Voltar ao documento</button></div>
-          <h2>${esc(book.title)}</h2>${bTail(book)}
+          <h2>${esc(book.title)}</h2>${manualReadingButton(book)}${bTail(book)}
           <details id="session-history"><summary>Sessões deste documento</summary>
-          ${sessions.map(session=>`<div class="card"><time>${new Date(session.startTime).toLocaleString('pt-BR')}</time><p>Páginas ${session.startPage}–${session.endPage} · ${fmtT(session.duration)}</p></div>`).join('') || '<p class="mu">Nenhuma sessão registrada para este documento.</p>'}</details>`;
+          ${sessions.map(session=>`<div class="card"><time>${sessionDateLabel(session)}</time><p>${session.source==='manual'?`${session.pagesRead} páginas · Registro manual`:`Páginas ${session.startPage}–${session.endPage}`} · ${fmtT(session.duration)}</p>${sessionEditButton(session)}</div>`).join('') || '<p class="mu">Nenhuma sessão registrada para este documento.</p>'}</details>`;
       }
       function vBook() {
         const b = findItem(ob);
@@ -674,7 +677,7 @@ ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${t
             .filter((x) => x.bookId === b.id)
             .sort((x, y) => y.startTime - x.startTime),
           a = agg(ss);
-        return `<div class="row" style="margin:0 0 12px"><button class="sm" data-nav="lib">‹ Biblioteca</button></div>${bcard(b, true)}<div class="bst">${tile(a.p, 'Páginas em sessões')}${tile(fmtT(a.ms), 'Tempo de leitura')}${tile(a.n, 'Sessões')}${tile(esc(b.category || '–'), 'Categoria')}</div>${bTail(b)}`;
+        return `<div class="row" style="margin:0 0 12px"><button class="sm" data-nav="lib">‹ Biblioteca</button></div>${bcard(b, true)}${manualReadingButton(b)}<div class="bst">${tile(a.p, 'Páginas em sessões')}${tile(fmtT(a.ms), 'Tempo de leitura')}${tile(a.n, 'Sessões')}${tile(esc(b.category || '–'), 'Categoria')}</div>${bTail(b)}`;
       }
 
       // Artigos (textos criados a partir de livros): cartão, formulário e página de leitura (a lista fica na Biblioteca)
@@ -704,7 +707,7 @@ ${tile(a.ms ? (a.p / (a.ms / 36e5)).toFixed(1) : '–', 'Páginas por hora')}${t
             .sort((x, y) => y.startTime - x.startTime),
           g = agg(ss);
         return `<div class="row" style="margin:0 0 12px"><button class="sm" data-nav="lib">‹ Biblioteca</button></div>
-${bcard({...a,kind:'article'},true)}
+${bcard({...a,kind:'article'},true)}${manualReadingButton(a)}
 <article class="article-reading">
 ${srcChips(a) ? `<div class="art-src">Baseado em ${srcChips(a)}</div>` : ''}
 ${a.summary ? `<p class="art-sum">${esc(a.summary)}</p>` : ''}</article>
@@ -1006,7 +1009,7 @@ ${bTail(a)}`;
         const difference=tms-lw;
         const comparison=lw>0?(Math.abs(difference)<30000?"Mesmo tempo":(difference>0?"+":"−")+fmtT(Math.abs(difference))):"Sem base anterior";
         const mx = Math.max(45,...days.map(day=>day.m),Math.round(base*1.5));
-        const col = x => `<button class="wd l${x.f ? 0 : activityLevel(x.ms,x.p)}${x.t ? ' today' : ''}" data-act="wkd" data-id="${x.k}"${x.f ? ' disabled' : ''} data-tip="${x.p} páginas · ${x.m} min · ${S.sessions.filter(s=>dk(s.startTime)===x.k).length} sessões de Pomodoro" aria-label="${x.n} ${x.d}: ${x.m} minutos, ${x.p} páginas"><span class="wv">${x.f ? '' : cm(x.m)}</span><span class="wt"><i style="height:${x.f || !x.ms ? 0 : Math.max(4,Math.min(100,x.m/mx*100))}%"></i>${base>0 ? `<em style="bottom:${Math.min(100,base/mx*100)}%" aria-hidden="true"></em>` : ''}</span><span>${x.n}</span><span class="mu">${x.d}</span></button>`;
+        const col = x => `<button class="wd l${x.f ? 0 : activityLevel(x.ms,x.p)}${x.t ? ' today' : ''}" data-act="wkd" data-id="${x.k}"${x.f ? ' disabled' : ''} data-tip="${x.p} páginas · ${x.m} min · ${S.sessions.filter(s=>dk(s.startTime)===x.k&&s.source!=='manual').length} sessões de Pomodoro" aria-label="${x.n} ${x.d}: ${x.m} minutos, ${x.p} páginas"><span class="wv">${x.f ? '' : cm(x.m)}</span><span class="wt"><i style="height:${x.f || !x.ms ? 0 : Math.max(4,Math.min(100,x.m/mx*100))}%"></i>${base>0 ? `<em style="bottom:${Math.min(100,base/mx*100)}%" aria-hidden="true"></em>` : ''}</span><span>${x.n}</span><span class="mu">${x.d}</span></button>`;
         return `<div class="card wk"><div class="wkn"><button class="sm" data-act="wp"${canPrev ? '' : ' disabled'} aria-label="Semana anterior">‹</button><b>${lbl}</b>${wo >= -1 ? `<span class="mu">${rng}</span>` : ''}<button class="sm" data-act="wn"${wo < 0 ? '' : ' disabled'} aria-label="Próxima semana">›</button>${wo < 0 ? '<button class="sm" data-act="w0">Esta semana</button>' : ''}</div><div class="wkh"><div><div class="wkt" data-tip="${base > 0 ? `A linha pontilhada nas barras marca o seu dia normal (${Math.round(base)} min).\n` : ''}Compara a sua média por dia nesta semana com a das últimas 4 semanas."><span class="dot ${v.c}"></span>${v.t}</div><div class="mu">${v.s}</div></div><span class="badge">Leu em ${rd} de ${el} ${el > 1 ? 'dias' : 'dia'}</span></div>
 <div class="wkg">${days.map(col).join('')}</div><details class="calendar-guide"><summary>Como ler o calendário ${navIcons.down}</summary><div>${activityLegend()}${base > 0 ? `<p class="calendar-guide-note">A linha pontilhada marca o seu dia normal nas últimas semanas (${Math.round(base)} min).</p>` : ''}</div></details>
 <div class="ws"><div><b>${fmtT(tms)}</b><span class="mu">lidos na semana</span></div><div><b>${tp}</b><span class="mu">páginas</span></div><div><b>${fmtT(tms / el)}</b><span class="mu">${wo === 0 ? 'por dia, até hoje' : 'por dia'}</span></div><div class="week-comparison" data-tip-heading="Comparação semanal" data-tip="${wo===0?'Segunda-feira até hoje nas duas semanas':'Duas semanas completas'} · Período selecionado: ${fmtT(tms)} · Período anterior: ${fmtT(lw)}"><b>${comparison}</b><span class="mu">vs. semana anterior${wo===0?' · mesmos dias':''}</span></div></div>

@@ -59,7 +59,7 @@ function periodRecap(state, period, bounds, annual, now) {
     if (s.id) seen.add(s.id);
     const p = Math.floor(number(s.pagesRead)),
       ms = number(s.duration),
-      cycles = Math.floor(number(s.pomodoroCycles));
+      cycles = s.source === "manual" ? 0 : Math.floor(number(s.pomodoroCycles));
     if (!p && !ms && !cycles) continue;
     pages += p;
     duration += ms;

@@ -1,15 +1,35 @@
 // This adapter runs in the attached ReadTrack document and uses its native state and timer.
 const findPdf = (key) =>
   [...S.books, ...S.articles].find((book) => book.pdfKey === key);
+let manualWriting = false;
+async function commitManual(command) {
+  if(manualWriting)throw Error('Aguarde a gravação do registro.');
+  manualWriting=true;
+  try {
+    const next=parent.readTrackManualTransition(S,command,new Date(),T?.bookId);
+    try {await parent.records.setItemAsync(KEY,JSON.stringify(next));}
+    catch {throw Error("Não foi possível salvar. Verifique o espaço disponível e tente novamente.");}
+    S=next;render();
+  } finally {manualWriting=false;}
+}
 window.pdfReader = {
+  manualReadingSnapshot(bookId,id) {
+    const session=id?S.sessions.find(s=>s.id===id&&s.source==='manual'):null;
+    if(id&&!session)throw Error('Registro manual não encontrado.');
+    const book=findItem(session?.bookId||bookId);
+    if(!book&&!session)throw Error('Livro não encontrado.');
+    return {book:{id:book?.id||session.bookId,title:book?.title||'Livro removido',totalPages:book?.totalPages||0,currentPage:book?.currentPage||0,exists:!!book},session:session?{id:session.id,manualDate:session.manualDate,startTime:session.startTime,pagesRead:session.pagesRead,duration:session.duration}:null};
+  },
+  saveManualReading(bookId,input,id) {return commitManual({type:id?'edit':'create',id:id||uid(),bookId,input});},
+  removeManualReading(id) {return commitManual({type:'remove',id});},
   monthlyShareSnapshot(){
     const book=b=>({id:b.id,title:b.title,author:b.author,category:b.category,status:b.status,finishDate:b.finishDate,cover:b.cover});
-    const session=s=>({id:s.id,bookId:s.bookId,startTime:s.startTime,pagesRead:s.pagesRead,duration:s.duration,pomodoroCycles:s.pomodoroCycles});
+    const session=s=>({id:s.id,bookId:s.bookId,startTime:s.startTime,pagesRead:s.pagesRead,duration:s.duration,source:s.source,pomodoroCycles:s.pomodoroCycles});
     return {books:S.books.map(book),articles:S.articles.map(book),sessions:S.sessions.map(session)};
   },
   goalCalendarSnapshot() {
     const days={};
-    for(const session of S.sessions){const key=dk(session.startTime),day=days[key]||(days[key]={p:0,ms:0,n:0});day.p+=nonnegative(session.pagesRead);day.ms+=nonnegative(session.duration);day.n++;}
+    for(const session of S.sessions){const key=dk(session.startTime),day=days[key]||(days[key]={p:0,ms:0,n:0,pomodoroSessions:0});day.p+=nonnegative(session.pagesRead);day.ms+=nonnegative(session.duration);day.n++;if(session.source!=="manual")day.pomodoroSessions++;}
     for(const day of Object.values(days))day.level=activityLevel(day.ms,day.p);
     const goal=dailyCalendarGoal();
     return {today:dk(Date.now()),days,goal:goal?{type:goal.type,target:goal.target}:null};

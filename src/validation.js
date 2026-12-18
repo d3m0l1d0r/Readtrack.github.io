@@ -1,3 +1,4 @@
+import {manualDateTimestamp} from "./manual-reading-model.mjs";
 // Backups are external input. Validate them before touching persistent records.
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
 function text(value, fallback = '') {
@@ -60,6 +61,11 @@ export function normalizeLibrary(value, strict = true) {
   const sessions = value.sessions.map(session=>{
     if (!object(session)) throw Error('Sessão inválida.');
     const result = {...session,id:identifier(session.id),startTime:number(session.startTime),duration:number(session.duration),pagesRead:number(session.pagesRead),startPage:number(session.startPage),endPage:number(session.endPage),pomodoroCycles:number(session.pomodoroCycles)};
+    if (session.source === 'manual') {
+      result.manualDate = date(session.manualDate);
+      result.startTime = manualDateTimestamp(result.manualDate);
+      result.pomodoroCycles = 0;
+    }
     if (session.bookId) result.bookId = identifier(session.bookId);
     return result;
   });

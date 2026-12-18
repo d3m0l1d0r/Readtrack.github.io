@@ -24,10 +24,11 @@ export function activityYear(sessions, year, now = new Date()) {
     const key = activityDate(new Date(time)),
       day =
         map[key] ||
-        (map[key] = { pages: 0, duration: 0, sessions: 0, level: 0 });
+        (map[key] = { pages: 0, duration: 0, sessions: 0, pomodoroSessions: 0, level: 0 });
     day.pages += p;
     day.duration += ms;
     day.sessions++;
+    if (s.source !== "manual") day.pomodoroSessions++;
     pages += p;
     duration += ms;
   }
@@ -44,7 +45,7 @@ export function activityYear(sessions, year, now = new Date()) {
     days.push({
       date: key,
       future: date > now,
-      ...(map[key] || { pages: 0, duration: 0, sessions: 0, level: 0 }),
+      ...(map[key] || { pages: 0, duration: 0, sessions: 0, pomodoroSessions: 0, level: 0 }),
     });
   }
   return {

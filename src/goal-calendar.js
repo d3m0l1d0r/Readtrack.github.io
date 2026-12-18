@@ -29,7 +29,7 @@ export function setupGoalCalendar(doc,api) {
       const button=doc.createElement('button');button.type='button';button.className='goal-calendar-day l'+data.level;button.dataset.date=key;button.textContent=day;
       button.setAttribute('aria-label',date.toLocaleDateString('pt-BR')+`, ${data.p} páginas, ${Math.round(data.ms/60000)} minutos`);
       button.setAttribute('aria-pressed',String(selected===key));if(key===state.today)button.setAttribute('aria-current','date');
-      button.dataset.tipHeading=date.toLocaleDateString('pt-BR');button.dataset.tip=`${data.p} páginas · ${Math.round(data.ms/60000)} min · ${data.n} sessões de Pomodoro`;
+      button.dataset.tipHeading=date.toLocaleDateString('pt-BR');button.dataset.tip=`${data.p} páginas · ${Math.round(data.ms/60000)} min · ${data.pomodoroSessions||0} sessões de Pomodoro`;
       grid.append(button);
     }
     const detail=dialog.querySelector('.goal-calendar-detail'),day=state.days[selected]||empty;

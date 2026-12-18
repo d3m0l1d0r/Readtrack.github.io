@@ -78,7 +78,7 @@ export function setupOverviewWidgets(doc, api) {
       button.setAttribute('aria-label',date.toLocaleDateString('pt-BR')+`, ${day.pages} páginas, ${Math.round(day.duration/60000)} minutos, ${day.sessions} sessões`);
       if(key===activityDate(now))button.setAttribute('aria-current','date');
       if(date>now)button.dataset.future='true';
-      button.dataset.tipHeading=date.toLocaleDateString('pt-BR');button.dataset.tip=`${day.pages} páginas · ${Math.round(day.duration/60000)} min · ${day.sessions} sessões de Pomodoro`;
+      button.dataset.tipHeading=date.toLocaleDateString('pt-BR');button.dataset.tip=`${day.pages} páginas · ${Math.round(day.duration/60000)} min · ${day.pomodoroSessions||0} sessões de Pomodoro`;
       button.onclick=()=>select(key);
       button.onkeydown=event=>{
         const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7};

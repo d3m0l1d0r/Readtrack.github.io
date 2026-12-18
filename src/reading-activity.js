@@ -110,7 +110,7 @@ export function setupActivityWidget(doc, api) {
           day: "numeric",
           month: "short",
         }) +
-        ` · ${item.pages} páginas · ${Math.round(item.duration / 60000)} min · ${item.sessions} sessões de Pomodoro`;
+        ` · ${item.pages} páginas · ${Math.round(item.duration / 60000)} min · ${item.pomodoroSessions} sessões de Pomodoro`;
       for (const button of buttons) {
         button.tabIndex = button.dataset.date === date ? 0 : -1;
         button.setAttribute(
@@ -140,12 +140,12 @@ export function setupActivityWidget(doc, api) {
       button.setAttribute(
         "aria-label",
         new Date(day.date + "T12:00").toLocaleDateString("pt-BR") +
-          `, ${day.pages} páginas, ${Math.round(day.duration / 60000)} minutos, ${day.sessions} sessões de Pomodoro`,
+          `, ${day.pages} páginas, ${Math.round(day.duration / 60000)} minutos, ${day.pomodoroSessions} sessões de Pomodoro`,
       );
       button.dataset.tipHeading = new Date(
         day.date + "T12:00",
       ).toLocaleDateString("pt-BR");
-      button.dataset.tip = `${day.pages} páginas · ${Math.round(day.duration / 60000)} min · ${day.sessions} sessões de Pomodoro`;
+      button.dataset.tip = `${day.pages} páginas · ${Math.round(day.duration / 60000)} min · ${day.pomodoroSessions} sessões de Pomodoro`;
       if (day.date === activityDate(now))
         button.setAttribute("aria-current", "date");
       button.onclick = () => select(day.date);
