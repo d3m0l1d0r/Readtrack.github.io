@@ -398,9 +398,16 @@
             ? l.slice().sort((a, b) => a.title.localeCompare(b.title))
             : l.slice().sort((a, b) => pct(b) - pct(a));
       const categoryField = (value="Outros") => `<label>Categoria<select name="cat" required><option value="" disabled${!value?' selected':''}>Escolha uma categoria</option>${value&&!parent.readTrackCategories.includes(value)?`<option value="" selected disabled>${esc(value)} · escolha uma categoria</option>`:''}${parent.readTrackCategories.map(category=>`<option value="${esc(category)}"${category===value?' selected':''}>${esc(category)}</option>`).join('')}</select></label>`;
+      const shelfBook = b => `<button type="button" class="shelf-book" data-act="${b.kind==='article'?'opena':'open'}" data-id="${esc(b.id)}" aria-label="Abrir ${esc(b.title)}${b.author?' · '+esc(b.author):''}" data-tip-heading="${esc(b.title)}" data-tip="${esc(b.author||'')}${b.author?' · ':''}${pct(b)}% lido"><span class="cov${b.cover?'':' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover?`<img src="${esc(parent.safeReadTrackCover(b.cover))}" alt="" loading="lazy" decoding="async">`:`<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</span></button>`;
       const libraryCards = () => {
-        const items=[...(lt==='art'?[]:fl()),...(lt==='book'?[]:fa().map(article=>({...article,kind:'article'})))];
-        return sortL(items).map(item=>bcard(item,true)).join('') || '<p class="card mu">Nenhuma leitura encontrada. Adicione um livro ou artigo ou ajuste os filtros.</p>';
+        const items=sortL([...(lt==='art'?[]:fl()),...(lt==='book'?[]:fa().map(article=>({...article,kind:'article'})))]);
+        if(!items.length)return '<p class="card mu">Nenhuma leitura encontrada. Adicione um livro ou artigo ou ajuste os filtros.</p>';
+        if(document.documentElement.dataset.libraryView==='cards')return `<div class="bgrid">${items.map(item=>bcard(item,true)).join('')}</div>`;
+        const groups=[['doing','Lendo agora'],['todo','Próximas leituras'],['done','Concluídos'],['paused','Em pausa'],['dropped','Interrompidos']];
+        return `<div class="shelf-room">${groups.map(([status,label])=>{
+          const books=items.filter(b=>b.status===status);
+          return books.length?`<section class="book-shelf" aria-label="${label}"><div class="shelf-heading"><h3>${label}</h3>${!fs?`<button class="shelf-more" data-act="shelf-status" data-id="${status}" aria-label="Ver estante ${label.toLowerCase()}">Ver estante ${navIcons.right}</button>`:`<span>${books.length} leituras</span>`}</div><div class="shelf-track">${books.map(shelfBook).join('')}</div></section>`:'';
+        }).join('')}</div>`;
       };
       const shareMenu = () => `<details class="reading-share-menu"><summary aria-label="Opções de compartilhamento">${navIcons.more}</summary><div><button type="button" data-reading-recap>${navIcons.share} Compartilhar suas leituras</button></div></details>`;
       function vLib() {
@@ -417,14 +424,7 @@
             ([k, t]) =>
               `<button class="tb${lt === k ? ' on' : ''}" data-act="lt" data-id="${k}">${t}<span>${cnt[k]}</span></button>`,
           ).join('');
-        return `<div class="section-title library-title"><h2>Biblioteca</h2><button type="button" class="library-share" data-reading-recap>${navIcons.share} Compartilhar suas leituras</button></div><div class="tabs">${tabs}</div><div class="row">${showB ? '<button class="pri" data-act="add">+ Livro</button>' : ''}${showA ? '<button class="pri" data-act="adda">+ Artigo</button>' : ''}<label class="sr-only" for="q">Buscar na biblioteca</label><input id="q" placeholder="Buscar título, autor ou categoria" value="${esc(q)}" style="flex:1;min-width:160px"><label class="sr-only" for="fs">Filtrar por status</label><select id="fs"><option value="">Todos os status</option>${o(Object.entries(ST), fs)}</select><label class="sr-only" for="so">Ordenar biblioteca</label><select id="so">${o(
-          [
-            ['rec', 'Mais recentes'],
-            ['title', 'Título'],
-            ['prog', 'Progresso'],
-          ],
-          so,
-        )}</select></div><div id="library-items" class="bgrid">${libraryCards()}</div>`;
+        return `<div class="section-title library-title"><h2>Biblioteca</h2><button type="button" class="library-share" data-reading-recap>${navIcons.share} Compartilhar suas leituras</button></div><div class="library-toolbar"><div class="library-view-switch" role="group" aria-label="Visual da biblioteca"><button type="button" data-library-view-choice="shelves" aria-pressed="${document.documentElement.dataset.libraryView!=='cards'}">Estantes</button><button type="button" data-library-view-choice="cards" aria-pressed="${document.documentElement.dataset.libraryView==='cards'}">Todos os livros</button></div><label class="library-search"><span class="sr-only">Buscar na biblioteca</span>${navIcons.search}<input id="q" placeholder="Buscar na biblioteca" value="${esc(q)}"></label>${showB?'<button class="library-add" data-act="add">+ Livro</button>':''}${showA?'<button class="library-add" data-act="adda">+ Artigo</button>':''}</div><output class="library-persistence" data-library-persistence role="status"></output><div class="library-filters"><div class="tabs">${tabs}</div><label class="sr-only" for="fs">Filtrar por status</label><select id="fs"><option value="">Todos os status</option>${o(Object.entries(ST),fs)}</select><label class="sr-only" for="so">Ordenar biblioteca</label><select id="so">${o([['rec','Mais recentes'],['title','Título'],['prog','Progresso']],so)}</select></div><div id="library-items">${libraryCards()}</div>`;
       }
       const registrationHeader = title => `<header class="registration-header"><h2 id="form-title">${title}</h2><button type="button" data-act="close" aria-label="Fechar cadastro">${navIcons.close}</button></header>`;
       const registrationFooter = () => `<footer class="registration-footer"><p id="registration-status" role="alert"></p><button type="button" data-act="close">Cancelar</button><button type="submit" class="pri">Salvar</button></footer>`;
@@ -1026,6 +1026,7 @@ ${bTail(a)}`;
         if (!t) return;
         const a = t.dataset.act,
           id = t.dataset.id;
+        if(a==='shelf-status'){fs=id;render();document.querySelector('#fs')?.focus();return;}
         if (a === 'manage-goals') {
           go('hist');
           $('#goals').scrollIntoView({block:'start'});

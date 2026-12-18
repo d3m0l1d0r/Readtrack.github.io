@@ -34,7 +34,7 @@ with sync_playwright() as p:
   if width==390:t.screenshot(path='../qa/widgets-mobile-settings.png')
  f.locator('[data-workspace=heatmap]').uncheck();f.locator('#nv [data-nav=dash]').first.evaluate('e=>e.click()');expect(f.locator('.activity-widget')).not_to_be_visible();f.locator('#nv [data-nav=set]').first.evaluate('e=>e.click()');f.locator('[data-workspace=heatmap]').check()
  # Restore affects only new appearance preferences.
- f.locator('[data-workspace-reset]').click();expect(f.locator('#workspace-feedback')).to_contain_text('salva');assert t.evaluate('records.getItem("readtrack_v1")')==snapshot;expect(f.locator('[data-workspace=surface]')).to_have_value('soft');assert t.evaluate('document.documentElement.dataset.wallpaper')=='off'
+ f.locator('[data-workspace-reset]').click();expect(f.locator('#workspace-feedback')).to_contain_text('salva');assert t.evaluate('records.getItem("readtrack_v1")')==snapshot;expect(f.locator('[data-workspace=surface]')).to_have_value('glass');assert t.evaluate('document.documentElement.dataset.wallpaper')=='off'
  # PDF chrome shares the appearance while the page canvas remains fully opaque.
  f.locator('[data-workspace=surface]').select_option('glass');f.locator('[data-workspace-background=forest]').click();expect(f.locator('#workspace-feedback')).to_contain_text('salva')
  t.locator('#file').set_input_files(pdf_path);expect(t.locator('#position')).to_contain_text('Página 1 de 2',timeout=15000);t.evaluate('document.querySelector("#tracker").close()');assert t.locator('#reader canvas').first.evaluate('e=>getComputedStyle(e).opacity')=='1';assert t.locator('.reader-header').evaluate('e=>getComputedStyle(e).backdropFilter').startswith('blur(');t.screenshot(path='../qa/widgets-pdf.png')

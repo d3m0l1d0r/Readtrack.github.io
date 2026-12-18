@@ -41,9 +41,9 @@ As capas são imagens locais já cadastradas. Arquivos PDF, comentários, destaq
 
 ## Ambiente e widgets
 
-Em **Configurações → Ambiente e widgets**, escolha superfícies suaves, sólidas ou glass, ajuste a transparência e selecione um dos três fundos ilustrados locais. Também é possível escolher uma imagem PNG, JPEG ou WebP do dispositivo (até 20 MiB). A imagem é decodificada, reduzida para no máximo 1920 pixels e regravada como WebP antes de ser salva no IndexedDB. Não há envio da imagem a servidores, URLs externas ou carregamento de fotografias de terceiros.
+Em **Configurações → Ambiente e widgets**, escolha superfícies suaves, sólidas ou glass, ajuste a opacidade e selecione um dos três fundos ilustrados locais. Também é possível escolher uma imagem PNG, JPEG ou WebP do dispositivo (até 20 MiB). A imagem é decodificada, reduzida para no máximo 1920 pixels e regravada como WebP antes de ser salva no IndexedDB. Não há envio da imagem a servidores, URLs externas ou carregamento de fotografias de terceiros.
 
-A personalização acompanha o ReadTrack, as ferramentas do leitor de PDF e as páginas de informações. A página renderizada do PDF permanece opaca. A transparência é limitada a 40%, com suavização do fundo entre 70% e 95% para manter a legibilidade. Navegadores sem suporte a backdrop-filter e sistemas com redução de transparência recebem superfícies opacas. Os controles de movimento existentes continuam ativos.
+A personalização acompanha o ReadTrack, as ferramentas do leitor de PDF e as páginas de informações. A página renderizada do PDF permanece opaca. A opacidade do vidro varia de 60% a 100%, com suavização do fundo entre 70% e 95% para manter a legibilidade. Navegadores sem suporte a backdrop-filter e sistemas com redução de transparência recebem superfícies opacas. Os controles de movimento existentes continuam ativos.
 
 A Visão geral oferece metas e um mapa anual de atividade, com seleção de ano, consulta de data e navegação por teclado. As células quadradas usam cinco tons de atividade e um neutro, compartilhados pelos calendários. Preferências antigas de pontos são migradas para quadrados. Use as setas para percorrer os dias, Home/End para a semana e Ctrl+Home/End para os extremos do ano disponível. No celular, apenas o mapa rola na horizontal. A opção Compacta reduz a apresentação dos cartões de estatísticas, e o mapa anual pode ser ocultado.
 
@@ -87,3 +87,16 @@ No **Histórico do livro → Sessões deste documento**, use **Editar registro**
 A gravação da sessão e da alteração opcional do livro ocorre em uma única transação do registro JSON da biblioteca no IndexedDB. A interface só confirma a operação depois da gravação; uma falha mantém o formulário e permite tentar novamente. Os registros seguem no backup JSON já existente. Ao restaurar ou abrir em outro fuso, manualDate mantém o dia escolhido e o timestamp local é recalculado para as consultas de calendário.
 
 manual-reading-model.mjs valida e produz as mudanças sem modificar o estado anterior. manual-reading.js controla o formulário. O adaptador tracker.js persiste e atualiza os consumidores existentes. Execute npm test e python tests/browser-manual-reading.py para validar datas, correções, exclusão, médias e metas, ausência de Pomodoros artificiais, falha/repetição da gravação, persistência, progresso opcional, teclado e quatro larguras de tela.
+
+
+## Biblioteca em estantes e aparência do leitor
+
+A Biblioteca abre em **Estantes**, com capas apoiadas em prateleiras contínuas e grupos de leitura atual, próximas leituras, concluídos e, quando houver, pausados/interrompidos. As capas existentes e os símbolos de livros sem capa são preservados. Clique em uma capa para abrir o documento e suas ações. **Todos os livros** mantém a apresentação em cartões, com edição, histórico e exclusão. Busca, tipo de documento, status e ordenação funcionam nas duas apresentações. **Ver estante** aplica o filtro do grupo. A escolha de apresentação fica em Configurações → Ambiente e widgets, salva no IndexedDB, sem alterar a biblioteca.
+
+O perfil visual novo usa glass por padrão, com superfícies translúcidas, desfoque, bordas finas e opacidade ajustável. O antigo perfil padrão Suave migra uma vez para glass. Depois disso, a escolha explícita de Suave ou Sólido é preservada. Fundos do dispositivo e fundos ilustrados continuam opcionais. O sistema respeita redução de transparência e oferece superfícies opacas em navegadores sem suporte ao desfoque.
+
+No leitor, a engrenagem abre prévia de um trecho da página atual, opções de papel/interface, zoom real, enquadramento e navegação. Comentários, cores e controles do foco ficam em **Mais opções de leitura**. **Glass, opacidade e fundo** abre a configuração comum do ReadTrack. O PDF tem diagramação fixa: sua tipografia original é preservada e o tamanho muda pelo zoom, sem botões de fonte que não se aplicam ao documento. A página do PDF permanece opaca; o glass se aplica às ferramentas e superfícies da interface.
+
+A barra do modo foco pode ficar à esquerda, à direita ou no topo. O botão de seta recolhe/reabre as ferramentas; a ocultação automática é opcional e não recolhe controles em uso por teclado. A barra contém apenas ações reais do leitor. O menu de Sumário/Marcadores e a busca têm camadas próprias para permanecerem clicáveis sobre o PDF, e fechar a busca devolve o foco ao controle visível correspondente.
+
+Os estilos dessas áreas ficam em src/reading-space.css e os controles da prévia em src/reader-appearance.js. Execute python tests/browser-reading-space.py para testar estantes/cartões, filtros, opacidade, prévia, zoom, temas, sumário, marcadores, foco, busca e destaques com um PDF temporário de três páginas. Os dados desse teste ficam em contexto isolado.

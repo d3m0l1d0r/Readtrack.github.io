@@ -42,6 +42,7 @@ window.pdfReader = {
     await parent.records.setItemAsync(KEY,JSON.stringify(next));
     S=next;render();
   },
+  refreshLibrary(){if(cur==='lib')render();},
   currentView:()=>cur,
   navigate(view){if(["dash","lib","read","stats","hist","set"].includes(view))go(view)},
   focusActive:()=>focus,

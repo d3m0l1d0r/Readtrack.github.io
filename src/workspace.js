@@ -43,12 +43,15 @@ function status(message) {
   for (const doc of documents) {
     const output = doc.querySelectorAll("#workspace-feedback,.workspace-feedback");
     for (const node of output) node.textContent = message;
+    const library = doc.querySelector('[data-library-persistence]');
+    if(library) library.textContent=message.startsWith('Não foi possível')?message:'';
   }
 }
 function apply(doc) {
   applyWorkspaceAppearance(doc, current);
   for (const field of doc.querySelectorAll("[data-workspace]")) {
     const key = field.dataset.workspace;
+    if(key === "opacity") {field.value = 100-current.transparency;continue;}
     if (field.type === "checkbox") field.checked = current[key];
     else if (field.value !== String(current[key])) field.value = current[key];
   }
@@ -57,6 +60,7 @@ function apply(doc) {
       "aria-pressed",
       String(button.dataset.workspaceBackground === current.background),
     );
+  for(const button of doc.querySelectorAll('[data-library-view-choice]'))button.setAttribute('aria-pressed',String(button.dataset.libraryViewChoice===current.libraryView));
   const custom = doc.querySelector("[data-workspace-background=custom]");
   if (custom) {
     custom.hidden = !current.image;
@@ -65,11 +69,11 @@ function apply(doc) {
   }
   const remove = doc.querySelector("[data-workspace-remove]");
   if (remove) remove.disabled = !current.image;
-  const output = doc.querySelector("[data-workspace-transparency]");
-  if (output) output.textContent = current.transparency + "%";
+  const output = doc.querySelector("[data-workspace-opacity]");
+  if (output) output.textContent = (100-current.transparency) + "%";
   const shade = doc.querySelector("[data-workspace-shade]");
   if (shade) shade.textContent = current.shade + "%";
-  const range = doc.querySelector("[data-workspace=transparency]");
+  const range = doc.querySelector("[data-workspace=opacity]");
   if (range) range.disabled = current.surface !== "glass";
 }
 function preview(patch) {
@@ -97,10 +101,12 @@ function save() {
         if (stamp === revision) status("Aparência salva neste navegador.");
       } catch (error) {
         if (stamp === revision) {
+          const restoreLibrary = current.libraryView !== confirmed.libraryView;
           current = { ...confirmed };
           for (const doc of documents) {
             apply(doc);
             doc.defaultView.dispatchEvent(new Event("readtrack-workspace"));
+            if(restoreLibrary) doc.defaultView.pdfReader?.refreshLibrary?.();
           }
         }
         status(
@@ -160,7 +166,7 @@ function renderSettings(doc) {
   const target = doc.querySelector("#workspace-settings");
   if (!target || target.dataset.ready) return;
   target.dataset.ready = "true";
-  target.innerHTML = `<div class="settings-heading"><h2 tabindex="-1">Ambiente e widgets</h2><p>Deixe o seu espaço com a sua leitura.</p></div><div class="settings-card workspace-settings"><label class="setting-row"><span>Superfícies</span><select data-workspace="surface" aria-label="Estilo das superfícies"><option value="soft">Suave</option><option value="solid">Sólido</option><option value="glass">Glass</option></select></label><label class="setting-range"><span>Transparência <output data-workspace-transparency></output></span><input type="range" data-workspace="transparency" min="0" max="40" step="1"></label><p class="workspace-note">O vidro usa transparência moderada para manter os textos legíveis. O conteúdo do PDF permanece opaco.</p><fieldset class="wallpaper-options"><legend>Imagem de fundo</legend><div class="wallpaper-grid">${presets.map(([id, label]) => `<button type="button" data-workspace-background="${id}" aria-pressed="false">${id === "none" ? '<span class="wallpaper-none" aria-hidden="true"></span>' : `<img src="${imageURL(id)}" alt="" loading="lazy">`}<span>${label}</span></button>`).join("")}<button type="button" data-workspace-background="custom" aria-pressed="false" hidden><img alt=""><span>Minha imagem</span></button></div></fieldset><div class="workspace-upload"><span>Imagem do dispositivo</span><input id="workspace-image" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar imagem de fundo" hidden><div><button type="button" data-workspace-upload>Escolher imagem</button><button type="button" data-workspace-remove>Remover minha imagem</button></div></div><p class="workspace-note">PNG, JPEG ou WebP até 20 MiB. A imagem é otimizada e salva localmente, sem upload para um servidor.</p><label class="setting-range"><span>Suavizar o fundo <output data-workspace-shade></output></span><input type="range" data-workspace="shade" min="70" max="95" step="1"></label><label class="setting-row"><span>Organização dos blocos</span><select data-workspace="layout" aria-label="Organização dos widgets"><option value="blocks">Widgets</option><option value="classic">Compacta</option></select></label><h3 class="workspace-subtitle">Blocos da visão geral</h3>${overviewControls()}<label class="workspace-check"><input type="checkbox" data-workspace="recapInvitations">Lembrar retrospectivas no fim do mês e do ano</label><div><button type="button" data-workspace-reset>Restaurar personalização</button></div><output id="workspace-feedback" role="status"></output></div>`;
+  target.innerHTML = `<div class="settings-heading"><h2 tabindex="-1">Ambiente e widgets</h2><p>Deixe o seu espaço com a sua leitura.</p></div><div class="settings-card workspace-settings"><label class="setting-row"><span>Superfícies</span><select data-workspace="surface" aria-label="Estilo das superfícies"><option value="soft">Suave</option><option value="solid">Sólido</option><option value="glass">Glass</option></select></label><label class="setting-range"><span>Opacidade do vidro <output data-workspace-opacity></output></span><input type="range" data-workspace="opacity" min="60" max="100" step="1"></label><p class="workspace-note">O vidro usa transparência moderada para manter os textos legíveis. O conteúdo do PDF permanece opaco.</p><fieldset class="wallpaper-options"><legend>Imagem de fundo</legend><div class="wallpaper-grid">${presets.map(([id, label]) => `<button type="button" data-workspace-background="${id}" aria-pressed="false">${id === "none" ? '<span class="wallpaper-none" aria-hidden="true"></span>' : `<img src="${imageURL(id)}" alt="" loading="lazy">`}<span>${label}</span></button>`).join("")}<button type="button" data-workspace-background="custom" aria-pressed="false" hidden><img alt=""><span>Minha imagem</span></button></div></fieldset><div class="workspace-upload"><span>Imagem do dispositivo</span><input id="workspace-image" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Selecionar imagem de fundo" hidden><div><button type="button" data-workspace-upload>Escolher imagem</button><button type="button" data-workspace-remove>Remover minha imagem</button></div></div><p class="workspace-note">PNG, JPEG ou WebP até 20 MiB. A imagem é otimizada e salva localmente, sem upload para um servidor.</p><label class="setting-range"><span>Suavizar o fundo <output data-workspace-shade></output></span><input type="range" data-workspace="shade" min="70" max="95" step="1"></label><label class="setting-row"><span>Organização dos blocos</span><select data-workspace="layout" aria-label="Organização dos widgets"><option value="blocks">Widgets</option><option value="classic">Compacta</option></select></label><label class="setting-row"><span>Biblioteca</span><select data-workspace="libraryView"><option value="shelves">Estantes</option><option value="cards">Todos os livros</option></select></label><h3 class="workspace-subtitle">Blocos da visão geral</h3>${overviewControls()}<label class="workspace-check"><input type="checkbox" data-workspace="recapInvitations">Lembrar retrospectivas no fim do mês e do ano</label><div><button type="button" data-workspace-reset>Restaurar personalização</button></div><output id="workspace-feedback" role="status"></output></div>`;
   apply(doc);
 }
 export async function initWorkspace() {
@@ -189,14 +195,14 @@ export function setupWorkspace(doc) {
   doc.addEventListener("input", (event) => {
     const field = event.target;
     if (!field.matches("[data-workspace][type=range]")) return;
-    preview({ [field.dataset.workspace]: Number(field.value) });
+    preview(field.dataset.workspace === "opacity" ? {transparency:100-Number(field.value)} : { [field.dataset.workspace]: Number(field.value) });
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 180);
   });
   doc.addEventListener("change", async (event) => {
     const field = event.target;
     if (field.matches("[data-workspace]")) {
-      preview({
+      preview(field.dataset.workspace === "opacity" ? {transparency:100-Number(field.value)} : {
         [field.dataset.workspace]:
           field.type === "checkbox"
             ? field.checked
@@ -205,6 +211,7 @@ export function setupWorkspace(doc) {
               : field.value,
       });
       save();
+      if(field.dataset.workspace === "libraryView") for(const d of documents)d.defaultView.pdfReader?.refreshLibrary?.();
     }
     if (field.id === "workspace-image") {
       const file = field.files[0];
@@ -227,6 +234,12 @@ export function setupWorkspace(doc) {
       trigger.setAttribute("aria-expanded", String(!panel.hidden));
       if(close) trigger.focus({preventScroll:true});
       else if(!panel.hidden) panel.querySelector("select")?.focus({preventScroll:true});
+    }
+    const library = event.target.closest("[data-library-view-choice]");
+    if(library) {
+      preview({libraryView:library.dataset.libraryViewChoice});save();
+      doc.defaultView.pdfReader?.refreshLibrary?.();
+      doc.querySelector('[data-library-view-choice="'+current.libraryView+'"]')?.focus({preventScroll:true});
     }
     if (event.target.closest("[data-workspace-upload]"))
       doc.querySelector("#workspace-image")?.click();

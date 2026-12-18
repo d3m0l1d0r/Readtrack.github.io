@@ -1,6 +1,7 @@
 export function applyWorkspaceAppearance(doc, prefs) {
   const root = doc.documentElement;
   root.dataset.surfaceStyle = prefs.surface;
+  root.dataset.libraryView = prefs.libraryView;
   root.dataset.widgetLayout = prefs.layout;
   root.dataset.calendarLook = prefs.calendar;
   const paletteChanged = root.dataset.activityPalette !== prefs.calendarPalette;

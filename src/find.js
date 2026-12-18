@@ -3,7 +3,14 @@ export function setupFind(current){
  const find=s=>document.querySelector(s),bar=find('#find-bar'),input=find('#find-query'),status=find('#find-count');
  let matches=[],selected=-1,version=0,timer,doc,cache=new Map(),navigation=0;
  function clearMark(){CSS.highlights?.delete('pdf-find')}
- function close(){version++;navigation++;clearTimeout(timer);bar.hidden=true;clearMark();find('#find-open').focus()}
+ function close(){
+   const wasOpen=!bar.hidden;version++;navigation++;clearTimeout(timer);bar.hidden=true;clearMark();
+   if(!wasOpen)return;
+   if(document.body.classList.contains('reader-focus')){
+     if(find('#focus-dock').classList.contains('retracted'))find('#focus-handle').click();
+     find('#focus-dock [data-forward="find-open"]').focus();
+   }else find('#find-open').focus();
+ }
  function reset(){close();doc=null;cache.clear();matches=[];selected=-1;input.value='';status.textContent=''}
  function reveal(){if(!current().doc)return;bar.hidden=false;input.focus();input.select()}
  async function go(step){

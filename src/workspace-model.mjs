@@ -1,6 +1,8 @@
 export const WORKSPACE_KEY = "readtrack.workspace.v1";
 export const defaults = Object.freeze({
-  surface: "soft",
+  version: 2,
+  surface: "glass",
+  libraryView: "shelves",
   background: "none",
   image: "",
   transparency: 24,
@@ -42,7 +44,9 @@ export function normalizeWorkspace(input = {}) {
       "none",
     );
   return {
-    surface: one(input.surface, ["soft", "solid", "glass"], "soft"),
+    version: 2,
+    surface: input.version !== 2 && input.surface === "soft" ? "glass" : one(input.surface, ["soft", "solid", "glass"], "glass"),
+    libraryView: one(input.libraryView,["shelves","cards"],"shelves"),
     background: background === "custom" && !image ? "none" : background,
     image,
     transparency: clamp(input.transparency, 0, 40, 24),

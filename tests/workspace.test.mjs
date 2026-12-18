@@ -13,7 +13,7 @@ test("workspace preferences validate image sources and preserve safe configurabl
     layout: "injected",
     calendar: "dots",
   });
-  assert.equal(s.surface, "soft");
+  assert.equal(s.surface, "glass");
   assert.equal(s.background, "none");
   assert.equal(s.image, "");
   assert.equal(s.transparency, 40);
@@ -67,4 +67,12 @@ test("overview preferences migrate dot calendars and validate layout and widget 
 test("five activity shades have exact shared boundaries and a neutral no-reading day", () => {
   assert.deepEqual([0,14,15,29,30,59,60,119,120,300].map(minutes=>activityLevel(minutes*60000)),[0,1,2,2,3,3,4,4,5,5]);
   assert.equal(activityLevel(0,1),1);assert.equal(activityLevel(-1,-1),0);
+});
+
+test("glass profile migration preserves explicit new choices and bounds library views",()=>{
+ assert.equal(normalizeWorkspace({surface:"soft"}).surface,"glass");
+ assert.equal(normalizeWorkspace({version:2,surface:"soft"}).surface,"soft");
+ assert.equal(normalizeWorkspace({surface:"solid"}).surface,"solid");
+ assert.equal(normalizeWorkspace({libraryView:"cards"}).libraryView,"cards");
+ assert.equal(normalizeWorkspace({libraryView:"bad"}).libraryView,"shelves");
 });

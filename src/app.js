@@ -1,3 +1,4 @@
+import {setupReaderAppearance} from "./reader-appearance.js";
 import { drawWriting, setupWriting } from "./page-writing.js";
 import { savePdf } from "./save-pdf.js";
 import { focusDock } from "./focus-dock.js";
@@ -73,14 +74,21 @@ function panel(open, comments = false) {
 }
 const navPopup=$("#nav-popup"),navWrap=$("#nav-wrap");
 function navMenu(open){navPopup.hidden=!open;$("#toggle").setAttribute("aria-expanded",open)}
-navWrap.onpointerenter=e=>{if(e.pointerType==="mouse")navMenu(true)};
-navWrap.onpointerleave=()=>navMenu(false);
-$("#toggle").onclick=()=>navMenu(true);
+let navByHover=false;
+navWrap.onpointerenter=e=>{if(e.pointerType==="mouse"&&navPopup.hidden){navByHover=true;navMenu(true)}};
+navWrap.onpointerleave=()=>{navByHover=false;navMenu(false)};
+$("#toggle").onclick=e=>{if(navByHover&&e.detail>0){navByHover=false;navMenu(true)}else navMenu(navPopup.hidden)};
 $("#highlights-tab").onclick=()=>{panel(true);navMenu(false)};
 navPopup.addEventListener("click",()=>navMenu(false));
 document.addEventListener("pointerdown",e=>{if(!navWrap.contains(e.target))navMenu(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!navPopup.hidden){navMenu(false);$("#toggle").focus()}});
-$("#close").onclick = () => panel(false);
+$("#close").onclick = () => {
+  const comments=commentsOnly;panel(false);
+  if(document.body.classList.contains('reader-focus')){
+    if($('#focus-dock').classList.contains('retracted'))$('#focus-handle').click();
+    document.querySelector('[data-forward="'+(comments?'focus-comments':'highlights-tab')+'"]').focus();
+  }else $('#toggle').focus();
+};
 panel(false);navMenu(false);
 function markerMode(active) {
   $("#focus-dot").style.background = colorValue(color);
@@ -190,6 +198,7 @@ function controls() {
   $("#plus").disabled = zoom >= 250;
   $("#reader-progress").value=100*page/doc.numPages;
   $("#focus-zoom").textContent = $("#zoom").textContent;
+  document.dispatchEvent(new Event("reader-view-updated"));
   for (const id of ["prev","next","minus","plus"]) document.querySelector('[data-forward="'+id+'"]').disabled = $("#"+id).disabled;
   const book=tracker()?.readingPace?.(id);
   const remaining=book?.rate>0?Math.ceil((doc.numPages-page)/book.rate):null;
@@ -485,6 +494,7 @@ new ResizeObserver(() => {
 }).observe(reader);
 colors();
 studyTools(() => ({ doc, id, page, items, file: activeFile, show, notice }));
+setupReaderAppearance(()=>({doc,page,name:$("#name").textContent}));
 $("#intro-open").onclick = () => $("#file").click();
 
 reader.addEventListener("scroll", () => {
@@ -528,6 +538,7 @@ for (const b of document.querySelectorAll("[data-save-pdf]")) b.onclick = async 
   catch(e) { if(e.name !== "AbortError") notice("Falha ao salvar o PDF: "+e.message); }
   finally { b.disabled = false; }
 };
+window.addEventListener("reader-dock-layout",()=>{if(doc&&document.body.classList.contains("reader-focus"))show(page,true);});
 function setReaderFocus(enabled){
   panel(false);
   toggleDock(Boolean(enabled));
@@ -536,8 +547,8 @@ function setReaderFocus(enabled){
   $("#reader-focus").setAttribute("aria-pressed",String(enabled));
   $("#reader-focus").textContent=enabled?"Sair do foco":"Modo foco";
 }
-$("#reader-focus").onclick=()=>{setReaderFocus(!document.body.classList.contains("reader-focus"));$("#options").hidden=true;$("#more").setAttribute("aria-expanded","false");reader.focus()};
-$("#exit-reader-focus").onclick=()=>{setReaderFocus(false);$("#more").focus()};
+$("#reader-focus").onclick=()=>{setReaderFocus(!document.body.classList.contains("reader-focus"));show(page,true);$("#options").hidden=true;$("#more").setAttribute("aria-expanded","false");reader.focus()};
+$("#exit-reader-focus").onclick=()=>{setReaderFocus(false);show(page,true);$("#more").focus()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.querySelector("dialog[open]")&&document.body.classList.contains("reader-focus"))$("#exit-reader-focus").click()});
 for(const [selector,key] of [["#auto-focus-pdf","reader.autoFocus"],["#pdf-dates","reader.dates"]]){
  const field=$(selector);field.checked=records.getItem(key)==="true";field.onchange=()=>{records.setItem(key,String(field.checked));updateReadingDates()};

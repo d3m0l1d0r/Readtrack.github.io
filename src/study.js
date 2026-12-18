@@ -34,7 +34,18 @@ export function studyTools(current) {
   const notice = (t) => current().notice(t);
   startBackup(notice);
   const actions=new Map();
+  let returnFocus;
+  dialog.addEventListener("close",()=>{
+    dialog.classList.remove("reader-settings-mode");
+    if(returnFocus?.closest('#focus-dock')&&document.querySelector('#focus-dock').classList.contains('retracted'))document.querySelector('#focus-handle').click();
+    const target=returnFocus?.isConnected&&returnFocus.getClientRects().length?returnFocus:(document.body.classList.contains('reader-focus')?document.querySelector('#focus-handle'):document.querySelector('#toggle'));
+    target?.focus({preventScroll:true});
+  });
   function present(group){
+    returnFocus=document.activeElement;
+    dialog.classList.toggle("reader-settings-mode",group==="PDF");
+    tools.hidden=group==="PDF";
+    if(group==="PDF") document.querySelector(".reader-settings-advanced").open=false;
     $("#hover-comments").value=read("reader.hoverComments","off");
     result.replaceChildren();$("#study-heading").textContent=group==="PDF"?"Leitura e aparência":group;
     $("#pdf-settings").hidden=group!=="PDF";$("#file-exports").hidden=group!=="Exportações";
@@ -47,6 +58,7 @@ export function studyTools(current) {
       else if (/Exportar/.test(name)) $("#export-documents").append(b);
     }
     dialog.showModal();
+    if(group==="PDF") document.dispatchEvent(new Event("reader-settings-opened"));
   }
   window.addEventListener("study-settings",e=>present(e.detail));
   for(const trigger of document.querySelectorAll("[data-reader-tool]"))trigger.onclick=()=>{const name=trigger.dataset.readerTool;present(name);actions.get(name).click()};
