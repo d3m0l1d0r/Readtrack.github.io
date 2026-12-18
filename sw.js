@@ -1,4 +1,4 @@
-const CACHE='readtrack-shell-9d3ebbfd73469efe',OCR='readtrack-ocr-v1',SHELL=["./","index.html","leitura.html","manifest.webmanifest","assets/icon-192.png","assets/icon-512.png","assets/favicon.svg"];
+const CACHE='readtrack-shell-b7f9597c792ac238',OCR='readtrack-ocr-v1',SHELL=["./","index.html","leitura.html","manifest.webmanifest","assets/icon-192.png","assets/icon-512.png","assets/favicon.svg"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('readtrack-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));

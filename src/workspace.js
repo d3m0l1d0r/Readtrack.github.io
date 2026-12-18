@@ -172,6 +172,7 @@ function renderSettings(doc) {
   const summary=doc.createElement('summary');summary.textContent='Personalizar aparência e widgets';advanced.append(summary);
   advanced.append(target.querySelector('.workspace-settings'));target.append(advanced);
   pwaSettings(doc,target);persistenceSettings(doc,target);
+  const share=doc.createElement('label');share.className='workspace-check';const branding=doc.createElement('input');branding.type='checkbox';branding.checked=window.records.getItem('readtrack.shareBranding')==='true';branding.onchange=()=>window.records.setItem('readtrack.shareBranding',String(branding.checked));share.append(branding,'Incluir ReadTrack e endereço do site no rodapé das retrospectivas');target.append(share);
   apply(doc);
 }
 export async function initWorkspace() {

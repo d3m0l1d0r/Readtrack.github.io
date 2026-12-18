@@ -334,6 +334,7 @@ export async function drawRecap(canvas, recap, options) {
     font(c, story ? 36 : 32, 400, serif);
     wrap(c, value, x + 26, favoriteY + (story ? 93 : 83), 396, 2, 42);
   });
+  if(options.branding===true){
   const footer = story ? 1690 : 1254;
   c.strokeStyle = p.rule;
   c.lineWidth = 1;
@@ -352,6 +353,7 @@ export async function drawRecap(canvas, recap, options) {
   c.textAlign = "left";
   font(c, 21);
   c.fillText("Um capítulo de cada vez.", margin, footer + 66);
+  }
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (blob) =>

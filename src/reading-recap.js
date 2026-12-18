@@ -91,6 +91,7 @@ export function setupReadingRecap(doc, api) {
         // Draw into a separate canvas so an old cover load never overwrites a newer month.
         const buffer = doc.createElement("canvas");
         const blob = await drawRecap(buffer, recap, {
+          branding:window.records.getItem("readtrack.shareBranding")==="true",
           format: format.value,
           palette,
           covers: covers.checked,
