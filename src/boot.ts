@@ -5,54 +5,40 @@ interface RecordCache {
   setItemAsync(key:string,value:string):Promise<void>;
   keys():string[];
   snapshot():Record<string,string>;
+  restoreAsync(data:Record<string,string>):Promise<void>;
 }
 declare global {interface Window {studyDB:IDBDatabase;records:RecordCache}}
 export {};
 async function boot() {
   navigator.storage?.persist?.().catch(() => {});
   const db = await new Promise<IDBDatabase>((ok, no) => {
-    const r = indexedDB.open("knowledge-os", 1);
+    const r = indexedDB.open("knowledge-os", 2);
     r.onupgradeneeded = () => {
-      r.result.createObjectStore("records");
-      r.result.createObjectStore("settings");
+      for(const name of ['records','settings','books','sessions','highlights','covers','documents'])
+        if(!r.result.objectStoreNames.contains(name))r.result.createObjectStore(name);
     };
     r.onsuccess = () => ok(r.result);
     r.onerror = () => no(r.error);
   });
-  const cache:Record<string,string> = Object.create(null);
-  const tx = db.transaction("records"),
-    s = tx.objectStore("records");
-  await new Promise<void>((resolve,reject) => {
-    const r = s.openCursor();
-    r.onerror = () => reject(r.error);
-    r.onsuccess = () => {
-      const c = r.result;
-      if (c) {
-        cache[String(c.key)] = c.value;
-        c.continue();
-      } else resolve();
-    };
-  });
+  db.onversionchange=()=>db.close();
+  const {createRepository}=await import('./entity-storage.js');
+  const repository=await createRepository(db);
+  const cache:Record<string,string> = repository.snapshot();
   const confirmed:Record<string,string> = Object.assign(Object.create(null),cache);
   const revisions:Record<string,number> = Object.create(null);
   function persist(k:string, v:string|null):Promise<void> {
     const revision = (revisions[k] || 0) + 1;
     revisions[k] = revision;
-    return new Promise((resolve,reject)=>{
-      const t = db.transaction("records", "readwrite");
-      const store = t.objectStore("records");
-      if (v === null) {delete cache[k];store.delete(k);}
-      else {cache[k]=v;store.put(v,k);}
-      t.oncomplete = () => {
-        if(v===null)delete confirmed[k];else confirmed[k]=v;
-        dispatchEvent(new Event("studychange"));resolve();
-      };
-      t.onabort = () => {
-        if(revisions[k]===revision){if(confirmed[k]===undefined)delete cache[k];else cache[k]=confirmed[k];}
-        reject(t.error || Error("Falha ao gravar no IndexedDB."));
-      };
+    if(v===null)delete cache[k];else cache[k]=v;
+    return repository.write(k,v).then(()=>{
+      if(v===null)delete confirmed[k];else confirmed[k]=v;
+      dispatchEvent(new Event('studychange'));
+    }).catch((error:Error)=>{
+      if(revisions[k]===revision){if(confirmed[k]===undefined)delete cache[k];else cache[k]=confirmed[k];}
+      throw error;
     });
   }
+
   function write(k:string,v:string|null) {
     persist(k,v).catch(()=>alert("Não foi possível salvar. Verifique o espaço disponível e exporte um backup."));
   }
@@ -63,7 +49,8 @@ async function boot() {
     setItemAsync: persist,
     removeItem: (k:string) => write(k, null),
     keys: () => Object.keys(cache),
-    snapshot: () => ({ ...cache }),
+    snapshot: () => ({ ...confirmed }),
+    restoreAsync: (data:Record<string,string>) => repository.restore(data),
   });
   if (!cache["schema"]) {
     for (const k of Object.keys(localStorage))

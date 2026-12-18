@@ -105,3 +105,12 @@ Os estilos dessas áreas ficam em src/reading-space.css e os controles da prévi
 ## Identidade e compatibilidade
 
 O nome público é **ReadTrack**, inclusive no pacote npm (`readtrack`) e no arquivo `readtrack-backup.json`. Os nomes internos do banco `knowledge-os`, as chaves `knowledge-os.*`, `readtrack_v1` e o esquema legado de backup continuam reconhecidos. O nome do arquivo importado não é usado para determinar sua validade: tanto knowledge-os.json quanto readtrack-backup.json são aceitos pelo conteúdo.
+
+### Armazenamento por entidade
+
+O IndexedDB `knowledge-os` versão 2 separa livros, sessões, destaques, capas,
+PDFs e configurações. A interface antiga de chaves continua disponível em memória
+para compatibilidade; a gravação calcula diferenças por entidade. Capas e PDFs não
+são regravados ao atualizar páginas. A migração valida e relê os destinos na mesma
+transação antes de remover o JSON original; uma interrupção reverte a transação.
+Backups antigos continuam restauráveis, independentemente do nome do arquivo.

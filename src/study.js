@@ -202,12 +202,8 @@ export function studyTools(current) {
           if(!input.files[0])return;
           const data = validateBackup(JSON.parse(await input.files[0].text()));
           if (!confirm("Substituir os dados locais pelos do backup?")) return;
-          const tx = studyDB.transaction("records", "readwrite"),
-            s = tx.objectStore("records");
-          s.clear();
-          for (const [k, v] of Object.entries(data)) s.put(v, k);
-          tx.oncomplete = () => location.reload();
-          tx.onabort = () => line("Falha ao restaurar. Os dados anteriores foram preservados.");
+          await records.restoreAsync(data);
+          location.reload();
         } catch {
           line("Backup inválido.");
         }
