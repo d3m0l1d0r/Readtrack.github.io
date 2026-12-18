@@ -61,7 +61,7 @@ async function boot() {
   if(document.documentElement.dataset.demo){const {seedDemo}=await import('./demo.js');await seedDemo(window.records);}
   const {initWorkspace}=await import("./workspace.js");
   await initWorkspace();
-  await import("./app.js");
+  await import("./dashboard-entry.js");
   const {registerPwa}=await import("./pwa.js");if(!document.documentElement.dataset.demo)registerPwa();
 }
 boot().catch(

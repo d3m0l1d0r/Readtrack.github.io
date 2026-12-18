@@ -361,7 +361,7 @@ async function open(data, name, ticket, isFile = true, expected = null) {
   }
 }
 let activeFile;
-trackerReady.then(() => {
+export const readerReady=trackerReady.then(() => {
   const api = tracker();
   if (!api) return;
   api.inspect = inspectAttachment;

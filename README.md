@@ -132,3 +132,15 @@ Não existe coleta de eventos, pixel, SDK de analytics ou envio de hábitos de l
 para terceiros. A prioridade desta versão continua sendo o uso local, sem conta.
 A avaliação pode ser feita com testes locais e feedback voluntário. Qualquer futura
 telemetria exige outra decisão explícita e atualização da política de privacidade.
+
+### Carregamento sob demanda
+
+A visão geral carrega sem executar PDF.js, pdf-lib ou Tesseract. O leitor e a inspeção
+de anexos são importados apenas quando necessários. O service worker prepara os
+módulos para uso offline depois da primeira abertura; o modelo OCR só entra no
+cache quando solicitado. Não há nova dependência de produção.
+
+Medição local reproduzível em Chromium, cinco contextos novos, 1,6 Mbit/s,
+40 ms de latência, até a visão geral disponível: mediana anterior **26.892 ms**,
+posterior **3.094 ms** (88,5% menor). HTML inicial: 5.284.653 → 133.633 bytes.
+É uma comparação sintética, não uma promessa de tempo em todo dispositivo.

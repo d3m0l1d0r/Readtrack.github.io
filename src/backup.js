@@ -11,7 +11,9 @@ let handle,
   timer,
   running = false,
   dirty = false;
+let started=false;
 export function startBackup(notice) {
+  if(started)return;started=true;
   const r = studyDB
     .transaction("settings")
     .objectStore("settings")

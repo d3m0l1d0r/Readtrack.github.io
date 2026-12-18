@@ -17,18 +17,14 @@ for(const [key,name] of Object.entries(names)){
  const svg=await fs.readFile("node_modules/lucide-static/icons/"+name+".svg","utf8");
  icons[key]=svg.slice(svg.indexOf("<svg")).replace("<svg",'<svg aria-hidden="true"');
 }
-const js = (
-  await build({
-    define:{APP_ICONS:JSON.stringify(icons)},
-    entryPoints: ["src/boot.ts"],
-    bundle: true,
-    format: "iife",
-    minify: true,
-    write: false,
-    loader: { ".pdf": "base64" },
-    logLevel: "silent",
-  })
-).outputFiles[0].text;
+await fs.rm('assets/app',{recursive:true,force:true});
+const compiled=await build({
+ define:{APP_ICONS:JSON.stringify(icons)},entryPoints:['src/boot.ts'],bundle:true,
+ format:'esm',splitting:true,minify:true,write:true,outdir:'assets/app',entryNames:'[name]-[hash]',chunkNames:'chunks/[name]-[hash]',metafile:true,
+ loader:{'.pdf':'base64'},logLevel:'silent',target:'es2022'
+});
+const entry=Object.entries(compiled.metafile.outputs).find(([,value])=>value.entryPoint==='src/boot.ts')[0];
+const appFiles=Object.keys(compiled.metafile.outputs);
 const tokens = await fs.readFile("src/design.css","utf8");
 const components = await fs.readFile("src/style.css","utf8");
 const reader = components.split("/* Dashboard components */")[0];
@@ -39,7 +35,7 @@ const theme = await fs.readFile("src/theme.js","utf8");
 html = html
   .replace('<script src="src/theme.js"></script>',()=>"<script>"+theme+"</script>")
   .replace("/*STYLE*/", () => css)
-  .replace("/*APP*/", () => js.replace(/<\/script/gi, "<\\/script"));
+  .replace('<script>/*APP*/</script>',()=>'<script type="module" src="'+entry+'"></script>');
 
 html = html.replace('<meta name="robots" content="noindex,follow">','');
 await fs.writeFile("leitura.html", html);
@@ -58,8 +54,8 @@ await fs.writeFile("assets/workspace-public.js",publicWorkspace);
 
 // Version every shell build. User data stays in IndexedDB, never in CacheStorage.
 const {createHash}=await import('node:crypto');
-const shell=['./','index.html','leitura.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/favicon.svg'];
-const version=createHash('sha256').update(html).digest('hex').slice(0,16);
+const shell=['./','index.html','leitura.html','demo.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/favicon.svg',...appFiles,...(await fs.readdir('assets/backgrounds')).map(n=>'assets/backgrounds/'+n)];
+const version=createHash('sha256').update(html+JSON.stringify(appFiles)).digest('hex').slice(0,16);
 const sw=`const CACHE='readtrack-shell-${version}',OCR='readtrack-ocr-v1',SHELL=${JSON.stringify(shell)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});
