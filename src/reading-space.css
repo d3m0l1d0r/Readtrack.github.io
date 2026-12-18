@@ -17,3 +17,5 @@ html[data-surface-style=glass] :is(.card,.settings-card,.book,.wk,dialog:not(#tr
 
 .touch-highlight{position:fixed;z-index:200;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:24px;background:var(--accent);color:var(--on-accent,#fff);box-shadow:0 4px 24px #0003} .touch-highlight[hidden]{display:none}
 @media(max-width:480px){#focus-dock[data-position="top"]{max-width:calc(100vw - 16px)}#focus-tools{max-height:calc(100dvh - 96px);overflow:auto} .textLayer{touch-action:pan-x pan-y;user-select:text;-webkit-user-select:text}}
+
+.demo-banner{position:fixed;z-index:9999;bottom:8px;left:50%;transform:translateX(-50%);border-radius:16px;padding:8px 16px;background:#18191dee;color:#fff;font:12px system-ui;max-width:90vw;text-align:center}

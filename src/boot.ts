@@ -12,7 +12,7 @@ export {};
 async function boot() {
   navigator.storage?.persist?.().catch(() => {});
   const db = await new Promise<IDBDatabase>((ok, no) => {
-    const r = indexedDB.open("knowledge-os", 2);
+    const r = indexedDB.open(document.documentElement.dataset.demo?"readtrack-demo":"knowledge-os", 2);
     r.onupgradeneeded = () => {
       for(const name of ['records','settings','books','sessions','highlights','covers','documents'])
         if(!r.result.objectStoreNames.contains(name))r.result.createObjectStore(name);
@@ -58,10 +58,11 @@ async function boot() {
         write(k, localStorage.getItem(k));
     write("schema", "1");
   }
+  if(document.documentElement.dataset.demo){const {seedDemo}=await import('./demo.js');await seedDemo(window.records);}
   const {initWorkspace}=await import("./workspace.js");
   await initWorkspace();
   await import("./app.js");
-  const {registerPwa}=await import("./pwa.js");registerPwa();
+  const {registerPwa}=await import("./pwa.js");if(!document.documentElement.dataset.demo)registerPwa();
 }
 boot().catch(
   (e) => {document.querySelector("#startup")?.remove();

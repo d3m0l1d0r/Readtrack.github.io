@@ -45,6 +45,7 @@ html = html.replace('<meta name="robots" content="noindex,follow">','');
 await fs.writeFile("leitura.html", html);
 // The root is the application itself; no separate landing page or redirect.
 await fs.writeFile("index.html", html);
+await fs.writeFile('demo.html',html.replace('<html lang="pt-BR"','<html data-demo="true" lang="pt-BR"').replace('<title>ReadTrack</title>','<title>ReadTrack — demonstração com dados fictícios</title>').replace('<body>','<body><a class="demo-banner" href="./">Demonstração · dados fictícios · abrir minha biblioteca</a>'));
 // Keep the deployed OCR worker, engine and language model in lockfile parity.
 for(const [source,target] of [
  ["tesseract.js/dist/worker.min.js","worker.min.js"],

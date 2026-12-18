@@ -47,7 +47,7 @@ export async function createRepository(db){
   const t=db.transaction(['records',...stores],'readwrite'),done=completed(t);
   try{
    const s=t.objectStore('records'),keys=await request(s.getAllKeys()),values=await request(s.getAll());
-   const source=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));if(!keys.length)for(const k of Object.keys(localStorage))if(/^(knowledge-os\.|readtrack_)/.test(k))source[k]=localStorage.getItem(k);source.schema??='1';
+   const source=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));if(!keys.length&&db.name==='knowledge-os')for(const k of Object.keys(localStorage))if(/^(knowledge-os\.|readtrack_)/.test(k))source[k]=localStorage.getItem(k);source.schema??='1';
    const normalized=validateBackup(source),next=project(normalized);apply(t,parts,next);
    const checked=assemble(await readParts(t));
    if(canonical(project(validateBackup(checked)).books.size)!==canonical(project(normalized).books.size)||canonical(Object.fromEntries(Object.entries(checked).map(([k,v])=>[k,k==='readtrack_v1'||k.startsWith('knowledge-os.highlights.v1.')?JSON.parse(v):v])))!==canonical(Object.fromEntries(Object.entries(normalized).map(([k,v])=>[k,k==='readtrack_v1'||k.startsWith('knowledge-os.highlights.v1.')?JSON.parse(v):v]))))throw Error('A verificação da migração falhou.');

@@ -5,11 +5,13 @@
     'all-black':'Preto OLED','midnight-slate':'Ardósia','deep-forest':'Floresta',
     'warm-sepia':'Sépia','soft-mist':'Névoa','all-white':'Branco', 'paper-light':'Papel claro','editorial-sepia':'Sépia editorial','soft-night':'Noturno suave'
   }));
+  const demo=document.documentElement.dataset.demo||window.parent.document.documentElement.dataset.demo;
+  const storage=demo?{getItem:k=>localStorage.getItem('demo.'+k),setItem:(k,v)=>localStorage.setItem('demo.'+k,v),removeItem:k=>localStorage.removeItem('demo.'+k)}:localStorage;
   const key = 'readtrack.theme';
   const accents = {blue:['#60A5FA','#2563EB'],green:['#4ADE80','#15803D'],violet:['#C4B5FD','#6D28D9'],amber:['#FBBF24','#92400E'],rose:['#FDA4AF','#BE123C']};
   function accent(theme) {
     let choice;
-    try {choice=localStorage.getItem('readtrack.accent.'+theme);}catch{}
+    try {choice=storage.getItem('readtrack.accent.'+theme);}catch{}
     const root=document.documentElement;
     if (accents[choice]) {
       const dark=getComputedStyle(root).colorScheme==='dark';
@@ -79,7 +81,7 @@
   }
   function refresh() {
     let value;
-    try { value = localStorage.getItem(key); } catch {}
+    try { value = storage.getItem(key); } catch {}
     apply(value);
   }
   window.refreshReadTrackTheme = refresh;
@@ -88,7 +90,7 @@
   document.addEventListener('click',event=>{
     const b=event.target.closest('[data-accent]');if(!b)return;
     const theme=document.documentElement.dataset.theme;
-    try{localStorage.setItem('readtrack.accent.'+theme,b.dataset.accent);}catch{}
+    try{storage.setItem('readtrack.accent.'+theme,b.dataset.accent);}catch{}
     refresh();
     const peer=window.parent!==window?window.parent:document.querySelector('#rt-frame')?.contentWindow;
     peer?.dispatchEvent(new CustomEvent('readtrack-theme',{detail:theme}));
@@ -96,7 +98,7 @@
   document.addEventListener('change',event => {
     if (!event.target.matches('.theme-select')) return;
     const value = event.target.value;
-    try { localStorage.setItem(key,value); } catch {}
+    try { storage.setItem(key,value); } catch {}
     apply(value);
     const peer = window.parent !== window ? window.parent : document.querySelector('#rt-frame')?.contentWindow;
     peer?.dispatchEvent(new CustomEvent('readtrack-theme',{detail:value}));
