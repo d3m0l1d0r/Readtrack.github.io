@@ -124,3 +124,11 @@ preserva cinco cópias; escolha de 3 a 30. A permissão pode precisar ser renova
 após reabrir o navegador. Sem essa API, use o download manual. Um lembrete semanal
 é exibido se não houver backup recente. O aplicativo precisa estar aberto para
 gravar: não é um serviço de backup em segundo plano.
+
+### Privacidade e medição de ativação
+
+A medição de ativação (item opcional da revisão) **não foi implementada**.
+Não existe coleta de eventos, pixel, SDK de analytics ou envio de hábitos de leitura
+para terceiros. A prioridade desta versão continua sendo o uso local, sem conta.
+A avaliação pode ser feita com testes locais e feedback voluntário. Qualquer futura
+telemetria exige outra decisão explícita e atualização da política de privacidade.
