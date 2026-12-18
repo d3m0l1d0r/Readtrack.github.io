@@ -82,7 +82,7 @@ export function studyTools(current) {
     "Sobre o sistema",
     () =>
       line(
-        "Knowledge OS reúne leitura de PDFs, destaques e comentários. Use o ReadTrack para acompanhar sessões de estudo, metas e seu calendário.",
+        "ReadTrack reúne leitura de PDFs, destaques e comentários. Use o ReadTrack para acompanhar sessões de estudo, metas e seu calendário.",
       ),
     false,
   );

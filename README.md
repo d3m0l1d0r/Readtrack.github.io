@@ -1,4 +1,4 @@
-# Knowledge OS
+# ReadTrack
 O aplicativo abre no ReadTrack. Abra um livro com PDF vinculado ou use o atalho do leitor, quando ativado, e selecione um PDF e use o menu Destaques para acessar as marcações, o sumário e os marcadores. As opções de estudo e de exportação ficam nas Configurações do ReadTrack. O cadastro, os documentos e a leitura ficam no IndexedDB do navegador. A primeira execução importa registros reconhecidos do localStorage da versão anterior quando o endereço do aplicativo é o mesmo.
 
 ## Executar offline
@@ -100,3 +100,8 @@ No leitor, a engrenagem abre prévia de um trecho da página atual, opções de 
 A barra do modo foco pode ficar à esquerda, à direita ou no topo. O botão de seta recolhe/reabre as ferramentas; a ocultação automática é opcional e não recolhe controles em uso por teclado. A barra contém apenas ações reais do leitor. O menu de Sumário/Marcadores e a busca têm camadas próprias para permanecerem clicáveis sobre o PDF, e fechar a busca devolve o foco ao controle visível correspondente.
 
 Os estilos dessas áreas ficam em src/reading-space.css e os controles da prévia em src/reader-appearance.js. Execute python tests/browser-reading-space.py para testar estantes/cartões, filtros, opacidade, prévia, zoom, temas, sumário, marcadores, foco, busca e destaques com um PDF temporário de três páginas. Os dados desse teste ficam em contexto isolado.
+
+
+## Identidade e compatibilidade
+
+O nome público é **ReadTrack**, inclusive no pacote npm (`readtrack`) e no arquivo `readtrack-backup.json`. Os nomes internos do banco `knowledge-os`, as chaves `knowledge-os.*`, `readtrack_v1` e o esquema legado de backup continuam reconhecidos. O nome do arquivo importado não é usado para determinar sua validade: tanto knowledge-os.json quanto readtrack-backup.json são aceitos pelo conteúdo.

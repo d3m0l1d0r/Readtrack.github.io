@@ -42,7 +42,7 @@ async function save(notice) {
 }
 export async function chooseBackup(notice) {
   if (!window.showSaveFilePicker) { manual(); notice("Download do backup iniciado."); return; }
-  try{handle = await showSaveFilePicker({ suggestedName: "knowledge-os.json" })}catch(e){if(e.name==="AbortError")return;return manual()}
+  try{handle = await showSaveFilePicker({ suggestedName: "readtrack-backup.json" })}catch(e){if(e.name==="AbortError")return;return manual()}
   studyDB
     .transaction("settings", "readwrite")
     .objectStore("settings")
@@ -53,7 +53,7 @@ export async function chooseBackup(notice) {
 }
 export function manual() {
   download(
-    "knowledge-os.json",
+    "readtrack-backup.json",
     JSON.stringify(records.snapshot()),
     "application/json",
   );

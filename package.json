@@ -1,7 +1,7 @@
 {
-  "name": "knowledge-os-reader",
+  "name": "readtrack",
   "version": "1.0.0",
-  "description": "Leitor local de PDF com destaques",
+  "description": "ReadTrack — leitor local de PDF, destaques e registro de estudo",
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test tests/*.test.mjs"
