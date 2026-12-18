@@ -479,8 +479,16 @@ reader.addEventListener("pointerleave",leaveHighlight);
 reader.addEventListener("contextmenu", highlightActions);
 reader.addEventListener("click", highlightActions);
 reader.addEventListener("pointerup", (e) => {
-  if (e.button === 0) setTimeout(highlight, 0);
+  if (e.pointerType!=="touch" && e.button === 0) setTimeout(highlight, 0);
 });
+// Touch selection handles need an explicit action rather than highlighting on release.
+const touchHighlight=document.createElement('button');touchHighlight.type='button';touchHighlight.className='touch-highlight';touchHighlight.textContent='Destacar seleção';touchHighlight.hidden=true;document.body.append(touchHighlight);
+let touchInput=false;reader.addEventListener('pointerdown',e=>{touchInput=e.pointerType==='touch';});
+document.addEventListener('selectionchange',()=>{
+ const selected=getSelection(),paper=selected?.anchorNode?.parentElement?.closest('.paper');
+ touchHighlight.hidden=!(touchInput&&doc&&paper&&reader.contains(paper)&&!selected.isCollapsed&&selected.toString().trim()&&$('#marker').getAttribute('aria-pressed')==='true');
+});
+touchHighlight.onpointerdown=e=>e.preventDefault();touchHighlight.onclick=()=>{highlight();touchHighlight.hidden=true;};
 reader.addEventListener("keyup", (e) => {
   if (e.key === "Shift") highlight();
 });
