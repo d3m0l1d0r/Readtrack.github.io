@@ -3,4 +3,4 @@ Allow: /
 Disallow: /src/template.html
 Disallow: /src/readtrack.html
 
-Sitemap: https://d3m0l1d0r.github.io/sitemap.xml
+Sitemap: https://d3m0l1d0r.github.io/Readtrack.github.io/sitemap.xml

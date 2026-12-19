@@ -6,7 +6,8 @@
     'warm-sepia':'Sépia','soft-mist':'Névoa','all-white':'Branco', 'paper-light':'Papel claro','editorial-sepia':'Sépia editorial','soft-night':'Noturno suave'
   }));
   const demo=document.documentElement.dataset.demo||window.parent.document.documentElement.dataset.demo;
-  const storage=demo?{getItem:k=>localStorage.getItem('demo.'+k),setItem:(k,v)=>localStorage.setItem('demo.'+k,v),removeItem:k=>localStorage.removeItem('demo.'+k)}:localStorage;
+  const legacy=demo?{getItem:k=>localStorage.getItem('demo.'+k),setItem:(k,v)=>localStorage.setItem('demo.'+k,v),removeItem:k=>localStorage.removeItem('demo.'+k)}:localStorage;
+  const storage={getItem:k=>(window.records||window.parent.records)?.getItem(k)??legacy.getItem(k),setItem:(k,v)=>{const records=window.records||window.parent.records;if(records)records.setItem(k,v);else legacy.setItem(k,v);}};
   const key = 'readtrack.theme';
   const accents = {blue:['#60A5FA','#2563EB'],green:['#4ADE80','#15803D'],violet:['#C4B5FD','#6D28D9'],amber:['#FBBF24','#92400E'],rose:['#FDA4AF','#BE123C']};
   function accent(theme) {

@@ -11,7 +11,7 @@ let handle,
   timer,
   running = false,
   dirty = false;
-let started=false;
+let started=false,lastContent="";
 export function startBackup(notice) {
   if(started)return;started=true;
   const r = studyDB
@@ -20,12 +20,20 @@ export function startBackup(notice) {
     .get("backup");
   r.onsuccess = () => (handle = r.result);
   if(Date.now()-Number(records.getItem('readtrack.lastBackup')||0)>7*86400000)setTimeout(()=>notice('Guarde uma cópia dos seus estudos: exporte um backup nas Configurações.'),8000);
+  addEventListener('readtrack-workspacechange',()=>{lastContent='';dirty=true;clearTimeout(timer);timer=setTimeout(()=>save(notice),1500);});
   addEventListener("studychange", () => {
-    if(Date.now()-Number(records.getItem('readtrack.lastBackup')||0)<2000)return;
+    const next={...records.snapshot()};delete next['readtrack.lastBackup'];
+    if(JSON.stringify(next)===lastContent)return;
     dirty = true;
     clearTimeout(timer);
     timer = setTimeout(() => save(notice), 1500);
   });
+}
+export async function backupSnapshot(){
+ const data=validateBackup(records.snapshot());
+ const workspace=await new Promise((ok,no)=>{const r=studyDB.transaction('settings').objectStore('settings').get('readtrack.workspace.v1');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
+ if(workspace)data['readtrack.workspace.v1']=JSON.stringify(workspace);
+ data['readtrack.backupVersion']='2';return validateBackup(data);
 }
 async function save(notice) {
   if (!handle || running || !dirty) return;
@@ -34,7 +42,7 @@ async function save(notice) {
   try {
     if ((await handle.queryPermission({ mode: "readwrite" })) !== "granted")
       throw Error();
-    const data=validateBackup(records.snapshot());
+    const data=await backupSnapshot();
     const text=JSON.stringify(data);
     if(handle.kind==='directory'){
       const name='readtrack-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
@@ -45,9 +53,12 @@ async function save(notice) {
       const keep=Math.min(30,Math.max(1,Number(JSON.parse(records.getItem('readtrack.backupRetention')||'5'))||5));
       for(const old of entries.sort().reverse().slice(keep))await handle.removeEntry(old);
     }else{
-      // Previously connected single-file backups remain supported.
-      const stream=await handle.createWritable();await stream.write(text);await stream.close();
+      // A file handle cannot create sibling versions. Preserve its last valid copy.
+      handle=null;
+      notice('Escolha uma pasta de backup nas Configurações para manter cópias datadas. Seu backup anterior foi preservado.');
+      return;
     }
+    const content={...records.snapshot()};delete content['readtrack.lastBackup'];lastContent=JSON.stringify(content);
     await records.setItemAsync('readtrack.lastBackup',String(Date.now()));
   } catch {
     handle = null;
@@ -58,7 +69,7 @@ async function save(notice) {
   }
 }
 export async function chooseBackup(notice) {
-  if (!window.showDirectoryPicker) { manual(); notice("Backup baixado. Este navegador não permite backup automático em uma pasta."); return; }
+  if (!window.showDirectoryPicker) { await manual(); notice("Backup baixado. Este navegador não permite backup automático em uma pasta."); return; }
   try{handle = await window.showDirectoryPicker({mode:'readwrite'})}catch(e){if(e.name==='AbortError')return;return manual()}
   studyDB
     .transaction("settings", "readwrite")
@@ -68,11 +79,12 @@ export async function chooseBackup(notice) {
   await save(notice);
   if (handle) notice("Arquivo de backup conectado.");
 }
-export function manual() {
-  const data=validateBackup(records.snapshot());
+export async function manual() {
+  const data=await backupSnapshot();
   download(
     "readtrack-backup-"+new Date().toISOString().replace(/[:.]/g,'-')+".json",
     JSON.stringify(data),
     "application/json",
   );
+  records.setItem("readtrack.lastBackup",String(Date.now()));
 }

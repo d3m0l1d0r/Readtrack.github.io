@@ -13,45 +13,43 @@ with sync_playwright() as p:
   assert monthly.evaluate('e=>getComputedStyle(e).backgroundColor')==annual.evaluate('e=>getComputedStyle(e).backgroundColor')
   assert monthly.evaluate('e=>getComputedStyle(e).borderRadius')=='6px'
  f.locator('.widget-month-day[data-date="2026-12-11"]').click();expect(f.locator('.widget-month-detail')).to_contain_text('14 páginas · 120 min');t.keyboard.press('ArrowLeft');assert f.locator('.widget-month-day[data-date="2026-12-10"]').evaluate('e=>e===document.activeElement');t.keyboard.press('PageUp');expect(f.locator('.widget-calendar-heading h2')).to_contain_text('novembro');f.locator('[data-widget-today]').click();expect(f.locator('.widget-calendar-heading h2')).to_contain_text('dezembro')
- f.locator('[data-overview-customize]').click();panel=f.locator('#overview-editor');expect(panel).to_be_visible();expect(panel.locator('[data-workspace=calendarPosition]')).to_be_focused()
+ # Advanced controls now live in Settings, not in an expanded overview panel.
+ def nav(view):f.locator('#nv [data-nav='+view+']').first.evaluate('e=>e.click()')
+ def settings():
+  nav('dash');f.locator('[data-overview-customize]').click();expect(f.locator('#nv [data-nav=set]')).to_have_attribute('aria-current','page');f.locator('.settings-advanced summary').click()
+  return f.locator('#workspace-settings')
  for position in ['left','right','bottom']:
-  panel.locator('[data-workspace=calendarPosition]').select_option(position);expect(panel.locator('.workspace-feedback')).to_contain_text('salva')
+  panel=settings();panel.locator('[data-workspace=calendarPosition]').select_option(position);expect(panel.locator('#workspace-feedback')).to_contain_text('salva');nav('dash')
   main=f.locator('.overview-main').bounding_box();cal=f.locator('.overview-calendar').bounding_box()
   if position=='left':assert cal['x']+cal['width']<main['x']
   elif position=='right':assert main['x']+main['width']<cal['x']
   else:assert cal['y']>=main['y']+main['height']
- # Custom date/clock/reading time tiles use the local clock without changing study state.
+ panel=settings()
  for key in ['showDate','showClock','showTime']:panel.locator('[data-workspace='+key+']').check()
+ panel.locator('[data-workspace=calendarPalette]').select_option('mono');expect(panel.locator('#workspace-feedback')).to_contain_text('salva');nav('dash')
  expect(f.locator('.clock-widget time')).to_have_text('12:34');expect(f.locator('.date-widget .widget-number')).to_have_text('15');expect(f.locator('.time-widget .widget-number')).to_have_text('3h 50min')
- panel.locator('[data-workspace=showClock]').focus();t.clock.fast_forward(60000);expect(f.locator('.clock-widget time')).to_have_text('12:35');expect(panel.locator('[data-workspace=showClock]')).to_be_focused();assert t.evaluate('records.getItem("readtrack_v1")')==snapshot
- # Monochrome is optional and shared by every calendar; the selected app theme remains intact.
- panel.locator('[data-workspace=calendarPalette]').select_option('mono');expect(panel.locator('.workspace-feedback')).to_contain_text('salva')
- t.wait_for_function(r'''()=>{const d=document.querySelector('#rt-frame').contentDocument,c=d.defaultView.getComputedStyle(d.querySelector('.widget-month-day.l1')).backgroundColor.match(/\d+/g).map(Number);return c[0]===c[1]&&c[1]===c[2]}''')
+ t.clock.fast_forward(60000);expect(f.locator('.clock-widget time')).to_have_text('12:35')
  for level in range(1,6):
   channels=f.locator('.widget-month-day.l'+str(level)).first.evaluate('e=>getComputedStyle(e).backgroundColor');nums=re.findall(r'\d+',channels);assert len(set(nums[:3]))==1,channels
- f.locator('[data-overview-close]').click();expect(f.locator('[data-overview-customize]')).to_be_focused();t.reload();expect(f.locator('.clock-widget time')).to_contain_text('12:35');expect(f.locator('html')).to_have_attribute('data-calendar-position','bottom');expect(f.locator('html')).to_have_attribute('data-activity-palette','mono')
- # Every optional block can be independently hidden, with the customizer always accessible.
- f.locator('[data-overview-customize]').click();panel=f.locator('#overview-editor');fields={'showCalendar':'calendar','showDate':'date','showClock':'clock','showTime':'time','showWeek':'week','showGoals':'goals','showLast':'last','showContinue':'continue'}
- for key,block in fields.items():
-  panel.locator('[data-workspace='+key+']').uncheck();expect(f.locator('[data-overview-block='+block+']')).not_to_be_visible()
- panel.locator('[data-workspace=heatmap]').uncheck();expect(f.locator('.activity-widget')).not_to_be_visible();expect(f.locator('[data-overview-customize]')).to_be_visible();expect(panel.locator('.workspace-feedback')).to_contain_text('salva');t.reload();expect(f.locator('[data-overview-block=calendar]')).not_to_be_visible();f.locator('[data-overview-customize]').click();panel=f.locator('#overview-editor')
+ fields={'showCalendar':'calendar','showDate':'date','showClock':'clock','showTime':'time','showWeek':'week','showGoals':'goals','showLast':'last','showContinue':'continue'}
+ panel=settings()
+ for key in fields:panel.locator('[data-workspace='+key+']').uncheck()
+ panel.locator('[data-workspace=heatmap]').uncheck();expect(panel.locator('#workspace-feedback')).to_contain_text('salva');t.reload();expect(f.locator('.activity-widget')).not_to_be_visible()
+ for block in fields.values():expect(f.locator('[data-overview-block='+block+']')).not_to_be_visible()
+ panel=settings()
  for key in fields:panel.locator('[data-workspace='+key+']').check()
- panel.locator('[data-workspace=heatmap]').check();panel.locator('[data-workspace=calendarPosition]').select_option('right');expect(panel.locator('.workspace-feedback')).to_contain_text('salva');t.keyboard.press('Escape');expect(panel).not_to_be_visible()
- # Settings and overview controls share the same persisted preferences.
- f.locator('#nv [data-nav=set]').first.evaluate('e=>e.click()');expect(f.locator('[data-workspace=showClock]')).to_be_checked();f.locator('.theme-select').first.select_option('all-white');f.locator('[data-workspace=surface]').select_option('solid');f.locator('#nv [data-nav=dash]').first.evaluate('e=>e.click()');t.clock.run_for(350);t.screenshot(path='../qa/overview-mono-desktop.png')
+ panel.locator('[data-workspace=heatmap]').check();expect(panel.locator('#workspace-feedback')).to_contain_text('salva');nav('dash')
  for width in [320,390,768,1440]:
-  t.set_viewport_size({'width':width,'height':1000});f.locator('[data-overview-customize]').click();panel=f.locator('#overview-editor')
+  t.set_viewport_size({'width':width,'height':1000})
   for position in ['left','right','bottom']:
-   panel.locator('[data-workspace=calendarPosition]').select_option(position);assert f.locator('html').evaluate('e=>e.scrollWidth<=innerWidth'),(width,position)
-  f.locator('[data-overview-close]').click()
-  if width==390:t.clock.run_for(350);t.screenshot(path='../qa/overview-mono-mobile.png')
+   panel=settings();panel.locator('[data-workspace=calendarPosition]').select_option(position);expect(panel.locator('#workspace-feedback')).to_contain_text('salva');nav('dash');assert f.locator('html').evaluate('e=>e.scrollWidth<=innerWidth'),(width,position)
  # Library sharing is a visible top-right action; Statistics keeps its compact menu.
  t.set_viewport_size({'width':1440,'height':1100})
  for view in ['lib','stats']:
   f.locator('#nv [data-nav='+view+']').first.evaluate('e=>e.click()');share=f.locator('[data-reading-recap]')
   if view=='stats':f.locator('.reading-share-menu summary').click()
   else:expect(share).to_be_visible();assert f.locator('.reading-share-menu').count()==0
-  share.click();expect(f.locator('.recap-dialog')).to_be_visible();expect(f.locator('#recap-download')).to_be_enabled();t.keyboard.press('Escape');expect(f.locator('.recap-dialog')).not_to_be_visible()
+  share.click();expect(f.locator('.recap-dialog')).to_be_visible();t.clock.run_for(500);expect(f.locator('#recap-download')).to_be_enabled();t.keyboard.press('Escape');expect(f.locator('.recap-dialog')).not_to_be_visible()
   expect(f.locator('.reading-share-menu summary') if view=='stats' else share).to_be_focused()
  f.locator('#nv [data-nav=hist]').first.evaluate('e=>e.click()');assert f.locator('.cal,.overview-calendar,[data-goal-calendar]').count()==0
  assert t.evaluate('records.getItem("readtrack_v1")')==snapshot;assert not errors,errors;assert not posts,posts

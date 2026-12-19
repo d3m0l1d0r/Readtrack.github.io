@@ -1,6 +1,9 @@
+import {normalizeWorkspace} from './workspace-model.mjs';
 import {validateBackup} from './validation.js';
 const stores=['books','sessions','highlights','covers','documents','settings'];
 const canonical=v=>JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x);
+// JSON object order is not significant; array order, binary strings and IDs are.
+const comparable=snapshot=>canonical(Object.fromEntries(Object.entries(snapshot).map(([key,value])=>[key,key==='readtrack_v1'||key.startsWith('knowledge-os.highlights.v1.')?JSON.parse(value):value])));
 const owned=k=>String(k).startsWith('entity:')||String(k).startsWith('kv:');
 const request=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});
 const completed=t=>new Promise((ok,no)=>{t.oncomplete=ok;t.onabort=()=>no(t.error||Error('Transação cancelada.'));t.onerror=()=>{};});
@@ -50,18 +53,19 @@ export async function createRepository(db){
    const source=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));if(!keys.length&&db.name==='knowledge-os')for(const k of Object.keys(localStorage))if(/^(knowledge-os\.|readtrack_)/.test(k))source[k]=localStorage.getItem(k);source.schema??='1';
    const normalized=validateBackup(source),next=project(normalized);apply(t,parts,next);
    const checked=assemble(await readParts(t));
-   if(canonical(project(validateBackup(checked)).books.size)!==canonical(project(normalized).books.size)||canonical(Object.fromEntries(Object.entries(checked).map(([k,v])=>[k,k==='readtrack_v1'||k.startsWith('knowledge-os.highlights.v1.')?JSON.parse(v):v])))!==canonical(Object.fromEntries(Object.entries(normalized).map(([k,v])=>[k,k==='readtrack_v1'||k.startsWith('knowledge-os.highlights.v1.')?JSON.parse(v):v]))))throw Error('A verificação da migração falhou.');
+   if(comparable(validateBackup(checked))!==comparable(normalized))throw Error('A verificação da migração falhou.');
    t.objectStore('settings').put(true,'entity:verified');s.clear();await done;
    parts=await readParts(db.transaction(stores));
   }catch(error){try{t.abort();}catch{}await done.catch(()=>{});throw error;}
  }
  let snapshot=assemble(parts),queue=Promise.resolve();
- async function replace(next){
+ async function replace(next,restoring=false){
+  const workspace=restoring&&next['readtrack.workspace.v1']?normalizeWorkspace(JSON.parse(next['readtrack.workspace.v1'])):null;
   const normalized=validateBackup(next),after=project(normalized),t=db.transaction(stores,'readwrite'),done=completed(t);
-  apply(t,parts,after);await done;
+  apply(t,parts,after);if(workspace)t.objectStore('settings').put(workspace,'readtrack.workspace.v1');await done;
   // Preserve settings managed by other modules, including file handles.
   const native=new Map([...parts.settings].filter(([k])=>!owned(k)));for(const [k,v] of native)after.settings.set(k,v);after.settings.set('entity:verified',true);
   parts=after;snapshot=normalized;
  }
- return {snapshot:()=>({...snapshot}),write(key,value){const task=queue.then(()=>{const next={...snapshot};if(value===null)delete next[key];else next[key]=value;return replace(next);});queue=task.catch(()=>{});return task;},restore(data){const task=queue.then(()=>replace(data));queue=task.catch(()=>{});return task;}};
+ return {snapshot:()=>({...snapshot}),write(key,value){const task=queue.then(()=>{const next={...snapshot};if(value===null)delete next[key];else next[key]=value;return replace(next);});queue=task.catch(()=>{});return task;},restore(data){const task=queue.then(()=>replace(data,true));queue=task.catch(()=>{});return task;}};
 }

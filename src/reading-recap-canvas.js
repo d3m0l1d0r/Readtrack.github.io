@@ -349,7 +349,7 @@ export async function drawRecap(canvas, recap, options) {
   c.textAlign = "right";
   font(c, 18);
   c.fillStyle = p.muted;
-  c.fillText("d3m0l1d0r.github.io", 1000, footer + 19);
+  c.fillText("d3m0l1d0r.github.io/Readtrack.github.io", 1000, footer + 19);
   c.textAlign = "left";
   font(c, 21);
   c.fillText("Um capítulo de cada vez.", margin, footer + 66);

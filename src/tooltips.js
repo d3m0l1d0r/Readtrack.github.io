@@ -27,7 +27,7 @@ export function setupTooltips(doc) {
   doc.addEventListener('focusin',e=>reveal(e.target.closest('[data-tip]')));
   doc.addEventListener('focusout',hide);
   doc.addEventListener('pointerdown',e=>{
-    clearTimeout(touchTimer);hide();
+    clearTimeout(touchTimer);suppressClick=false;hide();
     if(e.pointerType==='touch'){
       const node=e.target.closest('[data-tip]');touchStart={x:e.clientX,y:e.clientY};
       if(node)touchTimer=setTimeout(()=>{suppressClick=true;reveal(node);},420);

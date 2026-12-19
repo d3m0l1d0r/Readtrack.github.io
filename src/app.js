@@ -301,6 +301,7 @@ async function open(data, name, ticket, isFile = true, expected = null) {
     imported = isFile;
     reader.replaceChildren();
     activeFile = file;
+    $("#tracker").close();
     resetFind();doc = pdf;
     setReaderFocus(tracker()?.focusActive() || records.getItem("reader.autoFocus")==="true");
     for (const el of document.querySelectorAll("[data-needs-pdf]"))

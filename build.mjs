@@ -41,7 +41,7 @@ html = html.replace('<meta name="robots" content="noindex,follow">','');
 await fs.writeFile("leitura.html", html);
 // The root is the application itself; no separate landing page or redirect.
 await fs.writeFile("index.html", html);
-await fs.writeFile('demo.html',html.replace('<html lang="pt-BR"','<html data-demo="true" lang="pt-BR"').replace('<title>ReadTrack — leitura e estudo ativo</title>','<title>ReadTrack — demonstração com dados fictícios</title>').replace('<body>','<body><a class="demo-banner" href="./">Demonstração · dados fictícios · abrir minha biblioteca</a>'));
+await fs.writeFile('demo.html',html.replace('<html lang="pt-BR"','<html data-demo="true" lang="pt-BR"').replace('<title>ReadTrack — leitura e estudo ativo</title>','<title>ReadTrack — demonstração com dados fictícios</title>').replaceAll('https://d3m0l1d0r.github.io/Readtrack.github.io/\"','https://d3m0l1d0r.github.io/Readtrack.github.io/demo.html\"').replace('<body>','<body><a class="demo-banner" href="./">Demonstração · dados fictícios · abrir minha biblioteca</a>'));
 // Keep the deployed OCR worker, engine and language model in lockfile parity.
 for(const [source,target] of [
  ["tesseract.js/dist/worker.min.js","worker.min.js"],
@@ -54,14 +54,14 @@ await fs.writeFile("assets/workspace-public.js",publicWorkspace);
 
 // Version every shell build. User data stays in IndexedDB, never in CacheStorage.
 const {createHash}=await import('node:crypto');
-const shell=['./','index.html','leitura.html','demo.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/favicon.svg',...appFiles,...(await fs.readdir('assets/backgrounds')).map(n=>'assets/backgrounds/'+n)];
+const shell=['./','index.html','leitura.html','demo.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/favicon.svg','assets/public-motion.js','assets/workspace-public.js','assets/workspace.css','src/design.css','src/theme.js','sobre.html','privacidade.html','termos.html','contato.html',...appFiles,...(await fs.readdir('assets/backgrounds')).map(n=>'assets/backgrounds/'+n)];
 const version=createHash('sha256').update(html+JSON.stringify(appFiles)).digest('hex').slice(0,16);
 const sw=`const CACHE='readtrack-shell-${version}',OCR='readtrack-ocr-v1',SHELL=${JSON.stringify(shell)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL))));
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('readtrack-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
-const ocr=/\\/(worker.min.js|tesseract-core-lstm.wasm.js|por.traineddata.gz)$/.test(u.pathname);
+const ocr=['worker.min.js','tesseract-core-lstm.wasm.js','por.traineddata.gz'].includes(u.pathname.split('/').pop());
 if(ocr){e.respondWith(caches.open(OCR).then(async c=>{const cached=await c.match(e.request);if(cached)return cached;const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}));return;}
 e.respondWith(caches.open(CACHE).then(async c=>{const old=await c.match(e.request,{ignoreSearch:true});if(old)return old;try{return await fetch(e.request)}catch(error){if(e.request.mode==='navigate')return c.match('index.html');throw error}}));});`;
 await fs.writeFile('sw.js',sw);

@@ -7,17 +7,19 @@ interface RecordCache {
   snapshot():Record<string,string>;
   restoreAsync(data:Record<string,string>):Promise<void>;
 }
-declare global {interface Window {studyDB:IDBDatabase;records:RecordCache}}
+declare global {interface Window {studyDB:IDBDatabase;records:RecordCache;refreshReadTrackTheme?:()=>void}}
 export {};
 async function boot() {
   navigator.storage?.persist?.().catch(() => {});
   const db = await new Promise<IDBDatabase>((ok, no) => {
+    let blocked=false;
     const r = indexedDB.open(document.documentElement.dataset.demo?"readtrack-demo":"knowledge-os", 2);
     r.onupgradeneeded = () => {
       for(const name of ['records','settings','books','sessions','highlights','covers','documents'])
         if(!r.result.objectStoreNames.contains(name))r.result.createObjectStore(name);
     };
-    r.onsuccess = () => ok(r.result);
+    r.onblocked=()=>{blocked=true;no(Error("Feche as outras abas do ReadTrack e abra novamente para atualizar o armazenamento."));};
+    r.onsuccess = () => {if(blocked)r.result.close();else ok(r.result);};
     r.onerror = () => no(r.error);
   });
   db.onversionchange=()=>db.close();
@@ -58,6 +60,8 @@ async function boot() {
         write(k, localStorage.getItem(k));
     write("schema", "1");
   }
+  if(!document.documentElement.dataset.demo)for(const key of Object.keys(localStorage))if(/^readtrack\.(theme|accent\.)/.test(key)&&!window.records.getItem(key))await window.records.setItemAsync(key,localStorage.getItem(key)!);
+  window.refreshReadTrackTheme?.();
   if(document.documentElement.dataset.demo){const {seedDemo}=await import('./demo.js');await seedDemo(window.records);}
   const {initWorkspace}=await import("./workspace.js");
   await initWorkspace();

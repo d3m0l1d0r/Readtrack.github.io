@@ -32,7 +32,7 @@ function write(value) {
   return new Promise((ok, no) => {
     const t = studyDB.transaction("settings", "readwrite");
     t.objectStore("settings").put(value, WORKSPACE_KEY);
-    t.oncomplete = ok;
+    t.oncomplete = ()=>{dispatchEvent(new Event('readtrack-workspacechange'));ok();};
     t.onabort = () =>
       no(t.error || Error("Não foi possível salvar a aparência."));
   });

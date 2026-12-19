@@ -35,11 +35,11 @@ with sync_playwright() as p:
  # Exactly one navigation animation, none for same-screen renders.
  t.wait_for_timeout(310)
  assert f.locator('body').evaluate('e=>{pdfReader.navigate("stats");return document.querySelector("#pg").getAnimations().length}')==1
- t.wait_for_timeout(310)
+ t.wait_for_function("document.querySelector('#rt-frame').contentDocument.querySelector('#pg').getAnimations().length===0")
  assert f.locator('body').evaluate('e=>{pdfReader.navigate("stats");return document.querySelector("#pg").getAnimations().length}')==0
  f.locator('#nv [data-nav=set]').click();f.locator('[data-experience=motion]').uncheck()
  assert f.locator('body').evaluate('e=>{pdfReader.navigate("stats");return document.querySelector("#pg").getAnimations().length}')==0
- f.locator('#nv [data-nav=set]').click();f.locator('[data-experience=motion]').check();t.emulate_media(reduced_motion='reduce')
+ f.locator('#nv [data-nav=set]').click();f.locator('[data-experience=motion]').check();t.emulate_media(reduced_motion='reduce');f.locator('body').evaluate('()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)))')
  assert f.locator('body').evaluate('e=>{pdfReader.navigate("stats");return document.querySelector("#pg").getAnimations().length}')==0
  t.emulate_media(reduced_motion='no-preference')
  # Screen and compact menu layout sweep.

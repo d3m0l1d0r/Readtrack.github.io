@@ -190,7 +190,7 @@ export function studyTools(current) {
   const retention=document.createElement('label');retention.textContent='Cópias automáticas preservadas';
   const count=document.createElement('select');for(const n of [3,5,10,20,30]){const o=document.createElement('option');o.value=String(n);o.textContent=String(n);count.append(o);}count.value=records.getItem('readtrack.backupRetention')||'5';count.onchange=()=>records.setItem('readtrack.backupRetention',count.value);retention.append(count);document.querySelector('#export-backups').append(retention);
   action("Backup automático", () => chooseBackup(notice), false);
-  action("Baixar backup", () => {manual();line("Download do backup iniciado.");}, false);
+  action("Baixar backup", async () => {await manual();line("Download do backup iniciado.");}, false);
   action(
     "Restaurar backup",
     () => {
