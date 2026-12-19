@@ -1,0 +1,20 @@
+browser-backups.py.log: PASS
+browser-calendar-visibility.py.log: PASS
+browser-entity-migration.py.log: PASS
+browser-experience.py.log: PASS
+browser-foundation.py.log: PASS
+browser-goals-calendar.py.log: PASS
+browser-manual-reading.py.log: PASS
+browser-overview.py.log: PASS
+browser-period-recaps.py.log: PASS
+browser-quick-goal.py.log: PASS
+browser-reading-space.py.log: PASS
+browser-recap.py.log: PASS
+browser-workspace.py.log: PASS
+browser-ocr-offline.py: PASS (online and offline Portuguese OCR)
+npm ci: PASS (baseline, no production dependencies added)
+npm test: 24 baseline -> 30 final, all passed
+npm run build: PASS
+npx tsc --noEmit: PASS
+node --check sw.js: PASS
+git diff --check: PASS

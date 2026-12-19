@@ -32,6 +32,6 @@ test('production pages carry metadata and deployed local SEO assets',async()=>{
   for(const pattern of [/<title>.+?<\/title>/,/<meta name="description"/,/property="og:title"/,/property="og:description"/,/property="og:image"/,/rel="icon"/,/rel="canonical"/])assert.match(html,pattern,path);
   assert.doesNotMatch(html.slice(0,html.indexOf('</head>')),/name="robots" content="noindex/);
  }
- assert.match(await fs.readFile('robots.txt','utf8'),/Sitemap: https:\/\/d3m0l1d0r.github.io\/sitemap.xml/);
+ assert.match(await fs.readFile('robots.txt','utf8'),/Sitemap: https:\/\/d3m0l1d0r.github.io\/Readtrack.github.io\/sitemap.xml/);
  for(const path of ['assets/social-preview.png','assets/favicon.svg','sitemap.xml'])assert.ok((await fs.stat(path)).size>0);
 });

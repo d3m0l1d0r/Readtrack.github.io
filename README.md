@@ -142,5 +142,32 @@ cache quando solicitado. Não há nova dependência de produção.
 
 Medição local reproduzível em Chromium, cinco contextos novos, 1,6 Mbit/s,
 40 ms de latência, até a visão geral disponível: mediana anterior **26.892 ms**,
-posterior **3.094 ms** (88,5% menor). HTML inicial: 5.284.653 → 133.633 bytes.
+posterior final **3.167 ms** (88,2% menor). HTML inicial: 5.284.653 → 134.237 bytes.
 É uma comparação sintética, não uma promessa de tempo em todo dispositivo.
+
+
+A publicação atual é https://d3m0l1d0r.github.io/Readtrack.github.io/.
+A raiz anterior retorna 404 após a mudança do nome do repositório. O banco continua
+no mesmo domínio; o nome interno foi preservado. Para reproduzir a medição:
+`python tests/measure-start.py`, com o servidor na porta 3000.
+
+A demonstração em `demo.html` usa exclusivamente o banco `readtrack-demo`; não
+importa a biblioteca real. A retrospectiva é gerada com três livros fictícios.
+Os backups novos continuam no formato lógico `schema: "1"`, com um marcador
+adicional de versão, preservando os importadores antigos. Incluem aparência,
+fundo, temas e preferências; permissões de arquivos não são exportáveis. Um
+arquivo automático antigo é preservado: escolha uma pasta para ativar rotação.
+
+A migração requer espaço temporário. Se uma transação falhar, a origem permanece
+intacta. Feche outras abas durante a atualização do banco. A interface antiga
+continua serializando o estado em memória para compatibilidade; as gravações em
+disco são separadas por entidade. Evite editar o mesmo documento em várias abas
+simultaneamente: esta versão não introduz coordenação de edições entre abas.
+
+Instalação: em **Configurações → Instalação e offline**, aguarde o estado de uso
+offline preparado. OCR precisa ser solicitado uma vez conectado para baixar seu
+modelo; depois ele funciona sem rede. Atualizações ficam prontas sem recarregar
+edições abertas e são aplicadas pelo botão de verificação, com confirmação.
+O rodapé das retrospectivas está desligado por padrão. Não há analytics.
+
+Veja [RELATORIO_EVOLUCAO.md](RELATORIO_EVOLUCAO.md) para os testes, commits e limites.

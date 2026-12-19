@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /src/template.html
-Disallow: /src/readtrack.html
+Disallow: /Readtrack.github.io/src/template.html
+Disallow: /Readtrack.github.io/src/readtrack.html
 
 Sitemap: https://d3m0l1d0r.github.io/Readtrack.github.io/sitemap.xml

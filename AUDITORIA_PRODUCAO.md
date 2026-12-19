@@ -98,3 +98,12 @@ A raiz abre o aplicativo diretamente na Visão geral, sem uma página intermedi�
 O contato identifica André Colombo e utiliza o e-mail fornecido pelo responsável. O formulário valida assunto e mensagem e prepara um rascunho para revisão no aplicativo de e-mail do usuário. Não envia mensagens pelo servidor nem persiste os campos.
 
 Validação: build, testes Node e TypeScript aprovados; teste Chromium em quatro larguras (320, 375, 768 e 1280 px), seis telas e quatro formatos de menu, incluindo navegação por teclado, tour, persistência, preferências de movimento e validação do formulário. O teste reproduzível está em `tests/browser-experience.py`.
+
+## Revisão posterior — fundação, offline e mobile
+
+A revisão descrita em [RELATORIO_EVOLUCAO.md](RELATORIO_EVOLUCAO.md) substitui as
+medições antigas de carregamento e a limitação anterior de teste só no Chromium.
+A suíte agora inclui Firefox e WebKit em 375 px, migração transacional,
+backup rotativo e OCR offline. O relatório distingue testes automatizados de
+instalação e gestos físicos ainda pendentes. O endereço de produção atual é
+https://d3m0l1d0r.github.io/Readtrack.github.io/.
