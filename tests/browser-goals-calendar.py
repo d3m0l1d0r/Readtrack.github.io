@@ -29,10 +29,10 @@ with sync_playwright() as p:
    assert result['dashboard']==result['weekly']==result['monthly'],(theme,accent,result)
    palette=result['dashboard'];assert len({x[0] for x in palette})==6,(theme,accent,palette)
    for bg,fg in palette:assert contrast(bg,fg)>=4.5,(theme,accent,bg,fg,contrast(bg,fg))
-   levels=[lum(pair[0]) for pair in palette[1:]];assert levels==sorted(levels,reverse=not result['dark']),(theme,accent,levels)
+   levels=[lum(pair[0]) for pair in palette[1:]];assert levels==sorted(levels,reverse=True),(theme,accent,levels)
    observed[(theme,accent)]=palette
   assert len({tuple(tuple(c) for c in observed[(theme,a)]) for a in accents})>=5
- print('PASS: 54 theme/accent combinations, whole-cell color equality in dashboard/goals/month, 6 distinct levels, ordered luminance and >=4.5 text contrast',flush=True)
+ print('PASS: 54 theme/accent combinations, whole-cell color equality in dashboard/goals/month, 6 distinct levels, light-to-dark activity levels in all themes and >=4.5 text contrast',flush=True)
  # Persisted accent in OLED and responsive summary/calendar.
  f.locator('body').evaluate('()=>{pdfReader.navigate("set");const s=document.querySelector(".theme-select");s.value="all-black";s.dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("[data-accent=green]").click();pdfReader.navigate("dash")}')
  t.wait_for_timeout(320);before=f.locator('.wkg .wd.l3').first.evaluate('e=>getComputedStyle(e).backgroundColor');t.reload();assert before==f.locator('.wkg .wd.l3').first.evaluate('e=>getComputedStyle(e).backgroundColor')

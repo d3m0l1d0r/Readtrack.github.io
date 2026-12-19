@@ -38,8 +38,9 @@
       if (hex.length === 3) hex = [...hex].map(char => char + char).join('');
       if (!/^#[a-f\d]{3}(?:[a-f\d]{3})?$/i.test(color)) return;
       const base = hex.match(/../g).map(channel => parseInt(channel, 16));
+      // Less activity is lighter; more activity is darker in every theme.
       // Blend the selected accent toward black/white, then choose readable text.
-      const palette = (dark ? [.065,.13,.24,.41,.65] : [.73,.52,.32,.16,.065]).map(target => {
+      const palette = [.73,.52,.32,.16,.065].map(target => {
         const endpoint = luminance(base) < target ? 255 : 0;
         let low = 0, high = 1;
         for (let i = 0; i < 20; i++) {
