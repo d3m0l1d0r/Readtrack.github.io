@@ -171,3 +171,12 @@ edições abertas e são aplicadas pelo botão de verificação, com confirmaç�
 O rodapé das retrospectivas está desligado por padrão. Não há analytics.
 
 Veja [RELATORIO_EVOLUCAO.md](RELATORIO_EVOLUCAO.md) para os testes, commits e limites.
+
+
+Se uma instalação antiga continuar mostrando uma versão anterior, abra
+[Atualizar ReadTrack](https://d3m0l1d0r.github.io/Readtrack.github.io/atualizar.html)
+e escolha **Atualizar e abrir** após salvar edições nas outras abas. Essa página
+não apaga o IndexedDB. Novas navegações conectadas procuram o HTML atual; sem rede,
+o shell guardado continua disponível. O pré-cache ignora cópias HTTP antigas.
+O teste `tests/browser-update-flow.py` instala a versão histórica, reproduz o cache
+antigo e verifica atualização, preservação da biblioteca e reabertura offline.

@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><meta name="theme-color" content="#101114"><title>Atualizar ReadTrack</title><link rel="icon" href="assets/favicon.svg"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#101114;color:#f5f5f5;font:16px/1.6 system-ui,sans-serif}main{width:100%;max-width:480px;padding:32px;border-radius:24px;background:#191b20}h1{font-size:28px;line-height:1.2;letter-spacing:-.04em;margin:0 0 16px}p{margin:0 0 16px;color:#c7cad1}button,a{font:inherit}button{width:100%;padding:12px 24px;border:0;border-radius:24px;background:#e9edf5;color:#15171b;cursor:pointer}button:disabled{opacity:.6;cursor:wait}a{display:block;color:#c7cad1;text-align:center;margin-top:16px}button:focus-visible,a:focus-visible{outline:2px solid #60a5fa;outline-offset:4px}#update-status{font-size:14px;margin-top:16px;margin-bottom:0} @media(max-width:400px){main{padding:24px}}
+</style></head><body><main><h1>Atualizar ReadTrack</h1><p>Carregue a versão mais recente do aplicativo. Sua biblioteca, seus PDFs e suas anotações permanecem neste navegador.</p><p>Antes de continuar, salve as edições abertas nas outras abas do ReadTrack.</p><button id="apply-update" type="button">Atualizar e abrir</button><p id="update-status" role="status" aria-live="polite"></p><a href="./">Voltar</a></main><script type="module">const button=document.querySelector('#apply-update');
+const status=document.querySelector('#update-status');
+function installed(registration){
+  if(registration.waiting)return Promise.resolve(registration.waiting);
+  const worker=registration.installing;
+  if(!worker)return Promise.resolve(null);
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>finish(Error('O download está demorando. Confira sua conexão e tente novamente.')),60000);
+    function finish(error){clearTimeout(timer);worker.removeEventListener('statechange',check);error?reject(error):resolve(registration.waiting);}
+    function check(){if(worker.state==='installed')finish();else if(worker.state==='redundant')finish(Error('Não foi possível preparar a atualização. Tente novamente.'));}
+    worker.addEventListener('statechange',check);check();
+  });
+}
+async function activate(worker){
+  await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>finish(Error('A atualização não respondeu. Feche outras abas do ReadTrack e tente novamente.')),20000);
+    function finish(error){clearTimeout(timer);navigator.serviceWorker.removeEventListener('controllerchange',changed);error?reject(error):resolve();}
+    function changed(){finish();}
+    navigator.serviceWorker.addEventListener('controllerchange',changed,{once:true});
+    worker.postMessage('ACTIVATE');
+  });
+}
+button.onclick=async()=>{
+  button.disabled=true;status.textContent='Preparando a versão mais recente…';
+  try{
+    if('serviceWorker' in navigator){
+      const registration=await navigator.serviceWorker.getRegistration(new URL('./',location.href).href);
+      if(registration){await registration.update();const waiting=await installed(registration);if(waiting)await activate(waiting);}
+    }
+    location.replace('./');
+  }catch(error){status.textContent=error.message||'Confira sua conexão e tente novamente.';button.disabled=false;}
+};
+</script></body></html>

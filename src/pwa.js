@@ -12,7 +12,26 @@ export function pwaSettings(doc,parent){
  function refresh(){install.disabled=!promptEvent;state.textContent=(registration?.waiting?'Nova versão pronta. Use Verificar atualização para aplicar quando terminar suas edições. ':navigator.serviceWorker?.controller?'Aplicativo preparado para uso offline. ':'O uso offline será preparado após o primeiro carregamento. ')+(promptEvent?'Instalação opcional disponível.':'Use o menu do navegador para adicionar à tela inicial.');}
  refresh();addEventListener('readtrack-installable',refresh);addEventListener('readtrack-pwa-status',refresh);
  install.onclick=async()=>{if(promptEvent){await promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;refresh();}};
- section.querySelector('[data-update]').onclick=async()=>{try{await registration?.update();if(registration?.waiting){if(!confirm('Atualizar agora? Conclua e salve edições abertas antes de continuar.'))return;sessionStorage.setItem('readtrack-updating','1');registration.waiting.postMessage('ACTIVATE');}else state.textContent='Nenhuma atualização pronta. Se houver download em andamento, verifique novamente em instantes.';}catch{state.textContent='Sem conexão. Sua versão offline continua disponível.';}};
+ const update=section.querySelector('[data-update]');
+ update.onclick=async()=>{
+   update.disabled=true;state.textContent='Verificando e preparando a atualização…';
+   try{
+     registration ||= await navigator.serviceWorker?.getRegistration();
+     await registration?.update();
+     const worker=registration?.installing;
+     if(worker)await new Promise((resolve,reject)=>{
+       const timer=setTimeout(()=>finish(Error('A atualização ainda está sendo preparada.')),60000);
+       function finish(error){clearTimeout(timer);worker.removeEventListener('statechange',check);error?reject(error):resolve();}
+       function check(){if(worker.state==='installed'||worker.state==='activated')finish();else if(worker.state==='redundant')finish(Error('Falha ao preparar a atualização.'));}
+       worker.addEventListener('statechange',check);check();
+     });
+     if(registration?.waiting){
+       if(!confirm('Atualizar agora? Conclua e salve edições abertas antes de continuar.'))return;
+       sessionStorage.setItem('readtrack-updating','1');registration.waiting.postMessage('ACTIVATE');
+     }else state.textContent='Você está com a versão mais recente disponível.';
+   }catch{state.textContent='Não foi possível concluir a atualização. Confira a conexão e tente novamente. Sua versão offline continua disponível.';}
+   finally{update.disabled=false;}
+ };
 }
 
 export function persistenceSettings(doc,parent){

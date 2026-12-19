@@ -1,4 +1,4 @@
-import{a as je,b as Re}from"./chunk-KXLSWBXW.js";import{a as ce,b as ze,c as Ae,d as Me,e as Pe,f as qe,g as Z}from"./chunk-H2PDW6VI.js";import{a as J,d as ee,e as te,f as Ie,g as pe,h as Le}from"./chunk-SSESBEUD.js";import{b as Fe}from"./chunk-EQ5NMJZR.js";import{b as Ee,c as Ce,d as $,e as A}from"./chunk-JYQACCZH.js";var mt=Ee((Ga,Dt)=>{Dt.exports=`// All three documents share the same origin. A custom event covers srcdoc
+import{a as je,b as Re}from"./chunk-KXLSWBXW.js";import{a as ce,b as ze,c as Ae,d as Me,e as Pe,f as qe,g as Z}from"./chunk-H2PDW6VI.js";import{a as J,d as ee,e as te,f as Ie,g as pe,h as Le}from"./chunk-SSESBEUD.js";import{b as Fe}from"./chunk-4CW42MDY.js";import{b as Ee,c as Ce,d as $,e as A}from"./chunk-JYQACCZH.js";var mt=Ee((Ga,Dt)=>{Dt.exports=`// All three documents share the same origin. A custom event covers srcdoc
 // updates in this tab; storage events keep other tabs in sync.
 (() => {
   const themes = new Map(Object.entries({
