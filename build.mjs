@@ -36,10 +36,15 @@ html = html
   .replace('<script>/*APP*/</script>',()=>'<script type="module" src="'+entry+'"></script>');
 
 html = html.replace('<meta name="robots" content="noindex,follow">','');
-await fs.writeFile("leitura.html", html);
+
 // The root is the application itself; no separate landing page or redirect.
 await fs.writeFile("index.html", html);
-await fs.writeFile('demo.html',html.replace('<html lang="pt-BR"','<html data-demo="true" lang="pt-BR"').replace('<title>ReadTrack — leitura e estudo ativo</title>','<title>ReadTrack — demonstração com dados fictícios</title>').replaceAll('https://d3m0l1d0r.github.io/Readtrack.github.io/\"','https://d3m0l1d0r.github.io/Readtrack.github.io/demo.html\"').replace('<body>','<body><a class="demo-banner" href="./">Demonstração · dados fictícios · abrir minha biblioteca</a>'));
+// Legacy routes remain available as lightweight redirects to the single app shell.
+function routePage(title,query='') {
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="ReadTrack: leitura e estudo com dados locais."><meta property="og:title" content="${title}"><meta property="og:description" content="Leitura e estudo com dados locais."><meta property="og:image" content="https://d3m0l1d0r.github.io/Readtrack.github.io/assets/icon-512.png"><link rel="canonical" href="https://d3m0l1d0r.github.io/Readtrack.github.io/${query}"><link rel="icon" href="assets/favicon.svg"><meta http-equiv="refresh" content="0;url=./${query}"><script>const target=new URL('./',location.href);target.search=${JSON.stringify(query)}||location.search;target.hash=location.hash;location.replace(target.href);</script></head><body><a href="./${query}">Abrir ${title}</a></body></html>`;
+}
+await fs.writeFile('leitura.html',routePage('ReadTrack'));
+await fs.writeFile('demo.html',routePage('ReadTrack — demonstração','?demo=1'));
 // Keep the deployed OCR worker, engine and language model in lockfile parity.
 for(const [source,target] of [
  ["tesseract.js/dist/worker.min.js","worker.min.js"],

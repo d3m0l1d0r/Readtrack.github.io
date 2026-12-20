@@ -33,3 +33,7 @@ Remoções confirmadas: convites automáticos de fim de mês/ano e opção de ma
 ## Etapa 6 — Manutenção
 
 HTML do painel reduzido a estrutura. Código extraído para `dashboard.js` (estado, telas e eventos) e `tracker.js` (adaptador com estado vivo explícito), empacotados com esbuild como os demais módulos; sem eval ou carregamento externo. Diálogos do app para importar JSON, restaurar backup, aplicar atualização e avisar falha de gravação. Menu “Pomodoro” mantém a tela de sessões e leitura. Testes de navegador verificam cadastro/anexo, falha de ISBN, citação com página exata, downloads, recursos offline, cancelar/confirmar importação, migração de temas e ausência de requisições externas. Corrigida colisão de variável encontrada no teste do cadastro de PDF durante a extração.
+
+## Etapa 7 — Repositório
+
+Um shell completo (`index.html`), com rotas legadas preservadas por pequenos redirecionamentos. A demonstração passa a `?demo=1`, mantendo banco isolado e dados fictícios. Documentação auxiliar movida para docs/, licenças em docs/licenses/. README enxuto com manual do usuário e notas de desenvolvimento separados; README anterior preservado no histórico. Páginas legais e de contato continuam acessíveis.

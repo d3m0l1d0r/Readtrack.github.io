@@ -35,3 +35,8 @@ test('PDF fonts and CMaps are fetched lazily and cached for offline reuse',async
  assert(!code.slice(0,code.indexOf('self.addEventListener')).includes('78-EUC-H.bcmap'));
  assert.equal((await fs.readFile('assets/pdfjs/cmaps/78-EUC-H.bcmap')).length>0,true);
 });
+test('legacy routes are small redirects to one shell and preserve the demo entry',async()=>{
+ const shell=await fs.readFile('index.html','utf8'),reader=await fs.readFile('leitura.html','utf8'),demo=await fs.readFile('demo.html','utf8');
+ assert(reader.length<2000);assert(demo.length<2000);assert(!reader.includes('rt-frame'));assert(!demo.includes('rt-frame'));
+ assert.match(reader,/location\.replace/);assert.match(demo,/\?demo=1/);assert.match(shell,/URLSearchParams\(location.search\)/);
+});

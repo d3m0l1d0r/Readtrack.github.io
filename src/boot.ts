@@ -11,6 +11,7 @@ interface RecordCache {
 declare global {interface Window {studyDB:IDBDatabase;records:RecordCache;refreshReadTrackTheme?:()=>void}}
 export {};
 async function boot() {
+  if(document.documentElement.dataset.demo){const banner=document.createElement('a');banner.className='demo-banner';banner.href='./';banner.textContent='Demonstração · dados fictícios · abrir minha biblioteca';document.body.prepend(banner);}
   navigator.storage?.persist?.().catch(() => {});
   const db = await new Promise<IDBDatabase>((ok, no) => {
     let blocked=false;
