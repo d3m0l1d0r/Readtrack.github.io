@@ -40,3 +40,10 @@ test('legacy routes are small redirects to one shell and preserve the demo entry
  assert(reader.length<2000);assert(demo.length<2000);assert(!reader.includes('rt-frame'));assert(!demo.includes('rt-frame'));
  assert.match(reader,/location\.replace/);assert.match(demo,/\?demo=1/);assert.match(shell,/URLSearchParams\(location.search\)/);
 });
+test('maskable PWA icon has a dedicated opaque safe-area artwork',async()=>{
+ const manifest=JSON.parse(await fs.readFile('manifest.webmanifest','utf8'));
+ const icon=manifest.icons.find(icon=>icon.purpose==='maskable');assert(icon);assert.equal(icon.sizes,'512x512');
+ const artwork=await fs.readFile('assets/icon-maskable.svg','utf8');assert.match(artwork,/<rect width="512" height="512" fill="#101114"/);
+ assert.match(artwork,/126 144/); // Identity fits well inside the central 80% safe circle.
+ assert((await fs.readFile('sw.js','utf8')).includes(icon.src));
+});

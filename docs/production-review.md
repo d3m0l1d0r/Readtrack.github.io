@@ -37,3 +37,7 @@ HTML do painel reduzido a estrutura. Código extraído para `dashboard.js` (esta
 ## Etapa 7 — Repositório
 
 Um shell completo (`index.html`), com rotas legadas preservadas por pequenos redirecionamentos. A demonstração passa a `?demo=1`, mantendo banco isolado e dados fictícios. Documentação auxiliar movida para docs/, licenças em docs/licenses/. README enxuto com manual do usuário e notas de desenvolvimento separados; README anterior preservado no histórico. Páginas legais e de contato continuam acessíveis.
+
+## Etapa 8 — Acessibilidade e PWA
+
+Ícone maskable 512×512 dedicado, com fundo opaco e símbolo dentro da área segura central. Manifest e cache offline atualizados. Seletores de destaque têm ação, nome da cor e HEX; grupo de cores identificado. Títulos de páginas dos destaques são subordinados ao painel; última leitura e continuar lendo são seções de nível 2. Foco do Pomodoro tem título principal acessível quando o cabeçalho visual é ocultado. iframe identificado por título. Validação física de instalação no Android e teste manual com leitor de tela permanecem recomendados.

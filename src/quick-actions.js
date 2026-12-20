@@ -61,7 +61,7 @@ popup.querySelector("#quick-color").onclick = () => {
     const button = document.createElement("button");
     button.style.setProperty("--note-color", value);
     button.title = name;
-    button.setAttribute("aria-label", name);
+    button.setAttribute("aria-label", "Mudar destaque para "+name.toLowerCase()+" ("+value+")");
     button.setAttribute("aria-pressed", current.item.color === name);
     button.innerHTML =
       '<span class="quick-dot">' +

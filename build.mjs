@@ -59,7 +59,7 @@ const fsUpdate=await fs.readFile('src/update.js','utf8');
 await fs.writeFile('atualizar.html',(await fs.readFile('src/update-template.html','utf8')).replace('/*UPDATE*/',()=>fsUpdate));
 // Version every shell build. User data stays in IndexedDB, never in CacheStorage.
 const {createHash}=await import('node:crypto');
-const shell=['./','index.html','leitura.html','demo.html','atualizar.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/favicon.svg','assets/public-motion.js','assets/workspace-public.js','assets/workspace.css','src/design.css','src/theme.js','sobre.html','privacidade.html','termos.html','contato.html',...appFiles,...(await fs.readdir('assets/backgrounds')).map(n=>'assets/backgrounds/'+n)];
+const shell=['./','index.html','leitura.html','demo.html','atualizar.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/favicon.svg','assets/public-motion.js','assets/workspace-public.js','assets/workspace.css','src/design.css','src/theme.js','sobre.html','privacidade.html','termos.html','contato.html',...appFiles,...(await fs.readdir('assets/backgrounds')).map(n=>'assets/backgrounds/'+n)];
 const version=createHash('sha256').update(html+JSON.stringify(appFiles)+fsUpdate+'network-first-navigation/no-store-precache-v1').digest('hex').slice(0,16);
 const sw=`const CACHE='readtrack-shell-${version}',OCR='readtrack-ocr-v1',SHELL=${JSON.stringify(shell)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(url=>new Request(new URL(url,self.location.href),{cache:'no-store'}))))));

@@ -125,7 +125,7 @@ function colors() {
     const b = document.createElement("button");
     b.style.setProperty("--color", value);
     b.title = name;
-    b.setAttribute("aria-label", "Destacar em " + name.toLowerCase());
+    b.setAttribute("aria-label", "Destacar em " + name.toLowerCase() + " ("+value+")");
     b.dataset.color = name;
     markerMode(true);
     b.onclick = () => {
@@ -152,7 +152,7 @@ function notes() {
     list.innerHTML =
       '<div class="empty"><i>' +
       icon("note") +
-      "</i><h2>Nenhum destaque ainda</h2><p>Escolha uma cor e selecione um trecho do PDF para destacá-lo.</p></div>";
+      "</i><h3>Nenhum destaque ainda</h3><p>Escolha uma cor e selecione um trecho do PDF para destacá-lo.</p></div>";
     return;
   }
   let group,lastPage;
@@ -164,7 +164,7 @@ function notes() {
     b.className = "note";
     b.style.setProperty("--color", colorValue(item.color));
     if(lastPage!==item.page){
-      const heading=document.createElement("h2");heading.textContent="Página "+item.page;
+      const heading=document.createElement("h3");heading.textContent="Página "+item.page;
       group=document.createElement("ul");group.className="outline-list note-list";group.setAttribute("aria-label",heading.textContent);list.append(heading,group);lastPage=item.page;
     }
     b.append(document.createTextNode(item.text));
