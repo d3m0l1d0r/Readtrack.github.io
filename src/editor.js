@@ -1,3 +1,4 @@
+import {abntCitation} from "./academic.mjs";
 import { colorValue,palette } from "./annotations.js";
 const editor = document.querySelector("#editor");
 const comment = editor.querySelector("#comment");
@@ -11,8 +12,9 @@ for (const [name, value] of Object.entries(palette)) {
 }
 colorField.onchange = () =>
   (excerpt.style.borderColor = colorValue(colorField.value));
-let commit;
-export function editNote(item, filename, color, onCommit) {
+let commit, citation;
+export function editNote(item, filename, color, onCommit, metadata = {}) {
+  citation = abntCitation({...metadata,pdfName:filename},item.text,item.page);
   excerpt.textContent = item.text;
   excerpt.style.borderColor = color;
   source.textContent = filename + ", p. " + item.page;
@@ -39,7 +41,7 @@ editor.querySelector("#edit-form").onsubmit = (e) => {
 editor.querySelector("#dismiss").onclick = () => editor.close();
 editor.querySelector("#remove").onclick = () => finish(null);
 editor.querySelector("#copy").onclick = async () => {
-  const quote = "“" + excerpt.textContent + "” (" + source.textContent + ")";
+  const quote = citation;
   try {
     if (!navigator.clipboard) throw Error();
     await navigator.clipboard.writeText(quote);

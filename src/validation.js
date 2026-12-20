@@ -1,3 +1,4 @@
+import {bibliographicFields} from "./academic.mjs";
 import {manualDateTimestamp} from "./manual-reading-model.mjs";
 // Backups are external input. Validate them before touching persistent records.
 const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -41,12 +42,13 @@ export function normalizeLibrary(value, strict = true) {
     ids.add(id);
     const cover = safeCover(item.cover);
     if (strict && item.cover && !cover) throw Error('A capa deve ser uma imagem local PNG, JPEG, WebP ou GIF.');
-    const result = {...item, id, kind, cover};
+    const result = {...item, ...bibliographicFields(item), id, kind, cover};
     for (const field of ['title','author','category','summary','otherSources','pdfName','startDate','finishDate']) result[field] = text(item[field]);
     result.startDate=date(item.startDate);result.finishDate=date(item.finishDate);
     if (!result.title.trim()) throw Error('Documento sem título.');
     for (const field of ['totalPages','currentPage','pdfPage','lastReadAt','createdAt']) if (item[field] !== undefined) result[field] = Math.floor(number(item[field]));
     result.totalPages = number(item.totalPages);
+    if (!Number.isInteger(result.totalPages)) throw Error("O total de páginas deve ser inteiro.");
     result.currentPage = result.totalPages ? Math.min(result.totalPages,number(item.currentPage)) : number(item.currentPage);
     result.status = ['todo','doing','paused','done','dropped'].includes(item.status) ? item.status : 'todo';
     if (item.pdfKey) result.pdfKey = identifier(item.pdfKey);

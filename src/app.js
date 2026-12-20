@@ -9,6 +9,7 @@ import { openPdf } from "./reader.js";
 import { colorValue, palette, readSelection, paint } from "./annotations.js";
 import * as store from "./storage.js";
 import { showActions, leaveHighlight } from "./quick-actions.js";
+import {documentMetadata} from "./academic.mjs";
 import { editNote } from "./editor.js";
 import { continuous } from "./flow.js";
 import { setupOptions, trackerReady, tracker } from "./options.js";
@@ -117,7 +118,7 @@ function saveChange(item) {
   };
 }
 function edit(item) {
-  editNote(item, $("#name").textContent, colorValue(item.color), saveChange(item));
+  editNote(item, $("#name").textContent, colorValue(item.color), saveChange(item), documentMetadata(id,$("#name").textContent,window.records));
 }
 function colors() {
   for (const [name, value] of Object.entries(palette)) {

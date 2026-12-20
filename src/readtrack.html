@@ -467,7 +467,7 @@
               status: 'todo',
             };
         return `<div id="modal"><form id="bf" class="registration-form">${registrationHeader(editing?'Editar livro':'Novo livro')}<div class="registration-body"><fieldset class="registration-section"><legend>Sobre o livro</legend><label class="registration-upload"><span>${navIcons.folder} Adicionar PDF <small>Opcional</small></span><input name="pdf" type="file" accept="application/pdf,.pdf"></label><small id="pdf-info" role="status">${esc(b.pdfName||'')}</small><label>Título<input name="title" required value="${esc(b.title)}" placeholder="Nome do livro"></label><label>Autor<input name="author" value="${esc(b.author)}" placeholder="Nome do autor"></label>${categoryField(b.category||'Outros')}</fieldset><section class="online-covers" data-online-covers aria-label="Capas online"><div class="online-cover-heading"><label><input type="checkbox" data-cover-auto aria-label="Buscar capas automaticamente">Busca automática</label><button type="button" data-cover-search aria-label="Buscar capas online">${navIcons.search} Buscar</button></div><small>Open Library: apenas título e autor são consultados online. Escolha a sua edição.</small><p data-cover-status role="status"></p><div class="online-cover-results" data-cover-results></div></section><details class="registration-cover"><summary>Outras opções de capa</summary><fieldset class="cover-options"><legend class="sr-only">Capa do livro</legend><label for="cover-mode">Estilo<select id="cover-mode" name="coverMode">${b.cover ? '<option value="current">Manter capa atual</option>' : ''}<option value="online"${!b.cover&&(!b.coverMode||b.coverMode==='online')?' selected':''}>Buscar capa online</option><option value="generated"${b.coverMode==='generated'?' selected':''}>Capa simples do ReadTrack</option><option value="custom"${b.coverMode==='custom'?' selected':''}>Escolher uma imagem</option><option value="pdf"${b.coverMode==='pdf'?' selected':''}>Usar primeira página do PDF</option></select></label><label id="cover-upload"${b.coverMode==='custom'?'':' hidden'}>Imagem da capa<input name="cover" type="file" accept="image/png,image/jpeg,image/webp"></label><p id="cover-feedback" role="status"></p></fieldset></details>
-${registrationProgress(b)}</div>${registrationFooter()}</form></div>`;
+<details class="registration-bibliography"><summary>Dados bibliográficos</summary><fieldset class="registration-section"><legend class="sr-only">Citação acadêmica</legend><label>Editora<input name="publisher" value="${esc(b.publisher||'')}"></label><div class="registration-grid"><label>Ano<input name="publicationYear" inputmode="numeric" pattern="[1-9][0-9]{3}" maxlength="4" value="${esc(b.publicationYear||'')}"></label><label>Edição<input name="edition" value="${esc(b.edition||'')}"></label></div><label>ISBN<input name="isbn" value="${esc(b.isbn||'')}"></label></fieldset></details>${registrationProgress(b)}</div>${registrationFooter()}</form></div>`;
       }
       // Sessões de leitura e Pomodoro (telas)
       function tview() {
@@ -1409,6 +1409,9 @@ ${bTail(a)}`;
         if(!parent.readTrackCategories.includes(f.elements.cat.value)){
           f.elements.cat.setCustomValidity('Escolha uma categoria da lista.');f.elements.cat.reportValidity();return;
         }
+        let bibliography={};
+        try { if(f.elements.publisher)bibliography=parent.readTrackBibliography(Object.fromEntries(['publisher','publicationYear','edition','isbn'].map(k=>[k,f.elements[k].value]))); }
+        catch(error){f.querySelector('#registration-status').textContent=error.message;return;}
         const originalState=parent.records.getItem(KEY);
         const attached=f.elements.pdf?.files[0];
         const saveButton=f.querySelector('[type="submit"]');
@@ -1444,6 +1447,7 @@ ${bTail(a)}`;
         }
         if(!f.isConnected)return;
         const d = {
+          ...bibliography,
           title: g('title').trim(),
           author: isA
             ? [

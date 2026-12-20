@@ -1,0 +1,13 @@
+# Revisão de produção
+
+## Linha de base — aac6d8c
+
+`npm ci`, `npm test` e `npm run build` executados antes das edições. 39 testes passaram. O SHA-256 de index.html permaneceu `6caf1274cb74f9542633c77539b34de785c3dcdee350d4b149dd3faf60280c65`.
+
+Chunk compartilhado do PDF.js, worker e recursos: **4300334 bytes** (`chunk-PUWN2EYA.js`). Código da entrada do leitor: **487205 bytes**. assets.json: **2591166 bytes**.
+
+Abertura da visão geral: mediana **3326 ms**, cinco contextos novos do Chromium, RTT 40 ms e download 1,6 Mbit/s, servidor HTTP local. Mede a interface utilizável, não download/OCR de um documento.
+
+## Etapa 1 — Citação acadêmica
+
+Campos opcionais editora, ano, edição e ISBN; total de páginas inteiro. ISBN-10/13 validado por dígito verificador. Registros legados recebem campos vazios na leitura, sem alterar identidade, documentos ou destaques. Cópia de citação inclui autor, ano, página do destaque e referência ABNT. Dados ausentes usam [S. l.], [s. n.] e [s. d.]; não são inventados. Autores múltiplos separados por ponto e vírgula. A página é a página física do PDF, podendo diferir da paginação impressa.

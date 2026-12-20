@@ -1,3 +1,4 @@
+import {bibliographicFields} from "./academic.mjs";
 import {timerClock,remainingRing,readingPercent,completedMinutes,goalDisplayProgress} from './numeric-display.mjs';
 import {setupCoverSearch,selectedOnlineCover} from './cover-search.js';
 import readingSpaceStyles from "./reading-space.css" with {type:"text"};
@@ -35,6 +36,7 @@ window.readTrackNumbers={clock:timerClock,ring:remainingRing,percent:readingPerc
 window.readTrackOnlineCover=selectedOnlineCover;
 window.readTrackManualTransition = manualReadingTransition;
 window.validateReadTrack = normalizeLibrary;
+window.readTrackBibliography = bibliographicFields;
 window.validateReadTrackTimer = normalizeTimer;
 window.safeReadTrackCover = safeCover;
 window.readTrackCover = bookCover;
