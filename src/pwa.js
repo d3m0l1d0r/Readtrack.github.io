@@ -1,3 +1,4 @@
+import {confirmDialog} from "./dialogs.js";
 let promptEvent,registration;
 addEventListener('beforeinstallprompt',event=>{event.preventDefault();promptEvent=event;dispatchEvent(new Event('readtrack-installable'));});
 export function registerPwa(){
@@ -26,7 +27,7 @@ export function pwaSettings(doc,parent){
        worker.addEventListener('statechange',check);check();
      });
      if(registration?.waiting){
-       if(!confirm('Atualizar agora? Conclua e salve edições abertas antes de continuar.'))return;
+       if(!await confirmDialog('Atualizar agora? Conclua e salve edições abertas antes de continuar.',doc))return;
        sessionStorage.setItem('readtrack-updating','1');registration.waiting.postMessage('ACTIVATE');
      }else state.textContent='Você está com a versão mais recente disponível.';
    }catch{state.textContent='Não foi possível concluir a atualização. Confira a conexão e tente novamente. Sua versão offline continua disponível.';}

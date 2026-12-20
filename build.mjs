@@ -1,8 +1,5 @@
 import fs from "node:fs/promises";
-import { build, transform } from "esbuild";
-// Parse the embedded application too, so template syntax errors fail the build.
-const dashboard = await fs.readFile("src/readtrack.html","utf8");
-for (const match of dashboard.matchAll(/<script>([\s\S]*?)<\/script>/g)) await transform(match[1], {loader:"js"});
+import { build } from "esbuild";
 // PDF.js resources remain independent binary files, requested only by a PDF page.
 for (const dir of ["cmaps", "standard_fonts"]) {
   const target="assets/pdfjs/"+dir;
@@ -16,8 +13,10 @@ for(const [key,name] of Object.entries(names)){
  const svg=await fs.readFile("node_modules/lucide-static/icons/"+name+".svg","utf8");
  icons[key]=svg.slice(svg.indexOf("<svg")).replace("<svg",'<svg aria-hidden="true"');
 }
+const dashboardBundle=await build({entryPoints:['src/dashboard.js'],bundle:true,format:'iife',write:false,minify:true,define:{APP_ICONS:JSON.stringify(icons)},target:'es2022',logLevel:'silent'});
 await fs.rm('assets/app',{recursive:true,force:true});
 const compiled=await build({
+ plugins:[{name:'dashboard-runtime',setup(b){b.onResolve({filter:/^readtrack:dashboard$/},()=>({path:'runtime',namespace:'dashboard'}));b.onLoad({filter:/.*/,namespace:'dashboard'},()=>({contents:dashboardBundle.outputFiles[0].text,loader:'text'}));}}],
  define:{APP_ICONS:JSON.stringify(icons)},entryPoints:['src/boot.ts'],bundle:true,
  format:'esm',splitting:true,minify:true,write:true,outdir:'assets/app',entryNames:'[name]-[hash]',chunkNames:'chunks/[name]-[hash]',metafile:true,
  loader:{'.pdf':'base64'},logLevel:'silent',target:'es2022'

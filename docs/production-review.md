@@ -29,3 +29,7 @@ Remoções confirmadas pelo usuário: temas excedentes, fundos decorativos, cont
 ## Etapa 5 — Retrospectiva manual
 
 Remoções confirmadas: convites automáticos de fim de mês/ano e opção de marca. A retrospectiva mensal/anual, PNG, legenda e compartilhamento continuam acessíveis manualmente na Biblioteca e Estatísticas. Preferências antigas de convite são normalizadas para desativadas e a antiga preferência de marca não altera novas imagens. Testes antigos de convites foram substituídos por testes da ausência dos convites e preservação da exportação manual.
+
+## Etapa 6 — Manutenção
+
+HTML do painel reduzido a estrutura. Código extraído para `dashboard.js` (estado, telas e eventos) e `tracker.js` (adaptador com estado vivo explícito), empacotados com esbuild como os demais módulos; sem eval ou carregamento externo. Diálogos do app para importar JSON, restaurar backup, aplicar atualização e avisar falha de gravação. Menu “Pomodoro” mantém a tela de sessões e leitura. Testes de navegador verificam cadastro/anexo, falha de ISBN, citação com página exata, downloads, recursos offline, cancelar/confirmar importação, migração de temas e ausência de requisições externas. Corrigida colisão de variável encontrada no teste do cadastro de PDF durante a extração.

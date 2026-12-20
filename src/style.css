@@ -2301,3 +2301,5 @@ button svg{flex-shrink:0;vertical-align:middle}
 
 /* Numeric readouts stay aligned and never interpolate their text. */
 :is(.k,.big,.clk,.ws,.book,.goal-summary,.goal-calendar,.widget-number,output,input[type=number],#position,#elapsed){font-variant-numeric:tabular-nums lining-nums}
+.app-dialog{width:min(440px,calc(100% - 32px));padding:24px;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:16px;background:var(--surface);color:var(--ink)}
+.app-dialog p{margin:0 0 24px;line-height:1.6}.app-dialog .row{display:flex;justify-content:flex-end;gap:8px}.app-dialog::backdrop{background:rgb(0 0 0 / .55)}

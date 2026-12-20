@@ -1,20 +1,23 @@
-// This adapter runs in the attached ReadTrack document and uses its native state and timer.
+export function installTracker(state) {
+const {KEY,GT,PER,uid,dk,nonnegative,activityLevel,dailyCalendarGoal,clock,rdMs,tNew,tStart,tPause,tSave,render,go,save,findItem,V,bcard}=state;
+// Adapter receives live dashboard state and explicit actions, never implicit globals.
 const findPdf = (key) =>
-  [...S.books, ...S.articles].find((book) => book.pdfKey === key);
+  [...state.S.books, ...state.S.articles].find((book) => book.pdfKey === key);
 let manualWriting = false;
 async function commitManual(command) {
   if(manualWriting)throw Error('Aguarde a gravação do registro.');
   manualWriting=true;
   try {
-    const next=parent.readTrackManualTransition(S,command,new Date(),T?.bookId);
+    const next=parent.readTrackManualTransition(state.S,command,new Date(),state.T?.bookId);
     try {await parent.records.setItemAsync(KEY,JSON.stringify(next));}
     catch {throw Error("Não foi possível salvar. Verifique o espaço disponível e tente novamente.");}
-    S=next;render();
+    state.S=next;render();
   } finally {manualWriting=false;}
 }
 window.pdfReader = {
+  findPdf,readingActions,
   manualReadingSnapshot(bookId,id) {
-    const session=id?S.sessions.find(s=>s.id===id&&s.source==='manual'):null;
+    const session=id?state.S.sessions.find(s=>s.id===id&&s.source==='manual'):null;
     if(id&&!session)throw Error('Registro manual não encontrado.');
     const book=findItem(session?.bookId||bookId);
     if(!book&&!session)throw Error('Livro não encontrado.');
@@ -25,11 +28,11 @@ window.pdfReader = {
   monthlyShareSnapshot(){
     const book=b=>({id:b.id,title:b.title,author:b.author,category:b.category,status:b.status,finishDate:b.finishDate,cover:b.cover});
     const session=s=>({id:s.id,bookId:s.bookId,startTime:s.startTime,pagesRead:s.pagesRead,duration:s.duration,source:s.source,pomodoroCycles:s.pomodoroCycles});
-    return {books:S.books.map(book),articles:S.articles.map(book),sessions:S.sessions.map(session)};
+    return {books:state.S.books.map(book),articles:state.S.articles.map(book),sessions:state.S.sessions.map(session)};
   },
   goalCalendarSnapshot() {
     const days={};
-    for(const session of S.sessions){const key=dk(session.startTime),day=days[key]||(days[key]={p:0,ms:0,n:0,pomodoroSessions:0});day.p+=nonnegative(session.pagesRead);day.ms+=nonnegative(session.duration);day.n++;if(session.source!=="manual")day.pomodoroSessions++;}
+    for(const session of state.S.sessions){const key=dk(session.startTime),day=days[key]||(days[key]={p:0,ms:0,n:0,pomodoroSessions:0});day.p+=nonnegative(session.pagesRead);day.ms+=nonnegative(session.duration);day.n++;if(session.source!=="manual")day.pomodoroSessions++;}
     for(const day of Object.values(days))day.level=activityLevel(day.ms,day.p);
     const goal=dailyCalendarGoal();
     return {today:dk(Date.now()),days,goal:goal?{type:goal.type,target:goal.target}:null};
@@ -38,14 +41,14 @@ window.pdfReader = {
   async createQuickGoal(type,target) {
     if (!Object.hasOwn(GT,type) || !Number.isFinite(target) || target <= 0 || target > 1000000 || (type==='hoursWeek' ? target % .5 !== 0 : !Number.isInteger(target))) throw Error('Meta inválida.');
     const goal={id:uid(),type,target,name:'',deadline:'',manual:false,period:PER[type]};
-    const next={...S,goals:[goal,...S.goals],set:{...S.set,...(['pagesDay','minDay'].includes(type)?{calendarGoal:goal.id}:{})}};
+    const next={...state.S,goals:[goal,...state.S.goals],set:{...state.S.set,...(['pagesDay','minDay'].includes(type)?{calendarGoal:goal.id}:{})}};
     await parent.records.setItemAsync(KEY,JSON.stringify(next));
-    S=next;render();
+    state.S=next;render();
   },
-  refreshLibrary(){if(cur==='lib')render();},
-  currentView:()=>cur,
+  refreshLibrary(){if(state.cur==='lib')render();},
+  currentView:()=>state.cur,
   navigate(view){if(["dash","lib","read","stats","hist","set"].includes(view))go(view)},
-  focusActive:()=>focus,
+  focusActive:()=>state.focus,
   startDate(key){return findPdf(key)?.startDate||""},
   position(key) {
     return findPdf(key)?.pdfPage || 1;
@@ -68,17 +71,17 @@ window.pdfReader = {
         cover: "",
         notes: "",
       };
-      S.books.push(book);
+      state.S.books.push(book);
     }
     if (
-      !book.startDate || S.lastPdf !== book.id ||
+      !book.startDate || state.S.lastPdf !== book.id ||
       !book.lastReadAt ||
       book.pdfPage !== page ||
       book.currentPage !== page ||
       book.totalPages !== total
     ) {
       book.startDate ||= dk(Date.now());
-      S.lastPdf = book.id;
+      state.S.lastPdf = book.id;
       book.lastReadAt = Date.now();
       book.pdfPage = page;
       book.totalPages = total;
@@ -87,18 +90,18 @@ window.pdfReader = {
     }
   },
   status(key) {
-    const same = !!T && !!findPdf(key) && T.bookId === findPdf(key).id;
+    const same = !!state.T && !!findPdf(key) && state.T.bookId === findPdf(key).id;
     return {
       same,
-      busy: !!T,
-      running: same && T.running,
-      done: same && T.done,
+      busy: !!state.T,
+      running: same && state.T.running,
+      done: same && state.T.done,
       elapsed: same ? clock(rdMs()) : "",
-      remaining: same ? clock(T.running ? T.end - Date.now() : T.rem,true) : "",
+      remaining: same ? clock(state.T.running ? state.T.end - Date.now() : state.T.rem,true) : "",
       phase: same
-        ? T.done
+        ? state.T.done
           ? "Concluído"
-          : T.mode === "work"
+          : state.T.mode === "work"
             ? "Leitura"
             : "Descanso"
         : "",
@@ -106,8 +109,8 @@ window.pdfReader = {
   },
   start(key) {
     const book = findPdf(key);
-    if (!book || (T && T.bookId !== book.id)) return;
-    if (!T) tNew(book.id);
+    if (!book || (state.T && state.T.bookId !== book.id)) return;
+    if (!state.T) tNew(book.id);
     tStart();
     render();
   },
@@ -127,24 +130,24 @@ window.pdfReader = {
 const api = window.pdfReader;
 const heldFiles = new Map();
 api.persistBook = async (record) => {
-  const books = S.books.slice(),
+  const books = state.S.books.slice(),
     index = books.findIndex((b) => b.id === record.id);
   if (index < 0) books.push(record);
   else books[index] = record;
-  const state = { ...S, books };
+  const next = { ...state.S, books };
   try {
-    await parent.records.setItemAsync(KEY, JSON.stringify(state));
+    await parent.records.setItemAsync(KEY, JSON.stringify(next));
   } catch {
     delete record.pdfData;
     try {
-      await parent.records.setItemAsync(KEY, JSON.stringify(state));
+      await parent.records.setItemAsync(KEY, JSON.stringify(next));
     } catch {
       throw Error(
         "Armazenamento local cheio. Não foi possível salvar o cadastro.",
       );
     }
   }
-  S = state;
+  state.S = next;
   if (record.pdfData) heldFiles.delete(record.pdfKey);
 };
 api.cacheOpenFile = async (key, file, cover) => {
@@ -191,22 +194,22 @@ function readingActions(book,pomodoro=false) {
 }
 const bookView = V.book,
   dashView = V.dash;
-V.book = () => readingActions(findItem(ob)) + bookView();
+V.book = () => readingActions(findItem(state.ob)) + bookView();
 
 V.dash = () => {
-  const last = [...S.books,...S.articles]
+  const last = [...state.S.books,...state.S.articles]
     .filter((b) => b.lastReadAt)
     .sort((a, b) => b.lastReadAt - a.lastReadAt)[0];
   return dashView(last?'<section class="last"><h3>Última leitura</h3>'+bcard(last,false)+'</section>':'');
 };
 let outside = false;
 function contextBook() {
-  return findItem(!focus && cur === "book" ? ob : T?.bookId);
+  return findItem(!state.focus && state.cur === "book" ? state.ob : state.T?.bookId);
 }
 function readBook(book) {
   const file = heldFiles.get(book.pdfKey);
   if (api.onRead?.(book, file, outside)) return;
-  if(!document.querySelector("#pdf-status")){ob=book.id;focus=false;go("book")}
+  if(!document.querySelector("#pdf-status")){state.ob=book.id;state.focus=false;go("book")}
   document.querySelector("#pdf-status").textContent =
     "PDF não encontrado. Selecione o arquivo para continuar.";
   document.querySelector("#locate-pdf").hidden = false;
@@ -218,7 +221,7 @@ document.addEventListener("click", (e) => {
   const book = contextBook();
   if (!book) return;
   if (outside && !book.pdfKey) {
-    sel = book.id;
+    state.sel = book.id;
     go("read");
     return;
   }
@@ -240,7 +243,7 @@ document.addEventListener("change", async (e) => {
     await api.persistBook(updated);
     if (outside) {
       render();
-      if(!document.querySelector("#pdf-status")){ob=book.id;focus=false;go("book")}
+      if(!document.querySelector("#pdf-status")){state.ob=book.id;state.focus=false;go("book")}
   document.querySelector("#pdf-status").textContent =
         "Arquivo localizado. Clique em Ler fora.";
       return;
@@ -253,15 +256,17 @@ document.addEventListener("change", async (e) => {
 });
 
 api.resumeReader = () => {
-  const book = [...S.books,...S.articles].filter(b=>b.pdfKey).sort((a,b)=>(b.lastReadAt||0)-(a.lastReadAt||0))[0];
+  const book = [...state.S.books,...state.S.articles].filter(b=>b.pdfKey).sort((a,b)=>(b.lastReadAt||0)-(a.lastReadAt||0))[0];
   if(book)readBook(book);
 };
 api.readerOpened = () => {parent.records.setItem("reader.seen","true");};
 
 api.readingPace = key => {
   const book=findPdf(key);
-  const sessions=book?S.sessions.filter(s=>s.bookId===book.id):[];
+  const sessions=book?state.S.sessions.filter(s=>s.bookId===book.id):[];
   const minutes=sessions.reduce((sum,s)=>sum+nonnegative(s.duration),0)/60000;
   const pages=sessions.reduce((sum,s)=>sum+nonnegative(s.pagesRead),0);
   return {rate:minutes>0?pages/minutes:0};
 };
+
+}

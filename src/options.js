@@ -27,7 +27,7 @@ import styles from "./style.css" with {type:"text"};
 import workspaceStyles from "../assets/workspace.css" with {type:"text"};
 import design from "./design.css" with {type:"text"};
 import trackHTML from "./readtrack.html" with { type: "text" };
-import adapter from "./tracker.js" with { type: "text" };
+import dashboardRuntime from "readtrack:dashboard";
 import { downloadMarkdown,downloadBibtex } from "./markdown.js";
 import * as store from "./storage.js";
 const $ = (s) => document.querySelector(s);
@@ -49,9 +49,9 @@ focusExperience(frame);
 
 export const trackerReady = new Promise((resolve) => {
   frame.addEventListener("load", () => { revealTracker($("#tracker"),$("#startup")); setupNumberControls(frame.contentDocument); setupTooltips(frame.contentDocument); setupDrawer(frame.contentDocument); setupCommands(frame.contentDocument); setupMotion(frame.contentDocument); setupReferenceContrast(frame.contentDocument); setupGoalCalendar(frame.contentDocument,frame.contentWindow.pdfReader); setupQuickGoal(frame.contentDocument,frame.contentWindow.pdfReader); setupManualReading(frame.contentDocument,frame.contentWindow.pdfReader); setupCoverSearch(frame.contentDocument,window.records); setupOnboarding(frame.contentDocument,window.records,frame.contentWindow.pdfReader); setupWorkspace(frame.contentDocument); setupOverviewWidgets(frame.contentDocument,frame.contentWindow.pdfReader); setupActivityWidget(frame.contentDocument,frame.contentWindow.pdfReader); setupReadingRecap(frame.contentDocument,frame.contentWindow.pdfReader); if(document.documentElement.dataset.demo)import('./demo.js').then(m=>m.showDemoRecap(frame.contentDocument,frame.contentWindow.pdfReader)); resolve(); }, { once: true });
-  frame.srcdoc = trackHTML.replace("/*ACTIVITY_LEVEL*/null",()=>activityLevel.toString()).replace("/*ACTIVITY_LABELS*/[]",()=>JSON.stringify(activityLabels)).replace('<script src="src/theme.js"></script>',()=>"<script>"+themeScript+"</script>").replace("</head>",()=>"<style>"+styles.split("/* Dashboard components */")[1].split("/* Shared components */")[0]+design+styles.split("/* Shared components */")[1]+workspaceStyles+readingSpaceStyles+"</style></head>").replace("/*NAV_ICONS*/{}",()=>JSON.stringify(APP_ICONS)).replace(
+  frame.srcdoc = trackHTML.replace('<script src="src/theme.js"></script>',()=>"<script>"+themeScript+"</script>").replace("</head>",()=>"<style>"+styles.split("/* Dashboard components */")[1].split("/* Shared components */")[0]+design+styles.split("/* Shared components */")[1]+workspaceStyles+readingSpaceStyles+"</style></head>").replace(
     "</body>",
-    () => "<script>" + adapter + "</script></body>",
+    () => "<script>" + dashboardRuntime + "</script></body>",
   );
 });
 export function tracker() {

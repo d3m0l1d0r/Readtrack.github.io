@@ -1,3 +1,4 @@
+import {messageDialog} from "./dialogs.js";
 interface RecordCache {
   getItem(key:string):string|null;
   setItem(key:string,value:string):void;
@@ -42,7 +43,7 @@ async function boot() {
   }
 
   function write(k:string,v:string|null) {
-    persist(k,v).catch(()=>alert("Não foi possível salvar. Verifique o espaço disponível e exporte um backup."));
+    persist(k,v).catch(()=>messageDialog("Não foi possível salvar. Verifique o espaço disponível e exporte um backup."));
   }
   window.studyDB = db;
   window.records = Object.assign(Object.create(null), {

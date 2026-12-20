@@ -1,3 +1,4 @@
+import {confirmDialog} from "./dialogs.js";
 import {validateBackup} from "./validation.js";
 import { savePdf } from "./save-pdf.js";
 import { createWorker } from "tesseract.js";
@@ -204,7 +205,7 @@ export function studyTools(current) {
         try {
           if(!input.files[0])return;
           const data = validateBackup(JSON.parse(await input.files[0].text()));
-          if (!confirm("Substituir os dados locais pelos do backup?")) return;
+          if (!await confirmDialog("Substituir os dados locais pelos do backup?")) return;
           await records.restoreAsync(data);
           location.reload();
         } catch {
