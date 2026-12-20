@@ -1,4 +1,3 @@
-import {setupRecapInvitations} from "./recap-invitations.js";
 import {
   monthlyRecap,
   yearlyRecap,
@@ -16,7 +15,6 @@ export function setupReadingRecap(doc, api) {
     const source = event.target.closest("[data-reading-recap]");
     if (source) { const menu = source.closest("details"); if(menu) menu.open = false; open(menu?.querySelector("summary") || source); }
   });
-  setupRecapInvitations(doc, api, open);
   function open(returnFocus, request) {
     if (dialog?.open) return;
     let saved = {};
@@ -91,7 +89,6 @@ export function setupReadingRecap(doc, api) {
         // Draw into a separate canvas so an old cover load never overwrites a newer month.
         const buffer = doc.createElement("canvas");
         const blob = await drawRecap(buffer, recap, {
-          branding:window.records.getItem("readtrack.shareBranding")==="true",
           format: format.value,
           palette,
           covers: covers.checked,

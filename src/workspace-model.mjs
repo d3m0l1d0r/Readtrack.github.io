@@ -21,7 +21,7 @@ export const defaults = Object.freeze({
   showLast: true,
   showContinue: true,
   heatmap: true,
-  recapInvitations: true,
+  recapInvitations: false,
 });
 const one = (value, values, fallback) =>
   values.includes(value) ? value : fallback;
@@ -55,6 +55,6 @@ export function normalizeWorkspace(input = {}) {
     showClock: input.showClock === true,
     showTime: input.showTime === true,
     heatmap: input.heatmap !== false,
-    recapInvitations: input.recapInvitations !== false,
+    recapInvitations: false,
   };
 }

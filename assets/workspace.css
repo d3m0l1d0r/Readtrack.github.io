@@ -31,7 +31,6 @@ html[data-show-date=off] [data-overview-block=date],html[data-show-clock=off] [d
 .library-title{display:none}#hd .reading-share-menu{margin-left:auto}#hd .reading-share-menu button{font-size:14px}#hd .reading-share-menu summary svg{width:20px;height:20px}
 .time-widget .widget-number{font-size:clamp(22px,3vw,36px);white-space:nowrap;letter-spacing:-.04em}@media(max-width:480px){.overview-context .time-widget{grid-column:1/-1;min-height:104px}}
 #hd .library-share{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-left:auto;background:transparent;box-shadow:none;border:0;padding:8px;font-size:14px}#hd .library-share svg{width:18px;height:18px}@media(max-width:480px){#hd .library-share{font-size:12px;max-width:200px}}
-.recap-invitation{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 24px;padding:16px 24px}.recap-invitation p{font-size:14px;margin:0}.recap-invitation>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.recap-invitation button{font-size:12px;display:inline-flex;align-items:center;gap:8px}.recap-invitation svg{width:16px;height:16px}.recap-invitation output{font-size:12px}.recap-invitation[hidden]{display:none!important}@media(max-width:600px){.recap-invitation{align-items:flex-start;flex-direction:column;padding:16px}.recap-invitation>div{width:100%}}
 
 .overview-main>[data-overview-block=week] .wk{margin:0}
 html[data-show-week=off][data-show-goals=off] .overview-calendar{width:100%;max-width:448px;justify-self:center}

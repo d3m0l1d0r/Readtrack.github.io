@@ -334,26 +334,6 @@ export async function drawRecap(canvas, recap, options) {
     font(c, story ? 36 : 32, 400, serif);
     wrap(c, value, x + 26, favoriteY + (story ? 93 : 83), 396, 2, 42);
   });
-  if(options.branding===true){
-  const footer = story ? 1690 : 1254;
-  c.strokeStyle = p.rule;
-  c.lineWidth = 1;
-  c.beginPath();
-  c.moveTo(margin, footer - 34);
-  c.lineTo(1000, footer - 34);
-  c.stroke();
-  book(c, margin, footer - 6, 40, p.accent);
-  c.fillStyle = p.ink;
-  font(c, 30, 600);
-  c.fillText("ReadTrack", margin + 56, footer + 22);
-  c.textAlign = "right";
-  font(c, 18);
-  c.fillStyle = p.muted;
-  c.fillText("d3m0l1d0r.github.io/Readtrack.github.io", 1000, footer + 19);
-  c.textAlign = "left";
-  font(c, 21);
-  c.fillText("Um capítulo de cada vez.", margin, footer + 66);
-  }
   return new Promise((resolve, reject) =>
     canvas.toBlob(
       (blob) =>

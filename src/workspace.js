@@ -107,12 +107,12 @@ function renderSettings(doc) {
   const target = doc.querySelector("#workspace-settings");
   if (!target || target.dataset.ready) return;
   target.dataset.ready = "true";
-  target.innerHTML = `<div class="settings-heading"><h2 tabindex="-1">Ambiente e widgets</h2><p>Deixe o seu espaço com a sua leitura.</p></div><div class="settings-card workspace-settings"><label class="setting-row"><span>Organização dos blocos</span><select data-workspace="layout" aria-label="Organização dos widgets"><option value="blocks">Widgets</option><option value="classic">Compacta</option></select></label><label class="setting-row"><span>Biblioteca</span><select data-workspace="libraryView"><option value="shelves">Estantes</option><option value="cards">Todos os livros</option></select></label><h3 class="workspace-subtitle">Blocos da visão geral</h3>${overviewControls()}<label class="workspace-check"><input type="checkbox" data-workspace="recapInvitations">Lembrar retrospectivas no fim do mês e do ano</label><div><button type="button" data-workspace-reset>Restaurar personalização</button></div><output id="workspace-feedback" role="status"></output></div>`;
+  target.innerHTML = `<div class="settings-heading"><h2 tabindex="-1">Ambiente e widgets</h2><p>Deixe o seu espaço com a sua leitura.</p></div><div class="settings-card workspace-settings"><label class="setting-row"><span>Organização dos blocos</span><select data-workspace="layout" aria-label="Organização dos widgets"><option value="blocks">Widgets</option><option value="classic">Compacta</option></select></label><label class="setting-row"><span>Biblioteca</span><select data-workspace="libraryView"><option value="shelves">Estantes</option><option value="cards">Todos os livros</option></select></label><h3 class="workspace-subtitle">Blocos da visão geral</h3>${overviewControls()}<div><button type="button" data-workspace-reset>Restaurar personalização</button></div><output id="workspace-feedback" role="status"></output></div>`;
   const advanced=doc.createElement('details');advanced.className='settings-advanced';
   const summary=doc.createElement('summary');summary.textContent='Personalizar aparência e widgets';advanced.append(summary);
   advanced.append(target.querySelector('.workspace-settings'));target.append(advanced);
   pwaSettings(doc,target);persistenceSettings(doc,target);
-  const share=doc.createElement('label');share.className='workspace-check';const branding=doc.createElement('input');branding.type='checkbox';branding.checked=window.records.getItem('readtrack.shareBranding')==='true';branding.onchange=()=>window.records.setItem('readtrack.shareBranding',String(branding.checked));share.append(branding,'Incluir ReadTrack e endereço do site no rodapé das retrospectivas');target.append(share);
+
   apply(doc);
 }
 export async function initWorkspace() {

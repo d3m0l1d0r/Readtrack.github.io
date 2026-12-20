@@ -25,3 +25,7 @@ Chunk compartilhado após extração: **1709062 bytes**. PDF de teste Helvetica 
 ## Etapa 4 — Personalização
 
 Remoções confirmadas pelo usuário: temas excedentes, fundos decorativos, controles de opacidade glass, cor dos botões e variantes de comentários. Quatro temas: Preto OLED, Ardósia, Sépia e Branco. Temas antigos têm equivalentes claros/escuros; preferências funcionais de widgets, calendário e biblioteca são preservadas. A leitura normaliza superfícies antigas para sólido sem apagar livros/documentos. Comentários usam um único tooltip completo com a cor do destaque. Cores de destaques e HEX permanecem disponíveis.
+
+## Etapa 5 — Retrospectiva manual
+
+Remoções confirmadas: convites automáticos de fim de mês/ano e opção de marca. A retrospectiva mensal/anual, PNG, legenda e compartilhamento continuam acessíveis manualmente na Biblioteca e Estatísticas. Preferências antigas de convite são normalizadas para desativadas e a antiga preferência de marca não altera novas imagens. Testes antigos de convites foram substituídos por testes da ausência dos convites e preservação da exportação manual.
