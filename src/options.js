@@ -1,3 +1,4 @@
+import {timerClock,remainingRing,readingPercent,completedMinutes,goalDisplayProgress} from './numeric-display.mjs';
 import {setupCoverSearch,selectedOnlineCover} from './cover-search.js';
 import readingSpaceStyles from "./reading-space.css" with {type:"text"};
 import {manualReadingTransition} from "./manual-reading-model.mjs";
@@ -30,6 +31,7 @@ import { downloadMarkdown } from "./markdown.js";
 import * as store from "./storage.js";
 const $ = (s) => document.querySelector(s);
 window.readTrackHighlights = store.load;
+window.readTrackNumbers={clock:timerClock,ring:remainingRing,percent:readingPercent,minutes:completedMinutes,goal:goalDisplayProgress};
 window.readTrackOnlineCover=selectedOnlineCover;
 window.readTrackManualTransition = manualReadingTransition;
 window.validateReadTrack = normalizeLibrary;
@@ -141,18 +143,20 @@ export function setupOptions(current, resize) {
     const indicator = $("#elapsed");
     indicator.hidden = !s.same;
     indicator.disabled = s.done;
-    indicator.title = s.same
+    indicator.dataset.tip = s.same
       ? (s.running ? "Pausar" : "Continuar") + " · Tempo lido: " + s.elapsed
       : "";
-    indicator.textContent = s.same
+    const indicatorText = s.same
       ? (s.running ? "● " : "Ⅱ ") + s.phase + " · " + s.remaining
       : "";
+    if(indicator.textContent!==indicatorText)indicator.textContent=indicatorText;
     $("#session").disabled = s.done;
-    $("#session").textContent = s.same
+    const sessionText = s.same
       ? s.running
         ? "Pausar sessão"
         : "Continuar sessão"
       : "Iniciar sessão de leitura";
+    if($("#session").textContent!==sessionText)$("#session").textContent=sessionText;
     $("#end-session").hidden = !s.same;
   }
   $("#session").onclick = async () => {

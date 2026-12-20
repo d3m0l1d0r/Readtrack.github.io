@@ -93,17 +93,11 @@
           (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
         );
       const fmtT = (ms) => {
-        const m = Math.round(ms / 60000);
+        const m = parent.readTrackNumbers.minutes(ms);
         return m >= 60 ? Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : m + ' min';
       };
-      const clock = (ms) => {
-        ms = Math.max(0, ms);
-        const m = Math.floor(ms / 60000),
-          s = Math.floor((ms % 60000) / 1000);
-        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-      };
-      const pct = (b) =>
-        b.totalPages ? Math.min(100, Math.round((b.currentPage / b.totalPages) * 100)) : 0;
+      const clock = (ms,countdown=false) => parent.readTrackNumbers.clock(ms,countdown);
+      const pct = b => parent.readTrackNumbers.percent(b.currentPage,b.totalPages);
       const ST = {
           todo: 'Quero ler',
           doing: 'Lendo',
@@ -238,14 +232,24 @@
           mode: 'work',
           running: false,
           rem: dur('work'),
+          phaseDuration: dur('work'),
+          cycleTarget: Math.max(1,Math.round(+S.set.cycles||4)),
           readMs: 0,
           cycles: 0,
           wStart: null,
           end: null,
         };
       }
+      function applyTimerSettings(){
+        if(!T)return;
+        if(!T.running&&T.mode==='work'&&T.wStart===null&&!T.readMs&&!T.cycles){
+          T.rem=dur('work');T.phaseDuration=T.rem;T.cycleTarget=Math.max(1,Math.round(+S.set.cycles||4));
+        }
+        saveT();
+      }
       function tStart() {
         if (T.running || T.done) return;
+        if(T.mode==='work'&&T.wStart===null&&!T.readMs&&!T.cycles){T.rem=dur('work');T.phaseDuration=T.rem;T.cycleTarget=Math.max(1,Math.round(+S.set.cycles||4));}
         const n = Date.now();
         T.running = true;
         T.end = n + T.rem;
@@ -262,18 +266,25 @@
       }
       function paintT() {
         if (!T) {
-          document.title = 'ReadTrack';
+          if(document.title!=='ReadTrack')document.title = 'ReadTrack';
           return;
         }
+        T.phaseDuration ||= dur(T.mode);
+        T.cycleTarget ||= Math.max(1,Math.round(+S.set.cycles||4));
         const rm = T.running ? Math.max(0, T.end - Date.now()) : T.rem,
-          t = clock(rm),
+          t = clock(rm,true),
           e = $('#tmr'),
           r = $('#rd'),
           g = $('#ring');
-        if (e) e.textContent = t;
-        if (r) r.textContent = clock(rdMs());
-        if (g) g.style.strokeDashoffset = T.done ? 0 : 565.5 * (1 - rm / dur(T.mode));
-        document.title = T.running ? t + ' · ReadTrack' : 'ReadTrack';
+        if (e && e.textContent!==t) e.textContent = t;
+        const elapsed=clock(rdMs());
+        if (r && r.textContent!==elapsed) r.textContent = elapsed;
+        if (g) {
+          const offset=parent.readTrackNumbers.ring(rm,T.phaseDuration,T.done);
+          if(parseFloat(g.style.strokeDashoffset)!==offset)g.style.strokeDashoffset=String(offset);
+        }
+        const title=T.running ? t + ' · ReadTrack' : 'ReadTrack';
+        if(document.title!==title)document.title=title;
       }
       function tSkip() {
         if (!T || T.done) return;
@@ -282,7 +293,7 @@
           if (rdMs() < 1000) return;
           if (T.running) T.readMs += n - T.wStart;
           T.cycles++;
-          if (T.cycles >= (+S.set.cycles || 4)) {
+          if (T.cycles >= (T.cycleTarget||+S.set.cycles||4)) {
             T.done = true;
             T.running = false;
             T.rem = 0;
@@ -291,7 +302,7 @@
           }
           T.mode = T.cycles % 4 === 0 ? 'long' : 'short';
         } else T.mode = 'work';
-        T.rem = dur(T.mode);
+        T.rem = dur(T.mode);T.phaseDuration=T.rem;
         if (T.running) {
           T.end = n + T.rem;
           T.wStart = T.mode === 'work' ? n : null;
@@ -341,7 +352,7 @@
           if (T.mode === 'work') {
             T.readMs += T.end - T.wStart;
             T.cycles++;
-            if (T.cycles >= (+S.set.cycles || 4)) {
+            if (T.cycles >= (T.cycleTarget||+S.set.cycles||4)) {
               T.done = true;
               T.running = false;
               T.rem = 0;
@@ -352,7 +363,7 @@
           } else T.mode = 'work';
           const s = T.end;
           if (T.mode === 'work') T.wStart = s;
-          T.end = s + dur(T.mode);
+          T.phaseDuration=dur(T.mode);T.end=s+T.phaseDuration;
           ch = true;
         }
         if (ch) {
@@ -360,14 +371,27 @@
           saveT();
           if (cur === 'read' || focus) render();
         }
-        paintT();
+        paintT();syncTimerAnimation();
       }
       setInterval(tick, 500);
-      const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
-      (function f() {
-        if (!RM && T && T.running) paintT();
-        requestAnimationFrame(f);
-      })();
+      const timerMedia=matchMedia('(prefers-reduced-motion:reduce)');
+      let timerFrame=0;
+      function timerCanAnimate(){
+        const host=window.frameElement?.closest('dialog');
+        return !!T?.running && !T.done && !!$('#tmr') && !document.hidden && (!host||host.open) && !timerMedia.matches && document.documentElement.dataset.motion!=='off';
+      }
+      function timerAnimation(){
+        timerFrame=0;
+        if(!timerCanAnimate())return;
+        paintT();timerFrame=requestAnimationFrame(timerAnimation);
+      }
+      function syncTimerAnimation(){
+        if(timerCanAnimate()){if(!timerFrame)timerFrame=requestAnimationFrame(timerAnimation);}
+        else if(timerFrame){cancelAnimationFrame(timerFrame);timerFrame=0;}
+      }
+      timerMedia.addEventListener('change',syncTimerAnimation);
+      new MutationObserver(syncTimerAnimation).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});
+      document.addEventListener('visibilitychange',()=>{tick();paintT();syncTimerAnimation();});
       /* ---- Views ---- */
       const bcard = (
         b,
@@ -451,7 +475,7 @@ ${registrationProgress(b)}</div>${registrationFooter()}</form></div>`;
           L = { work: 'Foco', short: 'Pausa curta', long: 'Pausa longa' };
         return `<div class="card c${focus ? ' fc' : ''}"><div class="mu">${b ? esc(b.title) + ' — ' + esc(b.author) : 'Pomodoro livre (nada é salvo)'}</div>${b ? `<div class="bar" style="max-width:320px;margin:8px auto"><i style="width:${pct(b)}%"></i></div><div class="mu">Pág. ${b.currentPage}/${b.totalPages||'—'} · início da sessão: ${T.startPage}</div>` : ''}
 <div class="ringw"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--bd)" stroke-width="8"/><circle id="ring" cx="100" cy="100" r="90" fill="none" stroke="var(--ac)" stroke-width="8" stroke-linecap="round" stroke-dasharray="565.5" transform="rotate(-90 100 100)"/></svg><div class="ringi"><div id="tmr" class="big">--:--</div><div class="badge">${T.done ? 'Sessão concluída' : L[T.mode]}</div></div></div>
-<div class="mu">Leitura efetiva: <b id="rd"></b> · Ciclos: <b>${T.cycles}/${S.set.cycles}</b></div><div class="row">${T.done ? '' : `<button class="pri" data-act="tog">${T.running ? 'Pausar' : T.readMs || T.cycles || T.rem < dur(T.mode) ? 'Continuar' : 'Iniciar'}</button><button data-act="rst">Reiniciar</button><button data-act="skp"${T.mode === 'work' && !T.readMs && !T.running ? ' disabled' : ''} data-tip="${T.mode === 'work' ? 'Encerra o foco agora e começa o descanso.\nO tempo lido até aqui é contado.' : 'Encerra o descanso e volta para o foco.'}">${T.mode === 'work' ? 'Ir para o descanso' : 'Pular descanso'}</button>`}<button class="${T.done ? 'pri' : ''}" data-act="fin">Finalizar sessão</button></div>
+<div class="mu">Leitura efetiva: <b id="rd"></b> · Ciclos: <b>${T.cycles}/${T.cycleTarget||S.set.cycles}</b></div><div class="row">${T.done ? '' : `<button class="pri" data-act="tog">${T.running ? 'Pausar' : T.readMs || T.cycles || T.rem < dur(T.mode) ? 'Continuar' : 'Iniciar'}</button><button data-act="rst">Reiniciar</button><button data-act="skp"${T.mode === 'work' && !T.readMs && !T.running ? ' disabled' : ''} data-tip="${T.mode === 'work' ? 'Encerra o foco agora e começa o descanso.\nO tempo lido até aqui é contado.' : 'Encerra o descanso e volta para o foco.'}">${T.mode === 'work' ? 'Ir para o descanso' : 'Pular descanso'}</button>`}<button class="${T.done ? 'pri' : ''}" data-act="fin">Finalizar sessão</button></div>
 ${fin && b ? `<div class="row"><label>Em que página você parou?<input id="ep" type="number" min="0" max="${b.totalPages||''}" value="${b.currentPage}"></label><button class="pri" data-act="fok">Salvar sessão</button><button data-act="fno">Cancelar</button></div>` : ''}</div>`+(b && window.pdfReader?readingActions(b,true):'');
       }
       function startCard() {
@@ -463,8 +487,8 @@ ${fin && b ? `<div class="row"><label>Em que página você parou?<input id="ep" 
 
       }
       function pset() {
-        const f = (k, label, unit) => `<div class="duration-card"><label for="duration-${k}">${label}</label><div class="duration-stepper"><input id="duration-${k}" type="number" min="1" max="${k==='cycles'?24:240}" data-set="${k}" value="${S.set[k]}" aria-label="${label}"><div><button type="button" data-step="1" data-target="${k}" aria-label="Aumentar ${label.toLowerCase()}">${navIcons.up}</button><button type="button" data-step="-1" data-target="${k}" aria-label="Diminuir ${label.toLowerCase()}">${navIcons.down}</button></div></div><small>${unit}</small></div>`;
-        return `<div class="row"><h3>Pomodoro</h3><button type="button" data-act="foc" aria-pressed="${focus}">Entrar no modo foco</button></div><div class="row duration-presets">${[25,45,50,60].map(n=>`<button class="sm" aria-pressed="${S.set.work==n}" data-act="pre" data-id="${n}">${n} min</button>`).join('')}</div><div class="duration-grid">${f('work','Foco','minutos')}${f('short','Pausa curta','minutos')}${f('long','Pausa longa','minutos')}${f('cycles','Ciclos','por sessão')}</div>`;
+        const f = (k, label, unit) => `<div class="duration-card"><label for="duration-${k}">${label}</label><div class="duration-stepper"><input id="duration-${k}" type="number" min="1" max="${k==='cycles'?24:240}" data-set="${k}" value="${S.set[k]}" aria-label="${label}"><div><button type="button" data-step="1" data-target="${k}"${+S.set[k]>=(k==='cycles'?24:240)?' disabled':''} aria-label="Aumentar ${label.toLowerCase()}">${navIcons.up}</button><button type="button" data-step="-1" data-target="${k}"${+S.set[k]<=1?' disabled':''} aria-label="Diminuir ${label.toLowerCase()}">${navIcons.down}</button></div></div><small>${unit}</small></div>`;
+        return `<div class="row"><h3>Pomodoro</h3><button type="button" data-act="foc" aria-pressed="${focus}">Entrar no modo foco</button></div><div class="row duration-presets">${[25,45,50,60].map(n=>`<button class="sm" aria-pressed="${S.set.work==n}" data-act="pre" data-id="${n}">${n} min</button>`).join('')}</div><div class="duration-grid">${f('work','Foco','minutos')}${f('short','Pausa curta','minutos')}${f('long','Pausa longa','minutos')}${f('cycles','Ciclos','por sessão')}</div>${T&&!T.done&&(T.wStart!==null||T.readMs||T.cycles)?'<p class="mu">A etapa atual mantém seu tempo. Novas durações valem nas próximas etapas; ciclos, na próxima sessão.</p>':''}`;
       }
       const vFocus = () => (T ? tview() : startCard());
       function vRead() {
@@ -736,20 +760,16 @@ ${bTail(a)}`;
           ss = S.sessions;
         if (g.type === 'pagesDay') return agg(ss.filter((s) => dk(s.startTime) === dk(now))).p;
         if (g.type === 'minDay')
-          return Math.round(agg(ss.filter((s) => dk(s.startTime) === dk(now))).ms / 6e4);
+          return agg(ss.filter((s) => dk(s.startTime) === dk(now))).ms / 6e4;
         if (g.type === 'hoursWeek')
-          return +(
-            agg(ss.filter((s) => bkey(s.startTime, 'week') === bkey(now, 'week'))).ms / 36e5
-          ).toFixed(1);
+          return agg(ss.filter((s) => bkey(s.startTime, 'week') === bkey(now, 'week'))).ms / 36e5;
         const n = g.type === 'booksMonth' ? 7 : 4,
           p = dk(now).slice(0, n);
         return S.books.filter((b) => b.status === 'done' && (b.finishDate || '').slice(0, n) === p)
           .length;
       }
       function goalProgress(goal) {
-        const value = gval(goal);
-        const percent = goal.manual || value >= goal.target ? 100 : Math.max(0,Math.min(99,Math.round(value / goal.target * 100)));
-        return {value,percent};
+        return parent.readTrackNumbers.goal(goal,gval(goal));
       }
       function goalSummary() {
         const periods = {pagesDay:'Hoje', minDay:'Hoje', hoursWeek:'Esta semana', booksMonth:'Este mês', booksYear:'Este ano'};
@@ -834,7 +854,11 @@ ${bTail(a)}`;
       const hdr = () =>
         `<div><h1 class="ht">${focus ? 'Modo foco' : PT[cur]}</h1></div><div class="row" style="margin:0;justify-content:flex-end">${focus ? '<button class="sm" data-act="foc">Sair do foco</button>' : ''}</div>`;
       const navIcons=/*NAV_ICONS*/{};
+      let rendering=false,renderAgain=false;
       function render() {
+        if(rendering){renderAgain=true;return;}
+        rendering=true;
+        try {
         applyTheme();
         document.body.classList.toggle('focus', focus);
         document.body.classList.toggle('nt', ['topo','topo-mini'].includes(S.set.nav));
@@ -868,8 +892,12 @@ ${bTail(a)}`;
           p.classList.add('sw');
           swp = false;
         }
-        paintT();
+        paintT();syncTimerAnimation();
         document.dispatchEvent(new CustomEvent("readtrack:render",{detail:{view:cur}}));
+        } finally {
+          rendering=false;
+          if(renderAgain){renderAgain=false;queueMicrotask(render);}
+        }
       }
       const go = (p) => {
         if (p === 'art') {
@@ -924,7 +952,7 @@ ${bTail(a)}`;
             n,
             k,
             d: d.getDate(),
-            m: Math.round(x.ms / 6e4),
+            m: parent.readTrackNumbers.minutes(x.ms),
             ms: x.ms,
             p: x.p,
             f: wo === 0 && i > ix,
@@ -1094,7 +1122,7 @@ ${bTail(a)}`;
           T.running ? tPause() : tStart();
         } else if (a === 'rst') {
           tPause();
-          T.rem = dur(T.mode);
+          T.rem = dur(T.mode);T.phaseDuration=T.rem;
           saveT();
         } else if (a === 'fin') {
           tPause();
@@ -1132,8 +1160,7 @@ ${bTail(a)}`;
         } else if (a === 'pre') {
           S.set.work = +id;
           save();
-          if (T && !T.running && T.mode === 'work' && !T.readMs) T.rem = dur('work');
-          saveT();
+          applyTimerSettings();
         } else if (a === 'wkd') {
           range = 'c'; rf = id; rt = id; hb = '';
           go('hist');
@@ -1253,6 +1280,7 @@ ${bTail(a)}`;
         if(!button)return;
         const input=document.getElementById('duration-'+button.dataset.target);
         const next=Math.min(+input.max,Math.max(+input.min,(+input.value||1)+(+button.dataset.step)));
+        if(+input.value===next)return;
         input.value=next;
         input.dispatchEvent(new Event('change',{bubbles:true}));
         document.getElementById('duration-'+button.dataset.target)?.focus();
@@ -1287,7 +1315,9 @@ ${bTail(a)}`;
         if(t.id==="keep-reader"){parent.records.setItem("reader.keepActive",String(t.checked));render();return;}
         if (t.classList.contains('pg')) {
           const b = findItem(t.dataset.id);
-          b.currentPage = b.totalPages?Math.min(b.totalPages,Math.max(0,+t.value||0)):Math.max(0,+t.value||0);
+          const nextPage=Math.floor(b.totalPages?Math.min(b.totalPages,Math.max(0,+t.value||0)):Math.max(0,+t.value||0));
+          if(b.currentPage===nextPage)return;
+          b.currentPage=nextPage;
           if(b.pdfKey)b.pdfPage=Math.max(1,b.currentPage);
           if (b.totalPages>0 && b.currentPage >= b.totalPages) {
             b.status = 'done';
@@ -1299,8 +1329,10 @@ ${bTail(a)}`;
           }
           save();
         } else if (t.dataset.set) {
-          S.set[t.dataset.set] = t.dataset.set === 'theme' ? t.value : Math.min(t.max ? +t.max : Infinity,Math.max(1, +t.value || 1));
-          save();
+          const nextValue=t.dataset.set === 'theme' ? t.value : Math.min(t.max ? +t.max : Infinity,Math.max(1, Math.round(+t.value || 1)));
+          if(S.set[t.dataset.set]===nextValue)return;
+          S.set[t.dataset.set]=nextValue;
+          save();applyTimerSettings();
         } else if (t.id === 'fs') fs = t.value;
         else if (t.id === 'so') so = t.value;
         else if (t.id === 'ct') return;

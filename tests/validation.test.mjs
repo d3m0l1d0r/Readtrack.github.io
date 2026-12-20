@@ -35,3 +35,8 @@ test('production pages carry metadata and deployed local SEO assets',async()=>{
  assert.match(await fs.readFile('robots.txt','utf8'),/Sitemap: https:\/\/d3m0l1d0r.github.io\/Readtrack.github.io\/sitemap.xml/);
  for(const path of ['assets/social-preview.png','assets/favicon.svg','sitemap.xml'])assert.ok((await fs.stat(path)).size>0);
 });
+test('active Pomodoro duration and cycle target survive restore without changing legacy timers',()=>{
+ const timer={mode:'work',running:true,done:false,rem:60000,phaseDuration:60000,cycleTarget:4};
+ const normalized=validation.normalizeTimer(timer);assert.equal(normalized.phaseDuration,60000);assert.equal(normalized.cycleTarget,4);
+ assert.equal(validation.normalizeTimer({mode:'work',running:false}).phaseDuration,undefined);
+});

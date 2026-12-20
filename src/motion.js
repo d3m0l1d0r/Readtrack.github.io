@@ -8,18 +8,17 @@ export function setupMotion(doc) {
   const allowed = () => !media.matches && doc.documentElement.dataset.motion !== 'off';
   doc.addEventListener('readtrack:render', event => {
     const view = event.detail.view;
+    stop();
     if (view === previous) return;
     previous = view;
-    stop();
     if (!allowed()) return;
-    for (const [selector, distance, duration] of [['#pg', 8, 280], ['#hd', 3, 200]]) {
-      animations.push(doc.querySelector(selector).animate([
-        { opacity: .45, transform: `translateY(${distance}px)` },
-        { opacity: 1, transform: 'none' },
-      ], {duration, easing: 'cubic-bezier(.22,1,.36,1)'}));
+    for (const [selector,duration] of [['#pg',180],['#hd',140]]) {
+      const target=doc.querySelector(selector);if(!target)continue;
+      animations.push(target.animate([{opacity:.8},{opacity:1}],{duration,easing:'cubic-bezier(.22,1,.36,1)'}));
     }
   });
   new win.MutationObserver(() => { if (!allowed()) stop(); }).observe(doc.documentElement, {attributes:true, attributeFilter:['data-motion']});
+  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)stop();});
   media.addEventListener('change', () => { if (!allowed()) stop(); });
 }
 

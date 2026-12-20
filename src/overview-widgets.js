@@ -68,17 +68,17 @@ export function setupOverviewWidgets(doc, api) {
       selected=key;
       const day=byDate.get(key)||{pages:0,duration:0,sessions:0};
       const date=new Date(key+'T12:00');
-      detail.textContent=date.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})+` · ${day.pages} páginas · ${Math.round(day.duration/60000)} min · ${day.sessions} sessões`;
+      detail.textContent=date.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})+` · ${day.pages} páginas · ${Math.floor(day.duration/60000)} min · ${day.sessions} sessões`;
       for(const button of buttons){button.tabIndex=button.dataset.date===key?0:-1;button.setAttribute('aria-pressed',String(button.dataset.date===key));}
       if(focus)buttons.find(button=>button.dataset.date===key)?.focus({preventScroll:true});
     }
     for(let d=1;d<=count;d++) {
       const date=new Date(year,m,d),key=activityDate(date),day=byDate.get(key)||{pages:0,duration:0,sessions:0,level:0};
       const button=el('button',d,'widget-month-day l'+day.level);button.type='button';button.dataset.date=key;
-      button.setAttribute('aria-label',date.toLocaleDateString('pt-BR')+`, ${day.pages} páginas, ${Math.round(day.duration/60000)} minutos, ${day.sessions} sessões`);
+      button.setAttribute('aria-label',date.toLocaleDateString('pt-BR')+`, ${day.pages} páginas, ${Math.floor(day.duration/60000)} minutos, ${day.sessions} sessões`);
       if(key===activityDate(now))button.setAttribute('aria-current','date');
       if(date>now)button.dataset.future='true';
-      button.dataset.tipHeading=date.toLocaleDateString('pt-BR');button.dataset.tip=`${day.pages} páginas · ${Math.round(day.duration/60000)} min · ${day.pomodoroSessions||0} sessões de Pomodoro`;
+      button.dataset.tipHeading=date.toLocaleDateString('pt-BR');button.dataset.tip=`${day.pages} páginas · ${Math.floor(day.duration/60000)} min · ${day.pomodoroSessions||0} sessões de Pomodoro`;
       button.onclick=()=>select(key);
       button.onkeydown=event=>{
         const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7};

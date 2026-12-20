@@ -27,14 +27,14 @@ export function setupGoalCalendar(doc,api) {
     for(let day=1;day<=days;day++) {
       const date=new Date(month.getFullYear(),month.getMonth(),day),key=dateKey(date),data=state.days[key]||empty;
       const button=doc.createElement('button');button.type='button';button.className='goal-calendar-day l'+data.level;button.dataset.date=key;button.textContent=day;
-      button.setAttribute('aria-label',date.toLocaleDateString('pt-BR')+`, ${data.p} páginas, ${Math.round(data.ms/60000)} minutos`);
+      button.setAttribute('aria-label',date.toLocaleDateString('pt-BR')+`, ${data.p} páginas, ${Math.floor(data.ms/60000)} minutos`);
       button.setAttribute('aria-pressed',String(selected===key));if(key===state.today)button.setAttribute('aria-current','date');
-      button.dataset.tipHeading=date.toLocaleDateString('pt-BR');button.dataset.tip=`${data.p} páginas · ${Math.round(data.ms/60000)} min · ${data.pomodoroSessions||0} sessões de Pomodoro`;
+      button.dataset.tipHeading=date.toLocaleDateString('pt-BR');button.dataset.tip=`${data.p} páginas · ${Math.floor(data.ms/60000)} min · ${data.pomodoroSessions||0} sessões de Pomodoro`;
       grid.append(button);
     }
     const detail=dialog.querySelector('.goal-calendar-detail'),day=state.days[selected]||empty;
     detail.replaceChildren();const title=doc.createElement('h3');title.textContent=parseDate(selected).toLocaleDateString('pt-BR',{day:'numeric',month:'long'});detail.append(title);
-    const stats=doc.createElement('p');stats.className='goal-calendar-stats';stats.textContent=`${day.p} páginas · ${Math.round(day.ms/60000)} min · ${day.n} sessões`;detail.append(stats);
+    const stats=doc.createElement('p');stats.className='goal-calendar-stats';stats.textContent=`${day.p} páginas · ${Math.floor(day.ms/60000)} min · ${day.n} sessões`;detail.append(stats);
     if(state.goal) {
       const pageMode=state.goal.type==='pagesDay',quantity=value=>pageMode?value.p:value.ms/60000,unit=pageMode?'pág.':'min';
       let total=0;const date=parseDate(selected);

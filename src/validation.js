@@ -96,6 +96,8 @@ export function normalizeTimer(value) {
   if(!object(value) || !['work','short','long'].includes(value.mode))throw Error('Pomodoro inválido.');
   const timer={mode:value.mode,bookId:value.bookId?identifier(value.bookId):null,running:!!value.running,done:!!value.done};
   for(const field of ['startPage','startedAt','rem','readMs','cycles'])timer[field]=number(value[field]);
+  if(value.phaseDuration!==undefined)timer.phaseDuration=number(value.phaseDuration);
+  if(value.cycleTarget!==undefined)timer.cycleTarget=Math.min(24,Math.max(1,Math.round(number(value.cycleTarget,4))));
   for(const field of ['wStart','end'])timer[field]=value[field]===null||value[field]===undefined?null:number(value[field]);
   return timer;
 }

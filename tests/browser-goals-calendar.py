@@ -15,7 +15,7 @@ with sync_playwright() as p:
  for i,(minutes,pages) in enumerate([(5,2),(30,4),(120,8),(0,0),(0,3),(15,4),(60,15)]):
   library['sessions'].append({'id':'s'+str(i),'bookId':'b1','startTime':int(datetime(2026,3,9+i,10,tzinfo=timezone.utc).timestamp()*1000),'duration':minutes*60000,'pagesRead':pages,'startPage':0,'endPage':pages,'pomodoroCycles':1})
  t.evaluate('(data)=>records.setItemAsync("readtrack_v1",JSON.stringify(data))',library);t.reload();expect(f.locator('.goal-summary-item')).to_have_count(3)
- actual=f.locator('.goal-summary-item [role=progressbar]').evaluate_all('es=>es.map(e=>Number(e.getAttribute("aria-valuenow")))');assert actual==[75,50,76],actual
+ actual=f.locator('.goal-summary-item [role=progressbar]').evaluate_all('es=>es.map(e=>Number(e.getAttribute("aria-valuenow")))');assert actual==[75,50,77],actual
  expect(f.locator('.goal-summary-more')).to_contain_text('3 de 5');assert f.locator('.wkg .wd').evaluate_all(r'es=>es.map(e=>[...e.classList].find(c=>/^l\d$/.test(c)))')==['l1','l3','l5','l0','l1','l2','l4']
  themes=['all-black','midnight-slate','deep-forest','warm-sepia','soft-mist','all-white','paper-light','editorial-sepia','soft-night'];accents=['default','blue','green','violet','amber','rose'];observed={}
  for theme in themes:

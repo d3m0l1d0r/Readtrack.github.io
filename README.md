@@ -206,3 +206,27 @@ Não há backend, chave ou nova dependência. O catálogo pode não ter a ediç�
 procurada; falhas, ausência de resultados, limites e falta de conexão permitem
 continuar cadastrando sem capa. A busca não substitui título/autor por metadados
 externos e não aplica uma capa diferente sem a escolha do usuário.
+
+## Movimento e leitura dos números
+
+As entradas de tela usam uma passagem breve de opacidade. Atualizar números na
+mesma tela cancela a entrada anterior, sem reiniciar a animação. O controle de
+movimento nas Configurações e a preferência de movimento reduzido do sistema
+interrompem também as transições dos menus, campos e botões do leitor.
+
+O Pomodoro atualiza o texto apenas quando o segundo muda; o anel só usa quadros
+contínuos enquanto está visível, em execução e com movimento permitido. Ao
+concluir, o anel permanece vazio. A duração da etapa e a quantidade de ciclos em
+andamento são preservadas ao configurar os próximos períodos. Os campos
+`phaseDuration` e `cycleTarget` são opcionais no estado do timer e mantêm
+compatibilidade com backups antigos.
+
+Controles numéricos respeitam limites, preservam foco após atualizar uma página
+e reservam espaço para valores maiores. O tempo exibido conta minutos completos;
+metas usam o tempo real, sem concluir por arredondamento antecipado. O percentual
+semanal passa a usar a duração exata, antes da formatação do valor mostrado.
+
+Validação específica: `npm test` e `python tests/browser-motion-numbers.py`, com o
+servidor na porta 3000 e Playwright/Chromium, Firefox e WebKit instalados. O teste
+cobre cronômetro, anel, pausa, conclusão, foco, limites, números longos, metas,
+redução de movimento e seis telas em larguras de 375 a 1280 px.

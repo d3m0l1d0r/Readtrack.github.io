@@ -94,7 +94,7 @@ window.pdfReader = {
       running: same && T.running,
       done: same && T.done,
       elapsed: same ? clock(rdMs()) : "",
-      remaining: same ? clock(T.running ? T.end - Date.now() : T.rem) : "",
+      remaining: same ? clock(T.running ? T.end - Date.now() : T.rem,true) : "",
       phase: same
         ? T.done
           ? "Concluído"

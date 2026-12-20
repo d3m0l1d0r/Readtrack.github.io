@@ -41,7 +41,7 @@ export function focusExperience(frame) {
       }
     }).observe(doc.querySelector('#pg'),{childList:true});
     apply();
-    setInterval(()=>{const clock=doc.querySelector('.focus-clock');if(clock)clock.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});},1000);
+    setInterval(()=>{const clock=doc.querySelector('.focus-clock');if(clock){const label=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});if(clock.textContent!==label)clock.textContent=label;}},1000);
   }
   frame.addEventListener('load',setupFrame,{once:true});
   window.readTrackFullscreen=enabled=>{
