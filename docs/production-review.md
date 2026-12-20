@@ -41,3 +41,7 @@ Um shell completo (`index.html`), com rotas legadas preservadas por pequenos red
 ## Etapa 8 — Acessibilidade e PWA
 
 Ícone maskable 512×512 dedicado, com fundo opaco e símbolo dentro da área segura central. Manifest e cache offline atualizados. Seletores de destaque têm ação, nome da cor e HEX; grupo de cores identificado. Títulos de páginas dos destaques são subordinados ao painel; última leitura e continuar lendo são seções de nível 2. Foco do Pomodoro tem título principal acessível quando o cabeçalho visual é ocultado. iframe identificado por título. Validação física de instalação no Android e teste manual com leitor de tela permanecem recomendados.
+
+## Etapa 9 — CI
+
+Workflow `Verify committed build`: Node.js 22, npm ci, testes, TypeScript e build; falha se qualquer arquivo rastreado mudar ou se surgirem artefatos não commitados. Executa em push para main e pull requests, sem acesso de escrita, sem segredos ou analytics. O fluxo de publicação do GitHub Pages permanece independente.
