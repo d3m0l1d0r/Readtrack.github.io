@@ -21,3 +21,7 @@ Notas Markdown individuais por PDF, com frontmatter YAML protegido (título, aut
 CMaps e fontes binários em `assets/pdfjs/`, solicitados pelo PDF.js sob demanda. O service worker armazena os recursos utilizados; recursos ainda não baixados precisam de conexão no primeiro uso. Não inclui PDFs do usuário no cache do servidor. assets.json foi retirado do build.
 
 Chunk compartilhado após extração: **1709062 bytes**. PDF de teste Helvetica (3 páginas), da seleção do arquivo à primeira camada de texto: mediana antes **24629 ms**, depois **11533 ms**, 3 contextos novos em cada medição, SW bloqueado, RTT 40 ms, download 1,6 Mbit/s. Estes números descrevem o ambiente de teste, não uma promessa para qualquer PDF/dispositivo.
+
+## Etapa 4 — Personalização
+
+Remoções confirmadas pelo usuário: temas excedentes, fundos decorativos, controles de opacidade glass, cor dos botões e variantes de comentários. Quatro temas: Preto OLED, Ardósia, Sépia e Branco. Temas antigos têm equivalentes claros/escuros; preferências funcionais de widgets, calendário e biblioteca são preservadas. A leitura normaliza superfícies antigas para sólido sem apagar livros/documentos. Comentários usam um único tooltip completo com a cor do destaque. Cores de destaques e HEX permanecem disponíveis.

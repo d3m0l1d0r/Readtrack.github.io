@@ -46,7 +46,7 @@ export function studyTools(current) {
     dialog.classList.toggle("reader-settings-mode",group==="PDF");
     tools.hidden=group==="PDF";
     if(group==="PDF") document.querySelector(".reader-settings-advanced").open=false;
-    $("#hover-comments").value=read("reader.hoverComments","off");
+
     result.replaceChildren();$("#study-heading").textContent=group==="PDF"?"Leitura e aparência":group;
     $("#pdf-settings").hidden=group!=="PDF";$("#file-exports").hidden=group!=="Exportações";
     for(const [name,b] of actions){
@@ -126,17 +126,18 @@ export function studyTools(current) {
 
   });
   const tip=$("#comment-tip");
-  $("#hover-comments").onchange=e=>{put("reader.hoverComments",e.target.value);tip.hidden=true};
+  // Legacy off/short/full preferences converge to one complete comment tooltip.
+  if(read("reader.hoverComments",null)!=="full")put("reader.hoverComments","full");
   $("#reader").addEventListener("pointermove",e=>{
     tip.hidden=true;
     if(e.pointerType!=="mouse"||e.buttons||!getSelection().isCollapsed)return;
-    const mode=read("reader.hoverComments","off");
+
     const paper=e.target.closest(".paper"),c=current();
-    if(mode==="off"||!paper||$("#reader").classList.contains("hide-marks"))return;
+    if(!paper||$("#reader").classList.contains("hide-marks"))return;
     const box=paper.getBoundingClientRect(),x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height;
     const note=c.items.findLast(n=>n.page===+paper.dataset.page&&n.rects.some(([a,b,w,h])=>x>=a&&x<=a+w&&y>=b&&y<=b+h));
     if(!note?.comment)return;
-    tip.textContent=mode==="short"&&note.comment.length>120?note.comment.slice(0,120)+"…":note.comment;
+    tip.textContent=note.comment;
     tip.style.setProperty("--annotation",colorValue(note.color));
     tip.hidden=false;
     tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,e.clientX-16))+"px";

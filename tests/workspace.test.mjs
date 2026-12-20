@@ -13,11 +13,11 @@ test("workspace preferences validate image sources and preserve safe configurabl
     layout: "injected",
     calendar: "dots",
   });
-  assert.equal(s.surface, "glass");
+  assert.equal(s.surface, "solid");
   assert.equal(s.background, "none");
   assert.equal(s.image, "");
-  assert.equal(s.transparency, 40);
-  assert.equal(s.shade, 70);
+  assert.equal(s.transparency, 0);
+  assert.equal(s.shade, 78);
   assert.equal(s.layout, "blocks");
   assert.equal(s.calendar, "squares");
   for (const value of [
@@ -69,10 +69,18 @@ test("five activity shades have exact shared boundaries and a neutral no-reading
   assert.equal(activityLevel(0,1),1);assert.equal(activityLevel(-1,-1),0);
 });
 
-test("glass profile migration preserves explicit new choices and bounds library views",()=>{
- assert.equal(normalizeWorkspace({surface:"soft"}).surface,"glass");
- assert.equal(normalizeWorkspace({version:2,surface:"soft"}).surface,"soft");
+test("legacy decorative preferences migrate to an opaque surface without changing library view",()=>{
+ assert.equal(normalizeWorkspace({surface:"soft"}).surface,"solid");
+ assert.equal(normalizeWorkspace({version:2,surface:"soft"}).surface,"solid");
  assert.equal(normalizeWorkspace({surface:"solid"}).surface,"solid");
  assert.equal(normalizeWorkspace({libraryView:"cards"}).libraryView,"cards");
  assert.equal(normalizeWorkspace({libraryView:"bad"}).libraryView,"shelves");
+});
+test('obsolete visual settings migrate without changing functional widgets',()=>{
+ const old={version:2,surface:'glass',background:'custom',image:'data:image/png;base64,aGVsbG8=',transparency:40,shade:95,showGoals:false,showCalendar:false,calendarPosition:'left',libraryView:'cards'};
+ const next=normalizeWorkspace(old);
+ assert.equal(next.surface,'solid');assert.equal(next.background,'none');assert.equal(next.image,'');assert.equal(next.transparency,0);
+ assert.equal(next.showGoals,false);assert.equal(next.showCalendar,false);assert.equal(next.calendarPosition,'left');assert.equal(next.libraryView,'cards');
+ assert.equal(old.image,'data:image/png;base64,aGVsbG8=');
+ assert.deepEqual(normalizeWorkspace(next),next);
 });

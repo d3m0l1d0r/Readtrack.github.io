@@ -1,26 +1,13 @@
 // All three documents share the same origin. A custom event covers srcdoc
 // updates in this tab; storage events keep other tabs in sync.
 (() => {
-  const themes = new Map(Object.entries({
-    'all-black':'Preto OLED','midnight-slate':'Ardósia','deep-forest':'Floresta',
-    'warm-sepia':'Sépia','soft-mist':'Névoa','all-white':'Branco', 'paper-light':'Papel claro','editorial-sepia':'Sépia editorial','soft-night':'Noturno suave'
-  }));
+  const themes=new Map(Object.entries({'all-black':'Preto OLED','midnight-slate':'Ardósia','warm-sepia':'Sépia','all-white':'Branco'}));
+  const aliases={'deep-forest':'midnight-slate','soft-night':'midnight-slate','soft-mist':'all-white','paper-light':'all-white','editorial-sepia':'warm-sepia'};
+  window.normalizeReadTrackTheme=value=>themes.has(value)?value:aliases[value]||'midnight-slate';
   const demo=document.documentElement.dataset.demo||window.parent.document.documentElement.dataset.demo;
   const legacy=demo?{getItem:k=>localStorage.getItem('demo.'+k),setItem:(k,v)=>localStorage.setItem('demo.'+k,v),removeItem:k=>localStorage.removeItem('demo.'+k)}:localStorage;
   const storage={getItem:k=>(window.records||window.parent.records)?.getItem(k)??legacy.getItem(k),setItem:(k,v)=>{const records=window.records||window.parent.records;if(records)records.setItem(k,v);else legacy.setItem(k,v);}};
   const key = 'readtrack.theme';
-  const accents = {blue:['#60A5FA','#2563EB'],green:['#4ADE80','#15803D'],violet:['#C4B5FD','#6D28D9'],amber:['#FBBF24','#92400E'],rose:['#FDA4AF','#BE123C']};
-  function accent(theme) {
-    let choice;
-    try {choice=storage.getItem('readtrack.accent.'+theme);}catch{}
-    const root=document.documentElement;
-    if (accents[choice]) {
-      const dark=getComputedStyle(root).colorScheme==='dark';
-      root.style.setProperty('--highlight',accents[choice][dark?0:1]);
-      root.style.setProperty('--on-action',dark?'#101114':'#ffffff');
-    } else {root.style.removeProperty('--highlight');root.style.removeProperty('--on-action');}
-    document.querySelectorAll('[data-accent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===(choice||'default'))));
-  }
   // Keep perceived brightness steps consistent across hues and both color schemes.
   const calendarCache = new Map();
   const luminance = rgb => rgb.reduce((sum, channel, index) => {
@@ -63,9 +50,10 @@
     });
   }
   function apply(value) {
-    const theme = themes.has(value) ? value : 'midnight-slate';
+    const theme = window.normalizeReadTrackTheme(value);
     document.documentElement.dataset.theme = theme;
-    accent(theme);
+    document.documentElement.style.removeProperty('--highlight');
+    document.documentElement.style.removeProperty('--on-action');
     calendarColors();
     const filter = document.getElementById('page-tones');
     if (filter) {
@@ -89,14 +77,6 @@
   window.refreshReadTrackTheme = refresh;
   refresh();
   document.addEventListener('DOMContentLoaded',refresh);
-  document.addEventListener('click',event=>{
-    const b=event.target.closest('[data-accent]');if(!b)return;
-    const theme=document.documentElement.dataset.theme;
-    try{storage.setItem('readtrack.accent.'+theme,b.dataset.accent);}catch{}
-    refresh();
-    const peer=window.parent!==window?window.parent:document.querySelector('#rt-frame')?.contentWindow;
-    peer?.dispatchEvent(new CustomEvent('readtrack-theme',{detail:theme}));
-  });
   document.addEventListener('change',event => {
     if (!event.target.matches('.theme-select')) return;
     const value = event.target.value;

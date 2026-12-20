@@ -1,11 +1,11 @@
 export const WORKSPACE_KEY = "readtrack.workspace.v1";
 export const defaults = Object.freeze({
-  version: 2,
-  surface: "glass",
+  version: 3,
+  surface: "solid",
   libraryView: "shelves",
   background: "none",
   image: "",
-  transparency: 24,
+  transparency: 0,
   shade: 78,
   layout: "blocks",
   calendar: "squares",
@@ -37,20 +37,14 @@ export const safeWallpaper = (value) =>
     : "";
 export function normalizeWorkspace(input = {}) {
   if (!input || typeof input !== "object" || Array.isArray(input)) input = {};
-  const image = safeWallpaper(input.image),
-    background = one(
-      input.background,
-      ["none", "mountains", "forest", "light", "custom"],
-      "none",
-    );
   return {
-    version: 2,
-    surface: input.version !== 2 && input.surface === "soft" ? "glass" : one(input.surface, ["soft", "solid", "glass"], "glass"),
+    version: 3,
+    surface: "solid",
     libraryView: one(input.libraryView,["shelves","cards"],"shelves"),
-    background: background === "custom" && !image ? "none" : background,
-    image,
-    transparency: clamp(input.transparency, 0, 40, 24),
-    shade: clamp(input.shade, 70, 95, 78),
+    background: "none",
+    image: "",
+    transparency: 0,
+    shade: 78,
     layout: one(input.layout, ["blocks", "classic"], "blocks"),
     calendar: "squares",
     calendarPosition: one(input.calendarPosition, ["left", "right", "bottom"], "right"),

@@ -1576,26 +1576,13 @@ html[data-surface-style=glass] :is(.card,.settings-card,.book,.wk,dialog:not(#tr
 #startup{position:fixed;inset:0;z-index:100;background:var(--ground,#0f172a);color:var(--ink,#f8fafc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;font:500 1.5rem var(--sans,system-ui);letter-spacing:-.04em}#startup svg{width:3rem;height:3rem;stroke:var(--brand,currentColor);stroke-width:1.4;fill:none}#startup strong{font-weight:500}@keyframes brand-in{from{opacity:.3;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:no-preference){html:not([data-motion=off]) #startup>*{animation:brand-in 300ms var(--ease,ease-out) both}}</style><script src="assets/public-motion.js"></script><script>// All three documents share the same origin. A custom event covers srcdoc
 // updates in this tab; storage events keep other tabs in sync.
 (() => {
-  const themes = new Map(Object.entries({
-    'all-black':'Preto OLED','midnight-slate':'Ardósia','deep-forest':'Floresta',
-    'warm-sepia':'Sépia','soft-mist':'Névoa','all-white':'Branco', 'paper-light':'Papel claro','editorial-sepia':'Sépia editorial','soft-night':'Noturno suave'
-  }));
+  const themes=new Map(Object.entries({'all-black':'Preto OLED','midnight-slate':'Ardósia','warm-sepia':'Sépia','all-white':'Branco'}));
+  const aliases={'deep-forest':'midnight-slate','soft-night':'midnight-slate','soft-mist':'all-white','paper-light':'all-white','editorial-sepia':'warm-sepia'};
+  window.normalizeReadTrackTheme=value=>themes.has(value)?value:aliases[value]||'midnight-slate';
   const demo=document.documentElement.dataset.demo||window.parent.document.documentElement.dataset.demo;
   const legacy=demo?{getItem:k=>localStorage.getItem('demo.'+k),setItem:(k,v)=>localStorage.setItem('demo.'+k,v),removeItem:k=>localStorage.removeItem('demo.'+k)}:localStorage;
   const storage={getItem:k=>(window.records||window.parent.records)?.getItem(k)??legacy.getItem(k),setItem:(k,v)=>{const records=window.records||window.parent.records;if(records)records.setItem(k,v);else legacy.setItem(k,v);}};
   const key = 'readtrack.theme';
-  const accents = {blue:['#60A5FA','#2563EB'],green:['#4ADE80','#15803D'],violet:['#C4B5FD','#6D28D9'],amber:['#FBBF24','#92400E'],rose:['#FDA4AF','#BE123C']};
-  function accent(theme) {
-    let choice;
-    try {choice=storage.getItem('readtrack.accent.'+theme);}catch{}
-    const root=document.documentElement;
-    if (accents[choice]) {
-      const dark=getComputedStyle(root).colorScheme==='dark';
-      root.style.setProperty('--highlight',accents[choice][dark?0:1]);
-      root.style.setProperty('--on-action',dark?'#101114':'#ffffff');
-    } else {root.style.removeProperty('--highlight');root.style.removeProperty('--on-action');}
-    document.querySelectorAll('[data-accent]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===(choice||'default'))));
-  }
   // Keep perceived brightness steps consistent across hues and both color schemes.
   const calendarCache = new Map();
   const luminance = rgb => rgb.reduce((sum, channel, index) => {
@@ -1638,9 +1625,10 @@ html[data-surface-style=glass] :is(.card,.settings-card,.book,.wk,dialog:not(#tr
     });
   }
   function apply(value) {
-    const theme = themes.has(value) ? value : 'midnight-slate';
+    const theme = window.normalizeReadTrackTheme(value);
     document.documentElement.dataset.theme = theme;
-    accent(theme);
+    document.documentElement.style.removeProperty('--highlight');
+    document.documentElement.style.removeProperty('--on-action');
     calendarColors();
     const filter = document.getElementById('page-tones');
     if (filter) {
@@ -1664,14 +1652,6 @@ html[data-surface-style=glass] :is(.card,.settings-card,.book,.wk,dialog:not(#tr
   window.refreshReadTrackTheme = refresh;
   refresh();
   document.addEventListener('DOMContentLoaded',refresh);
-  document.addEventListener('click',event=>{
-    const b=event.target.closest('[data-accent]');if(!b)return;
-    const theme=document.documentElement.dataset.theme;
-    try{storage.setItem('readtrack.accent.'+theme,b.dataset.accent);}catch{}
-    refresh();
-    const peer=window.parent!==window?window.parent:document.querySelector('#rt-frame')?.contentWindow;
-    peer?.dispatchEvent(new CustomEvent('readtrack-theme',{detail:theme}));
-  });
   document.addEventListener('change',event => {
     if (!event.target.matches('.theme-select')) return;
     const value = event.target.value;
@@ -1708,4 +1688,4 @@ html[data-surface-style=glass] :is(.card,.settings-card,.book,.wk,dialog:not(#tr
 <p id="feedback" role="status"></p><div class="editactions"><button type="button" class="button-secondary" id="copy">Copiar citação</button><button type="button" class="button-destructive" id="remove">Remover</button><button id="save">Salvar</button></div></form></dialog>
 <dialog id="tracker"><div class="trackhead"><button id="back" hidden>Leitor</button></div><iframe id="rt-frame" aria-label="ReadTrack"></iframe></dialog><dialog id="study-dialog"><button id="study-close">Fechar</button><h2 id="study-heading">Estudo</h2><div id="pdf-settings" hidden><section class="reader-preview-card" aria-label="Prévia do documento"><canvas id="reader-settings-preview" role="img" aria-label="Prévia da página atual"></canvas><p id="reader-settings-preview-label">Abra um PDF para ver a prévia.</p></section><fieldset class="reader-theme-presets"><legend>Papel e interface</legend><button type="button" data-reader-theme="all-white" aria-pressed="false"><i data-icon="sun"></i><span>Claro</span></button><button type="button" data-reader-theme="warm-sepia" aria-pressed="false"><i data-icon="book"></i><span>Papel</span></button><button type="button" data-reader-theme="all-black" aria-pressed="false"><i data-icon="moon"></i><span>Escuro</span></button></fieldset><section class="reader-settings-card"><div class="reader-settings-zoom"><span>Tamanho do PDF</span><div><button type="button" data-reader-zoom="minus" aria-label="Reduzir tamanho do PDF"><i data-icon="minus"></i></button><output id="reader-settings-zoom">100%</output><button type="button" data-reader-zoom="plus" aria-label="Ampliar tamanho do PDF"><i data-icon="plus"></i></button></div></div><label for="layout">Navegação</label><select id="layout"><option value="single">Página a página</option><option value="flow">Rolagem contínua</option></select>
 <label for="fit">Tamanho da página</label><select id="fit"><option value="normal">Leitura padrão</option><option value="width">Ajustar à largura</option><option value="page">Página inteira</option></select>
-</section><details class="reader-settings-advanced"><summary>Mais opções de leitura</summary><div class="reader-settings-card"><fieldset class="accent-options"><legend>Cor dos botões</legend><button type="button" data-accent="default" aria-pressed="false">Do tema</button><button type="button" data-accent="blue" aria-pressed="false">Azul</button><button type="button" data-accent="green" aria-pressed="false">Verde</button><button type="button" data-accent="violet" aria-pressed="false">Violeta</button><button type="button" data-accent="amber" aria-pressed="false">Âmbar</button><button type="button" data-accent="rose" aria-pressed="false">Rosa</button></fieldset><label for="pdf-theme-choice">Tema da interface e da página</label><select class="theme-select" id="pdf-theme-choice"></select><label for="hover-comments">Comentário ao passar o mouse</label><select id="hover-comments"><option value="off">Desativado</option><option value="full">Comentário completo</option><option value="short">Prévia curta</option></select><button id="settings-colors" data-needs-pdf disabled>Cor do destaque</button><label><input id="auto-focus-pdf" type="checkbox"> Abrir PDFs em modo foco</label><label><input id="pdf-dates" type="checkbox"> Mostrar início da leitura e data atual no leitor</label><label for="dock-position">Barra do modo foco</label><select id="dock-position"><option value="left">Na lateral esquerda</option><option value="top">No topo</option><option value="side">Na lateral direita</option></select><label><input type="checkbox" id="dock-auto"> Ocultar a barra quando estiver sem uso</label></div></details><button type="button" class="reader-environment-link" data-open-workspace><i data-icon="palette"></i>Glass, opacidade e fundo</button></div><div id="file-exports" class="transfer-grid" hidden><section class="transfer-card" id="export-documents"><h3><i data-icon="file"></i>Documentos</h3><button id="export">Exportar destaques (.md)</button><button id="export-all">Exportar biblioteca (.md)</button><button id="export-bibtex">Exportar referências (.bib)</button></section><section class="transfer-card" id="export-backups"><h3><i data-icon="disk"></i>Backup local</h3></section></div><div id="study-tools"></div><section id="results" aria-live="polite"></section></dialog><div id="comment-tip" role="tooltip" hidden></div><footer><button id="exit-reader-focus" hidden>Sair do foco</button><span id="reading-dates" hidden></span><span><i data-icon="file"></i><span id="footname"></span></span><button id="elapsed" hidden title="Pausar ou continuar Pomodoro"></button><span id="position"></span></footer><div id="message" role="status" hidden></div><noscript>ReadTrack permite ler PDFs, destacar ideias e acompanhar seus estudos com dados locais; ative JavaScript para utilizar o aplicativo.</noscript><script type="module" src="assets/app/boot-5R5WLS2M.js"></script></body></html>
+</section><details class="reader-settings-advanced"><summary>Mais opções de leitura</summary><div class="reader-settings-card"><label for="pdf-theme-choice">Tema da interface e da página</label><select class="theme-select" id="pdf-theme-choice"></select><button id="settings-colors" data-needs-pdf disabled>Cor do destaque</button><label><input id="auto-focus-pdf" type="checkbox"> Abrir PDFs em modo foco</label><label><input id="pdf-dates" type="checkbox"> Mostrar início da leitura e data atual no leitor</label><label for="dock-position">Barra do modo foco</label><select id="dock-position"><option value="left">Na lateral esquerda</option><option value="top">No topo</option><option value="side">Na lateral direita</option></select><label><input type="checkbox" id="dock-auto"> Ocultar a barra quando estiver sem uso</label></div></details><button type="button" class="reader-environment-link" data-open-workspace><i data-icon="palette"></i>Widgets e biblioteca</button></div><div id="file-exports" class="transfer-grid" hidden><section class="transfer-card" id="export-documents"><h3><i data-icon="file"></i>Documentos</h3><button id="export">Exportar destaques (.md)</button><button id="export-all">Exportar biblioteca (.md)</button><button id="export-bibtex">Exportar referências (.bib)</button></section><section class="transfer-card" id="export-backups"><h3><i data-icon="disk"></i>Backup local</h3></section></div><div id="study-tools"></div><section id="results" aria-live="polite"></section></dialog><div id="comment-tip" role="tooltip" hidden></div><footer><button id="exit-reader-focus" hidden>Sair do foco</button><span id="reading-dates" hidden></span><span><i data-icon="file"></i><span id="footname"></span></span><button id="elapsed" hidden title="Pausar ou continuar Pomodoro"></button><span id="position"></span></footer><div id="message" role="status" hidden></div><noscript>ReadTrack permite ler PDFs, destacar ideias e acompanhar seus estudos com dados locais; ative JavaScript para utilizar o aplicativo.</noscript><script type="module" src="assets/app/boot-T5C7UZ6X.js"></script></body></html>
