@@ -180,3 +180,29 @@ não apaga o IndexedDB. Novas navegações conectadas procuram o HTML atual; sem
 o shell guardado continua disponível. O pré-cache ignora cópias HTTP antigas.
 O teste `tests/browser-update-flow.py` instala a versão histórica, reproduz o cache
 antigo e verifica atualização, preservação da biblioteca e reabertura offline.
+
+
+## Capas de livros sem PDF
+
+O cadastro busca opções de capa na Open Library pelo título e pelo autor (se
+informado), sem precisar de PDF. A busca usa um intervalo entre consultas, ignora
+resultados sem imagem e mostra até seis opções. Escolha a edição correta e salve
+o livro. Também é possível substituir a primeira página do PDF por uma capa
+online ao editar o livro. Capas existentes não são trocadas automaticamente.
+
+“Busca automática” pode ser desligada; a preferência é local.
+O botão “Buscar” faz a consulta manual. A opção “Capa simples do ReadTrack”, upload
+de imagem e primeira página do PDF continuam disponíveis em “Outras opções de
+capa”. Nenhuma capa é obrigatória para cadastrar um livro.
+
+Esta funcionalidade é uma exceção opcional ao funcionamento inteiramente offline:
+o título/autor da consulta e os dados técnicos da requisição chegam à Open Library
+e ao serviço de capas. PDFs, notas e sessões não são enviados. As requisições omitem
+credenciais e referência de origem. A capa selecionada é convertida para JPEG,
+salva localmente e incluída nos backups; não depende do endereço remoto para ser
+exibida depois. A [política de privacidade](privacidade.html) descreve a consulta.
+
+Não há backend, chave ou nova dependência. O catálogo pode não ter a edição
+procurada; falhas, ausência de resultados, limites e falta de conexão permitem
+continuar cadastrando sem capa. A busca não substitui título/autor por metadados
+externos e não aplica uma capa diferente sem a escolha do usuário.

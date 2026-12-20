@@ -1,3 +1,4 @@
+import {setupCoverSearch,selectedOnlineCover} from './cover-search.js';
 import readingSpaceStyles from "./reading-space.css" with {type:"text"};
 import {manualReadingTransition} from "./manual-reading-model.mjs";
 import {setupManualReading} from "./manual-reading.js";
@@ -29,6 +30,7 @@ import { downloadMarkdown } from "./markdown.js";
 import * as store from "./storage.js";
 const $ = (s) => document.querySelector(s);
 window.readTrackHighlights = store.load;
+window.readTrackOnlineCover=selectedOnlineCover;
 window.readTrackManualTransition = manualReadingTransition;
 window.validateReadTrack = normalizeLibrary;
 window.validateReadTrackTimer = normalizeTimer;
@@ -42,7 +44,7 @@ const frame = $("#rt-frame");
 focusExperience(frame);
 
 export const trackerReady = new Promise((resolve) => {
-  frame.addEventListener("load", () => { revealTracker($("#tracker"),$("#startup")); setupNumberControls(frame.contentDocument); setupTooltips(frame.contentDocument); setupDrawer(frame.contentDocument); setupCommands(frame.contentDocument); setupMotion(frame.contentDocument); setupReferenceContrast(frame.contentDocument); setupGoalCalendar(frame.contentDocument,frame.contentWindow.pdfReader); setupQuickGoal(frame.contentDocument,frame.contentWindow.pdfReader); setupManualReading(frame.contentDocument,frame.contentWindow.pdfReader); setupOnboarding(frame.contentDocument,window.records,frame.contentWindow.pdfReader); setupWorkspace(frame.contentDocument); setupOverviewWidgets(frame.contentDocument,frame.contentWindow.pdfReader); setupActivityWidget(frame.contentDocument,frame.contentWindow.pdfReader); setupReadingRecap(frame.contentDocument,frame.contentWindow.pdfReader); if(document.documentElement.dataset.demo)import('./demo.js').then(m=>m.showDemoRecap(frame.contentDocument,frame.contentWindow.pdfReader)); resolve(); }, { once: true });
+  frame.addEventListener("load", () => { revealTracker($("#tracker"),$("#startup")); setupNumberControls(frame.contentDocument); setupTooltips(frame.contentDocument); setupDrawer(frame.contentDocument); setupCommands(frame.contentDocument); setupMotion(frame.contentDocument); setupReferenceContrast(frame.contentDocument); setupGoalCalendar(frame.contentDocument,frame.contentWindow.pdfReader); setupQuickGoal(frame.contentDocument,frame.contentWindow.pdfReader); setupManualReading(frame.contentDocument,frame.contentWindow.pdfReader); setupCoverSearch(frame.contentDocument,window.records); setupOnboarding(frame.contentDocument,window.records,frame.contentWindow.pdfReader); setupWorkspace(frame.contentDocument); setupOverviewWidgets(frame.contentDocument,frame.contentWindow.pdfReader); setupActivityWidget(frame.contentDocument,frame.contentWindow.pdfReader); setupReadingRecap(frame.contentDocument,frame.contentWindow.pdfReader); if(document.documentElement.dataset.demo)import('./demo.js').then(m=>m.showDemoRecap(frame.contentDocument,frame.contentWindow.pdfReader)); resolve(); }, { once: true });
   frame.srcdoc = trackHTML.replace("/*ACTIVITY_LEVEL*/null",()=>activityLevel.toString()).replace("/*ACTIVITY_LABELS*/[]",()=>JSON.stringify(activityLabels)).replace('<script src="src/theme.js"></script>',()=>"<script>"+themeScript+"</script>").replace("</head>",()=>"<style>"+styles.split("/* Dashboard components */")[1].split("/* Shared components */")[0]+design+styles.split("/* Shared components */")[1]+workspaceStyles+readingSpaceStyles+"</style></head>").replace("/*NAV_ICONS*/{}",()=>JSON.stringify(APP_ICONS)).replace(
     "</body>",
     () => "<script>" + adapter + "</script></body>",
