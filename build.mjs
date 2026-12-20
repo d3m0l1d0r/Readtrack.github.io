@@ -3,14 +3,13 @@ import { build, transform } from "esbuild";
 // Parse the embedded application too, so template syntax errors fail the build.
 const dashboard = await fs.readFile("src/readtrack.html","utf8");
 for (const match of dashboard.matchAll(/<script>([\s\S]*?)<\/script>/g)) await transform(match[1], {loader:"js"});
-const assets = {};
+// PDF.js resources remain independent binary files, requested only by a PDF page.
 for (const dir of ["cmaps", "standard_fonts"]) {
-  const base = "node_modules/pdfjs-dist/" + dir + "/";
-  for (const name of await fs.readdir(base))
-    if (/\.(bcmap|ttf|pfb)$/.test(name))
-      assets[name] = (await fs.readFile(base + name)).toString("base64");
+  const target="assets/pdfjs/"+dir;
+  await fs.mkdir(target,{recursive:true});
+  for (const name of await fs.readdir("node_modules/pdfjs-dist/"+dir))
+    if (/\.(bcmap|ttf|pfb)$/.test(name)) await fs.copyFile("node_modules/pdfjs-dist/"+dir+"/"+name,target+"/"+name);
 }
-await fs.writeFile("src/assets.json", JSON.stringify(assets));
 const names={share:"share-2",copy:"copy",download:"download",scale:"scale",brain:"brain",compass:"compass",landmark:"landmark",flask:"flask-conical",heart:"heart-pulse",leaf:"leaf",code:"code-xml",sigma:"sigma",briefcase:"briefcase-business",coins:"coins",megaphone:"megaphone",graduation:"graduation-cap",feather:"feather",palette:"palette",flower:"flower-2",sparkles:"sparkles",person:"contact-round",globe:"globe",languages:"languages",ruler:"ruler",music:"music-2",activity:"activity",chef:"chef-hat",sprout:"sprout","bookmark-cover":"bookmark",layers:"layers","library-cover":"library-big",notebook:"notebook-pen",up:"chevron-up",down:"chevron-down",write:"type",outline:"list-tree",savePdf:"save",exit:"minimize-2",sun:"sun",moon:"moon",search:"search",bubble:"message-square-text",trash:"trash-2",eye:"eye",book:"book-open",folder:"folder-open",file:"file-text",left:"chevron-left",right:"chevron-right",minus:"minus",plus:"plus",panel:"panel-right",marker:"highlighter",close:"x",disk:"hard-drive",check:"check",note:"bookmark",reader:"book-open",dash:"layout-dashboard",lib:"library",read:"timer",goals:"flag",stats:"chart-column",hist:"calendar-days",set:"settings",more:"ellipsis"};
 const icons={};
 for(const [key,name] of Object.entries(names)){
@@ -65,6 +64,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await 
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
 if(e.request.mode==='navigate'){e.respondWith((async()=>{try{return await fetch(e.request,{cache:'no-store'})}catch(error){const cache=await caches.open(CACHE);return await cache.match(e.request,{ignoreSearch:true})||await cache.match('index.html')}})());return;}
 const ocr=['worker.min.js','tesseract-core-lstm.wasm.js','por.traineddata.gz'].includes(u.pathname.split('/').pop());
-if(ocr){e.respondWith(caches.open(OCR).then(async c=>{const cached=await c.match(e.request);if(cached)return cached;const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}));return;}
+const pdfResource=u.pathname.includes('/assets/pdfjs/');
+if(ocr||pdfResource){e.respondWith(caches.open(ocr?OCR:CACHE).then(async c=>{const cached=await c.match(e.request);if(cached)return cached;const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}));return;}
 e.respondWith(caches.open(CACHE).then(async c=>{const old=await c.match(e.request,{ignoreSearch:true});if(old)return old;try{return await fetch(e.request)}catch(error){if(e.request.mode==='navigate')return c.match('index.html');throw error}}));});`;
 await fs.writeFile('sw.js',sw);

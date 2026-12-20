@@ -15,3 +15,9 @@ Campos opcionais editora, ano, edição e ISBN; total de páginas inteiro. ISBN-
 ## Etapa 2 — Exportação
 
 Notas Markdown individuais por PDF, com frontmatter YAML protegido (título, autor, ano, PDF e tags), citações e comentários organizados por página. Links Markdown locais com `#page=N`, compatíveis com Obsidian; copiar o PDF para o mesmo diretório das notas. BibTeX exporta os registros da biblioteca, inclusive livros sem PDF/destaques, com caracteres especiais escapados. Snapshots cobrem acentos, aspas, colchetes, múltiplos autores e metadados ausentes. Em exportação de vários Markdown, o navegador pode solicitar autorização para downloads múltiplos.
+
+## Etapa 3 — Recursos do leitor
+
+CMaps e fontes binários em `assets/pdfjs/`, solicitados pelo PDF.js sob demanda. O service worker armazena os recursos utilizados; recursos ainda não baixados precisam de conexão no primeiro uso. Não inclui PDFs do usuário no cache do servidor. assets.json foi retirado do build.
+
+Chunk compartilhado após extração: **1709062 bytes**. PDF de teste Helvetica (3 páginas), da seleção do arquivo à primeira camada de texto: mediana antes **24629 ms**, depois **11533 ms**, 3 contextos novos em cada medição, SW bloqueado, RTT 40 ms, download 1,6 Mbit/s. Estes números descrevem o ambiente de teste, não uma promessa para qualquer PDF/dispositivo.

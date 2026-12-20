@@ -23,3 +23,15 @@ test('online navigation uses the latest document and falls back to the cached sh
   assert.equal(await response,offline?'offline shell':'latest document');
  }
 });
+test('PDF fonts and CMaps are fetched lazily and cached for offline reuse',async()=>{
+ const code=await fs.readFile('sw.js','utf8'),handlers={};let response,fetches=0,saved;
+ const cached={ok:true,clone(){return this;}};
+ const context={self:{location:{origin:'https://readtrack.example',href:'https://readtrack.example/sw.js'},addEventListener:(n,h)=>handlers[n]=h},URL,fetch:async()=>{fetches++;return cached;},caches:{open:async()=>({match:async()=>saved,put:async(req,value)=>saved=value})}};
+ vm.runInNewContext(code,context);
+ const req={method:'GET',url:'https://readtrack.example/assets/pdfjs/cmaps/78-EUC-H.bcmap'};
+ handlers.fetch({request:req,respondWith:p=>response=p});await response;
+ handlers.fetch({request:req,respondWith:p=>response=p});await response;
+ assert.equal(fetches,1);assert.equal(saved,cached);
+ assert(!code.slice(0,code.indexOf('self.addEventListener')).includes('78-EUC-H.bcmap'));
+ assert.equal((await fs.readFile('assets/pdfjs/cmaps/78-EUC-H.bcmap')).length>0,true);
+});

@@ -4,30 +4,15 @@ import {
   TextLayer,
 } from "pdfjs-dist/build/pdf.mjs";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs" with { type: "text" };
-import assets from "./assets.json";
-GlobalWorkerOptions.workerSrc = URL.createObjectURL(
-  new Blob([worker], { type: "text/javascript" }),
-);
-function bytes(name) {
-  return Uint8Array.from(atob(assets[name]), (c) => c.charCodeAt(0));
-}
-class CMaps {
-  async fetch({ name }) {
-    return { cMapData: bytes(name + ".bcmap"), compressionType: 1 };
-  }
-}
-class Fonts {
-  async fetch({ filename }) {
-    return bytes(filename);
-  }
-}
+GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([worker], { type: "text/javascript" }));
 export function openPdf(data) {
   return getDocument({
     data,
     isEvalSupported: false,
-    useWorkerFetch: false,
-    CMapReaderFactory: CMaps,
-    StandardFontDataFactory: Fonts,
+    cMapUrl: new URL("assets/pdfjs/cmaps/",document.baseURI).href,
+    cMapPacked: true,
+    standardFontDataUrl: new URL("assets/pdfjs/standard_fonts/",document.baseURI).href,
+    useWorkerFetch: true,
   }).promise;
 }
 export async function renderPage(doc, n, width) {
