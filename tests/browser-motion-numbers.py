@@ -11,8 +11,9 @@ with sync_playwright() as p:
   expect(frame.locator('.goal-summary')).to_contain_text('59 de 60 min');expect(frame.locator('.goal-summary')).to_contain_text('0.9 de 1 h');assert frame.locator('.goal-summary [role=progressbar]').evaluate_all('es=>es.map(e=>+e.getAttribute("aria-valuenow"))')==[99,99,75]
   def nav(view):frame.locator('body').evaluate('(e,v)=>pdfReader.navigate(v)',view)
   # Re-rendering numeric data cancels a pending entrance; switching screens has one fade.
-  nav('stats');assert frame.locator('#pg').evaluate('e=>e.getAnimations().length')==1
-  keyframes=frame.locator('#pg').evaluate('e=>e.getAnimations()[0].effect.getKeyframes()');assert all('transform' not in f for f in keyframes)
+  animation=frame.locator('body').evaluate("()=>{pdfReader.navigate('stats');const animations=document.querySelector('#pg').getAnimations();return {count:animations.length,keyframes:animations[0]?.effect.getKeyframes()}}")
+  assert animation['count']==1
+  assert all('transform' not in keyframe for keyframe in animation['keyframes'])
   nav('stats');assert frame.locator('#pg').evaluate('e=>e.getAnimations().length')==0
   expect(frame.locator('.tl').filter(has_text='Tempo no período').locator('.k')).to_have_text('59 min')
   assert not re.search(r'NaN|Infinity|undefined',frame.locator('#pg').inner_text())

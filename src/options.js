@@ -4,7 +4,6 @@ import {setupCoverSearch,selectedOnlineCover} from './cover-search.js';
 import readingSpaceStyles from "./reading-space.css" with {type:"text"};
 import {manualReadingTransition} from "./manual-reading-model.mjs";
 import {setupManualReading} from "./manual-reading.js";
-import {activityLevel,activityLabels} from "./activity-scale.mjs";
 import {setupOverviewWidgets} from "./overview-widgets.js";
 import {normalizeLibrary,normalizeTimer,safeCover} from "./validation.js";
 import {categories} from "./categories.js";

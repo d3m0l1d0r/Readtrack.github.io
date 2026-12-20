@@ -22,10 +22,10 @@ with sync_playwright() as p:
  for i,(minutes,pages) in enumerate([(0,0),(5,8),(30,25),(90,40),(0,0),(10,16),(45,30)]):data['sessions'].append({'id':'s'+str(i),'startTime':int(datetime(2026,3,9+i,10,tzinfo=timezone.utc).timestamp()*1000),'duration':minutes*60000,'pagesRead':pages,'startPage':0,'endPage':pages})
  data['sessions'].append({'id':'prior','startTime':int(datetime(2026,3,1,10,tzinfo=timezone.utc).timestamp()*1000),'duration':3600000,'pagesRead':20,'startPage':0,'endPage':20})
  t.evaluate('(x)=>records.setItemAsync("readtrack_v1",JSON.stringify(x))',data);t.reload()
- themes=['all-black','midnight-slate','deep-forest','warm-sepia','soft-mist','all-white','paper-light','editorial-sepia','soft-night'];accents=['default','blue','green','violet','amber','rose']
+ themes=['all-black','midnight-slate','warm-sepia','all-white'];accents=['default']
  for theme in themes:
   for accent in accents:
-   f.locator('body').evaluate('''(e,args)=>{pdfReader.navigate('set');const s=document.querySelector('.theme-select');s.value=args[0];s.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-accent='+args[1]+']').click();pdfReader.navigate('dash')}''',[theme,accent])
+   f.locator('body').evaluate('''(e,args)=>{pdfReader.navigate('set');const s=document.querySelector('.theme-select');s.value=args[0];s.dispatchEvent(new Event('change',{bubbles:true}));pdfReader.navigate('dash')}''',[theme,accent])
    assert f.locator('.wkg .wt i').first.evaluate('e=>getComputedStyle(e).opacity')=='0.65'
    lines=f.locator('.wk').evaluate(measure);assert len(lines)==7
    f.locator('[data-goal-calendar]').click();lines+=f.locator('.goal-calendar-dialog').evaluate(measure);assert len(lines)==9
@@ -34,4 +34,4 @@ with sync_playwright() as p:
     assert line['width']==2 and contrast(line['ink'],line['background'])>=4.5,(theme,accent,line)
    t.keyboard.press('Escape')
  expect(f.locator('.calendar-guide')).not_to_have_attribute('open','');f.locator('.calendar-guide>summary').focus();t.keyboard.press('Enter');expect(f.locator('.calendar-guide .calendar-legend')).to_be_visible();t.keyboard.press('Enter');expect(f.locator('.calendar-guide .calendar-legend')).not_to_be_visible();assert not errors,errors
- print('PASS: 54 theme/color combinations; 7 overview lines plus 2 popup lines with >=4.5:1 actual background contrast, no filter/shadow/outline, original translucent bars and collapsed help. No JS errors.');b.close()
+ print('PASS: 4 supported themes; 7 overview lines plus 2 popup lines with >=4.5:1 actual background contrast, no filter/shadow/outline, original translucent bars and collapsed help. No JS errors.');b.close()

@@ -1,0 +1,56 @@
+{
+  "tests": 50,
+  "overview": {
+    "samples_ms": [
+      3368.300000000745,
+      3290.699999999255,
+      3235,
+      3275.89999999851,
+      3286.39999999851
+    ],
+    "median_ms": 3286.39999999851,
+    "index_bytes": 132723,
+    "network": {
+      "rtt_ms": 40,
+      "download_mbps": 1.6,
+      "upload_mbps": 0.75
+    },
+    "engine": "Chromium /usr/bin/chromium",
+    "fresh_contexts": 5
+  },
+  "pdf": {
+    "samples_ms": [
+      11801.0,
+      11468.699999999255,
+      11758.099999997765
+    ],
+    "median_ms": 11758.099999997765,
+    "network": "RTT 40 ms, 1.6 Mbit/s",
+    "cache": "fresh contexts, SW blocked",
+    "fixture": "three-page Helvetica PDF",
+    "measure": "file chosen to first text layer"
+  },
+  "javascript": {
+    "entry": "assets/app/chunks/app-6OT227LC.js",
+    "entry_bytes": 487175,
+    "graph_bytes": 2573398,
+    "graph_files": {
+      "assets/app/chunks/app-6OT227LC.js": 487175,
+      "assets/app/chunks/chunk-6B7VJRUH.js": 310109,
+      "assets/app/chunks/chunk-YYF35HCR.js": 5687,
+      "assets/app/chunks/chunk-LKWTA3ZW.js": 10514,
+      "assets/app/chunks/chunk-JYQACCZH.js": 29957,
+      "assets/app/chunks/chunk-SSESBEUD.js": 4701,
+      "assets/app/chunks/chunk-N4NE22VI.js": 7159,
+      "assets/app/chunks/chunk-3BVSLCHW.js": 1149,
+      "assets/app/chunks/chunk-H3B5B76Y.js": 3829,
+      "assets/app/chunks/chunk-YIQOU5L7.js": 850,
+      "assets/app/chunks/demo-IT4NRMUX.js": 2156,
+      "assets/app/chunks/reading-recap-model-UQF5K4HE.js": 230,
+      "assets/app/chunks/reading-recap-canvas-QCE2U5ED.js": 163,
+      "assets/app/chunks/chunk-B3XG7J2G.js": 1709719
+    }
+  },
+  "pdfjs_main_chunk_bytes": 1709719,
+  "pdfjs_static_resource_bytes": 1940006
+}

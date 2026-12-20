@@ -20,6 +20,8 @@ Node.js 22 e npm. Execute `npm ci`, `npm test`, `npm run build`. Sirva a raiz po
 
 `npm test` executa validação/modelos, snapshots e PWA com node:test. `tests/browser-academic.py` usa Playwright Python e Chromium; gera seu próprio PDF com pdf-lib. Verifica cadastro, citações, exportações, cache offline, diálogos e temas. Para três motores: configure `READTRACK_TEST_ENGINES=chromium,firefox,webkit` e instale os navegadores do Playwright. `READTRACK_TEST_URL` aceita outro endereço HTTP. As demais integrações estão em `tests/browser-*.py`.
 
+Os testes de calendário agora percorrem os quatro temas suportados; testes de retrospectiva verificam exportações manuais. Para medir a abertura: `python tests/measure-start.py` e `python tests/measure-reader.py`, com o servidor local iniciado e sem outras tarefas concorrentes.
+
 As medições e os limites do ambiente de teste estão em [production-review.md](production-review.md). Dados fictícios nos testes; nunca inclua a biblioteca de um usuário nos fixtures ou logs. Ajustes de preferência são normalizados na leitura, com identidade dos documentos preservada. Backups externos são validados antes de substituir dados.
 
 ## Privacidade e dependências

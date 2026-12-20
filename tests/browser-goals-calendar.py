@@ -17,11 +17,11 @@ with sync_playwright() as p:
  t.evaluate('(data)=>records.setItemAsync("readtrack_v1",JSON.stringify(data))',library);t.reload();expect(f.locator('.goal-summary-item')).to_have_count(3)
  actual=f.locator('.goal-summary-item [role=progressbar]').evaluate_all('es=>es.map(e=>Number(e.getAttribute("aria-valuenow")))');assert actual==[75,50,77],actual
  expect(f.locator('.goal-summary-more')).to_contain_text('3 de 5');assert f.locator('.wkg .wd').evaluate_all(r'es=>es.map(e=>[...e.classList].find(c=>/^l\d$/.test(c)))')==['l1','l3','l5','l0','l1','l2','l4']
- themes=['all-black','midnight-slate','deep-forest','warm-sepia','soft-mist','all-white','paper-light','editorial-sepia','soft-night'];accents=['default','blue','green','violet','amber','rose'];observed={}
+ themes=['all-black','midnight-slate','warm-sepia','all-white'];accents=['default'];observed={}
  for theme in themes:
   for accent in accents:
    result=f.locator('body').evaluate('''(e,args)=>{
-    pdfReader.navigate('set');const select=document.querySelector('.theme-select');select.value=args[0];select.dispatchEvent(new Event('change',{bubbles:true}));document.querySelector('[data-accent='+args[1]+']').click();pdfReader.navigate('dash');
+    pdfReader.navigate('set');const select=document.querySelector('.theme-select');select.value=args[0];select.dispatchEvent(new Event('change',{bubbles:true}));pdfReader.navigate('dash');
     const colors=selector=>[0,1,2,3,4,5].map(level=>{const node=document.querySelector(selector+'.l'+level);if(!node)throw Error('Missing '+selector+' l'+level+' '+document.querySelector('.cal')?.outerHTML);const style=getComputedStyle(node);return [style.backgroundColor,style.color]});
     const dashboard=colors('.wkg .wd');const dark=getComputedStyle(document.documentElement).colorScheme==='dark';const monthly=colors('.widget-month-day');document.querySelector('[data-goal-calendar]').click();const weekly=colors('.goal-calendar-day');document.querySelector('[data-calendar=close]').click();
     return {dashboard,weekly,monthly,dark,accent:getComputedStyle(document.documentElement).getPropertyValue('--highlight')};
@@ -31,10 +31,9 @@ with sync_playwright() as p:
    for bg,fg in palette:assert contrast(bg,fg)>=4.5,(theme,accent,bg,fg,contrast(bg,fg))
    levels=[lum(pair[0]) for pair in palette[1:]];assert levels==sorted(levels,reverse=True),(theme,accent,levels)
    observed[(theme,accent)]=palette
-  assert len({tuple(tuple(c) for c in observed[(theme,a)]) for a in accents})>=5
- print('PASS: 54 theme/accent combinations, whole-cell color equality in dashboard/goals/month, 6 distinct levels, light-to-dark activity levels in all themes and >=4.5 text contrast',flush=True)
+ print('PASS: 4 supported themes, whole-cell color equality in dashboard/goals/month, 6 distinct levels, light-to-dark activity levels in all themes and >=4.5 text contrast',flush=True)
  # Persisted accent in OLED and responsive summary/calendar.
- f.locator('body').evaluate('()=>{pdfReader.navigate("set");const s=document.querySelector(".theme-select");s.value="all-black";s.dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("[data-accent=green]").click();pdfReader.navigate("dash")}')
+ f.locator('body').evaluate('()=>{pdfReader.navigate("set");const s=document.querySelector(".theme-select");s.value="all-black";s.dispatchEvent(new Event("change",{bubbles:true}));pdfReader.navigate("dash")}')
  t.wait_for_timeout(320);before=f.locator('.wkg .wd.l3').first.evaluate('e=>getComputedStyle(e).backgroundColor');t.reload();assert before==f.locator('.wkg .wd.l3').first.evaluate('e=>getComputedStyle(e).backgroundColor')
  for width in [320,375,768,1280]:
   t.set_viewport_size({'width':width,'height':900})
@@ -49,5 +48,5 @@ with sync_playwright() as p:
  t.evaluate('(data)=>records.setItemAsync("readtrack_v1",JSON.stringify(data))',boundary);t.reload();expect(f.locator('.goal-summary-bar')).to_have_attribute('aria-valuenow','99');f.locator('[data-act=manage-goals]').click();expect(f.locator('#goals [data-act=cmp]')).to_be_visible()
  boundary['sessions'][-1]['pagesRead']=1000;t.evaluate('(data)=>records.setItemAsync("readtrack_v1",JSON.stringify(data))',boundary);t.reload();expect(f.locator('.goal-summary-bar')).to_have_attribute('aria-valuenow','100');expect(f.locator('.goal-summary-detail')).to_contain_text('Concluída')
  assert not errors,errors
- print('PASS: create goal shortcut, persisted creation, automatic progress for 5 goal types, manual completion sorting, neutral zero sessions, boundaries 15/30/60/120 min, accent persistence and 4 viewport widths. No JavaScript errors.')
+ print('PASS: create goal shortcut, persisted creation, automatic progress for 5 goal types, manual completion sorting, neutral zero sessions, boundaries 15/30/60/120 min, theme persistence and 4 viewport widths. No JavaScript errors.')
  b.close()

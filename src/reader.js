@@ -1,3 +1,4 @@
+import {loadPdfResource} from "./pdf-resources.mjs";
 import {
   getDocument,
   GlobalWorkerOptions,
@@ -5,15 +6,14 @@ import {
 } from "pdfjs-dist/build/pdf.mjs";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs" with { type: "text" };
 GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([worker], { type: "text/javascript" }));
+class CMaps {
+  async fetch({name}) {return {cMapData:await loadPdfResource('cmaps',name+'.bcmap'),compressionType:1};}
+}
+class Fonts {
+  fetch({filename}) {return loadPdfResource('standard_fonts',filename);}
+}
 export function openPdf(data) {
-  return getDocument({
-    data,
-    isEvalSupported: false,
-    cMapUrl: new URL("assets/pdfjs/cmaps/",document.baseURI).href,
-    cMapPacked: true,
-    standardFontDataUrl: new URL("assets/pdfjs/standard_fonts/",document.baseURI).href,
-    useWorkerFetch: true,
-  }).promise;
+  return getDocument({data,isEvalSupported:false,useWorkerFetch:false,CMapReaderFactory:CMaps,StandardFontDataFactory:Fonts}).promise;
 }
 export async function renderPage(doc, n, width) {
   const page = await doc.getPage(n);

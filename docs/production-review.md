@@ -45,3 +45,51 @@ Um shell completo (`index.html`), com rotas legadas preservadas por pequenos red
 ## Etapa 9 — CI
 
 Workflow `Verify committed build`: Node.js 22, npm ci, testes, TypeScript e build; falha se qualquer arquivo rastreado mudar ou se surgirem artefatos não commitados. Executa em push para main e pull requests, sem acesso de escrita, sem segredos ou analytics. O fluxo de publicação do GitHub Pages permanece independente.
+
+## Fechamento e regressão
+
+Os nove commits correspondem à ordem solicitada. Uma revisão final de QA atualizou integrações que ainda esperavam opções removidas e corrigiu dois casos encontrados no WebKit: a consulta de movimento reduzido usa o estado atual da preferência e a leitura de recursos acessa diretamente o cache binário versionado antes de recorrer à rede. O service worker também usa esse cache. Isso evita depender exclusivamente da interceptação de fetch para a leitura offline. A primeira leitura pode preparar o cache mesmo antes de o worker assumir o controle. Falta de espaço no cache não impede leitura online.
+
+| Etapa | Commit | Testes unitários ao concluir |
+| --- | --- | ---: |
+| 1. Bibliografia e ABNT | 4620249 | 42 |
+| 2. Markdown e BibTeX | 0c5cf44 | 44 |
+| 3. Recursos PDF sob demanda | 1387b3d | 45 |
+| 4. Personalização | 14d5b96 | 46 |
+| 5. Retrospectiva manual | 506afce | 46 |
+| 6. Módulos e diálogos | 5bf08ba | 46 |
+| 7. Shell e documentação | 514769a | 47 |
+| 8. Acessibilidade e PWA | a29474a | 48 |
+| 9. CI | 6dacdc7 | 48 |
+| QA final e cache entre navegadores | commit de fechamento | 50 |
+
+### Antes e depois
+
+| Medida | Antes | Depois |
+| --- | ---: | ---: |
+| Testes unitários passando | 39 | 50 |
+| Chunk principal PDF.js + worker + recursos | 4.300.334 B | 1,709,719 B |
+| Entrada app do leitor (sem dependências) | 487,205 B | 487,175 B |
+| JS transitivamente referenciado pelo leitor, sem contar duplicatas | 5,167,921 B | 2,573,398 B |
+| index.html | 134,496 B | 132,723 B |
+| Visão geral utilizável, mediana de 5 aberturas | 3326 ms | 3286 ms |
+| Escolher PDF → primeira camada de texto, mediana de 3 aberturas | 24629 ms | 11758 ms |
+
+A redução do conjunto de JS é de **50.2%**. O conjunto inclui dependências compartilhadas e referências a módulos opcionais; não é uma medição de bytes de rede em toda sessão. CMaps e fontes não desapareceram: foram movidos para recursos binários sob demanda. A abertura da visão geral ficou essencialmente estável; a diferença pequena está dentro da variação do ambiente. A queda relevante foi na abertura do leitor sem cache.
+
+Medições no mesmo Chromium, servidor HTTP local, RTT 40 ms, download 1,6 Mbit/s, upload 0,75 Mbit/s, contextos novos e sem outros testes concorrentes. O teste de PDF bloqueia o service worker, abre um PDF sintético Helvetica de três páginas e mede até a camada de texto da primeira página. Não mede o tempo de um PDF real de qualquer tamanho, nem OCR. Os números da etapa 3 são intermediários; a tabela acima representa a versão final. Amostras e grafo dos arquivos: [linha de base](benchmarks/baseline.json) e [resultado final](benchmarks/after.json). Para repetir: `python tests/measure-start.py` e `python tests/measure-reader.py`.
+
+Validação final: `npm test` (50/50), TypeScript, build reproduzível, `git diff --check` e as **18 suítes** `tests/browser-*.py`. Cadastro/citação/exportação/cache, PDF real/demonstração isolada e números/animações passaram em Chromium, Firefox e WebKit. As demais suítes foram executadas em Chromium: backups, migração de entidades, experiência, quatro temas e contraste do calendário, registros manuais, OCR offline, widgets, retrospectivas, metas, leitor, recuperação de publicação antiga e busca de capas. Os testes de interface usam dados e PDFs fictícios.
+
+### Funcionalidades preservadas e limites
+
+Biblioteca de livros/artigos, PDF local, destaques e comentários, edição/exportação do PDF, OCR, zoom, busca, sumário, marcadores, foco, Pomodoro, registros manuais, estatísticas, metas, calendário, backups, PWA e retrospectiva manual continuam disponíveis. As únicas remoções de funcionalidade são as confirmadas nas etapas 4 e 5; os endereços antigos foram preservados. Sem backend, login, IA, analytics ou APIs pagas. A busca opcional de capas continua usando título/autor na Open Library, conforme informado na interface; nunca usa documentos ou destaques. O teste acadêmico desativa essa busca para verificar um fluxo totalmente local.
+
+Pendências/limites:
+
+- Validação física de instalação e ícone no Android e teste manual com leitores de tela. Automação em viewport móvel não substitui aparelho real.
+- Referências acadêmicas dependem dos dados cadastrados. Autores institucionais/nomes compostos podem exigir revisão; use “Sobrenome, Nome” quando necessário. A página do destaque é a página física do PDF, que pode diferir da paginação impressa.
+- Fontes, mapas e OCR ainda não preparados exigem conexão no primeiro uso; arquivos pessoais continuam no IndexedDB. Sem sincronização entre dispositivos.
+- Exportação Markdown de vários livros pode exigir permissão de múltiplos downloads. Para links Obsidian, manter PDF e nota no mesmo diretório. O arquivo BibTeX não embute o PDF.
+- Permissões nativas para pasta de backup e instalação PWA precisam ser validadas pelo usuário no seu navegador. O fallback manual permanece.
+- O cache de recursos segue a versão do PDF.js (`PDF_RESOURCE_CACHE`); atualize a versão do cache ao trocar essa dependência.

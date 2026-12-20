@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import { build } from "esbuild";
+import {PDF_RESOURCE_CACHE} from "./src/pdf-resources.mjs";
 // PDF.js resources remain independent binary files, requested only by a PDF page.
 for (const dir of ["cmaps", "standard_fonts"]) {
   const target="assets/pdfjs/"+dir;
@@ -61,14 +62,14 @@ await fs.writeFile('atualizar.html',(await fs.readFile('src/update-template.html
 const {createHash}=await import('node:crypto');
 const shell=['./','index.html','leitura.html','demo.html','atualizar.html','manifest.webmanifest','assets/icon-192.png','assets/icon-512.png','assets/icon-maskable-512.png','assets/favicon.svg','assets/public-motion.js','assets/workspace-public.js','assets/workspace.css','src/design.css','src/theme.js','sobre.html','privacidade.html','termos.html','contato.html',...appFiles,...(await fs.readdir('assets/backgrounds')).map(n=>'assets/backgrounds/'+n)];
 const version=createHash('sha256').update(html+JSON.stringify(appFiles)+fsUpdate+'network-first-navigation/no-store-precache-v1').digest('hex').slice(0,16);
-const sw=`const CACHE='readtrack-shell-${version}',OCR='readtrack-ocr-v1',SHELL=${JSON.stringify(shell)};
+const sw=`const CACHE='readtrack-shell-${version}',OCR='readtrack-ocr-v1',PDF=${JSON.stringify(PDF_RESOURCE_CACHE)},SHELL=${JSON.stringify(shell)};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(url=>new Request(new URL(url,self.location.href),{cache:'no-store'}))))));
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('readtrack-shell-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if((k.startsWith('readtrack-shell-')&&k!==CACHE)||(k.startsWith('readtrack-pdfjs-')&&k!==PDF))await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin)return;
 if(e.request.mode==='navigate'){e.respondWith((async()=>{try{return await fetch(e.request,{cache:'no-store'})}catch(error){const cache=await caches.open(CACHE);return await cache.match(e.request,{ignoreSearch:true})||await cache.match('index.html')}})());return;}
 const ocr=['worker.min.js','tesseract-core-lstm.wasm.js','por.traineddata.gz'].includes(u.pathname.split('/').pop());
 const pdfResource=u.pathname.includes('/assets/pdfjs/');
-if(ocr||pdfResource){e.respondWith(caches.open(ocr?OCR:CACHE).then(async c=>{const cached=await c.match(e.request);if(cached)return cached;const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}));return;}
+if(ocr||pdfResource){e.respondWith(caches.open(ocr?OCR:PDF).then(async c=>{const cached=await c.match(e.request);if(cached)return cached;const r=await fetch(e.request);if(r.ok)await c.put(e.request,r.clone());return r}));return;}
 e.respondWith(caches.open(CACHE).then(async c=>{const old=await c.match(e.request,{ignoreSearch:true});if(old)return old;try{return await fetch(e.request)}catch(error){if(e.request.mode==='navigate')return c.match('index.html');throw error}}));});`;
 await fs.writeFile('sw.js',sw);

@@ -5,7 +5,7 @@ export function setupMotion(doc) {
   let previous = null;
   let animations = [];
   const stop = () => { animations.forEach(animation => animation.cancel()); animations = []; };
-  const allowed = () => !media.matches && doc.documentElement.dataset.motion !== 'off';
+  const allowed = () => !win.matchMedia('(prefers-reduced-motion: reduce)').matches && doc.documentElement.dataset.motion !== 'off';
   doc.addEventListener('readtrack:render', event => {
     const view = event.detail.view;
     stop();
