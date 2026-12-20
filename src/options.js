@@ -1,4 +1,4 @@
-import {bibliographicFields} from "./academic.mjs";
+import {documentMetadata,bibliographicFields} from "./academic.mjs";
 import {timerClock,remainingRing,readingPercent,completedMinutes,goalDisplayProgress} from './numeric-display.mjs';
 import {setupCoverSearch,selectedOnlineCover} from './cover-search.js';
 import readingSpaceStyles from "./reading-space.css" with {type:"text"};
@@ -28,7 +28,7 @@ import workspaceStyles from "../assets/workspace.css" with {type:"text"};
 import design from "./design.css" with {type:"text"};
 import trackHTML from "./readtrack.html" with { type: "text" };
 import adapter from "./tracker.js" with { type: "text" };
-import { downloadMarkdown } from "./markdown.js";
+import { downloadMarkdown,downloadBibtex } from "./markdown.js";
 import * as store from "./storage.js";
 const $ = (s) => document.querySelector(s);
 window.readTrackHighlights = store.load;
@@ -127,7 +127,7 @@ export function setupOptions(current, resize) {
   function exportNotes(all) {
     const c = current();
     try {
-      const docs = all ? store.documents() : [{ name: c.name, items: c.items }];
+      const docs = all ? store.documents() : [{ name: c.name, items: c.items, metadata:documentMetadata(c.id,c.name,window.records) }];
       if (docs.some((d) => d.items.length)) downloadMarkdown(docs);
       else c.notice("Nenhum destaque para exportar.");
     } catch {
@@ -137,6 +137,13 @@ export function setupOptions(current, resize) {
   }
   $("#export").onclick = () => exportNotes(false);
   $("#export-all").onclick = () => exportNotes(true);
+  $("#export-bibtex").onclick = () => {
+    try {
+      const library=JSON.parse(window.records.getItem('readtrack_v1')||'{}');
+      const docs=[...(library.books||[]),...(library.articles||[])].map(b=>({name:b.pdfName||b.title,metadata:b}));
+      if(docs.length)downloadBibtex(docs);else current().notice('Cadastre uma leitura para exportar referências.');
+    } catch {current().notice('Não foi possível exportar as referências.');}
+  };
   function refresh() {
     const c = current(),
       api = tracker();

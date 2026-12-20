@@ -1,3 +1,4 @@
+import {documentMetadata} from "./academic.mjs";
 import {validateHighlights} from "./validation.js";
 const prefix = "knowledge-os.highlights.v1.";
 function save(id, items) {
@@ -44,6 +45,7 @@ export function documents() {
       return {
         name:
           window.records.getItem("knowledge-os.filename." + id) || "PDF " + id,
+        metadata: documentMetadata(id,window.records.getItem("knowledge-os.filename."+id)||"documento.pdf",window.records),
         items: load(id),
       };
     })

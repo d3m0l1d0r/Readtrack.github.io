@@ -11,3 +11,7 @@ Abertura da visão geral: mediana **3326 ms**, cinco contextos novos do Chromium
 ## Etapa 1 — Citação acadêmica
 
 Campos opcionais editora, ano, edição e ISBN; total de páginas inteiro. ISBN-10/13 validado por dígito verificador. Registros legados recebem campos vazios na leitura, sem alterar identidade, documentos ou destaques. Cópia de citação inclui autor, ano, página do destaque e referência ABNT. Dados ausentes usam [S. l.], [s. n.] e [s. d.]; não são inventados. Autores múltiplos separados por ponto e vírgula. A página é a página física do PDF, podendo diferir da paginação impressa.
+
+## Etapa 2 — Exportação
+
+Notas Markdown individuais por PDF, com frontmatter YAML protegido (título, autor, ano, PDF e tags), citações e comentários organizados por página. Links Markdown locais com `#page=N`, compatíveis com Obsidian; copiar o PDF para o mesmo diretório das notas. BibTeX exporta os registros da biblioteca, inclusive livros sem PDF/destaques, com caracteres especiais escapados. Snapshots cobrem acentos, aspas, colchetes, múltiplos autores e metadados ausentes. Em exportação de vários Markdown, o navegador pode solicitar autorização para downloads múltiplos.
