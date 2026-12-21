@@ -2,7 +2,7 @@
 
 ## Ambiente e build
 
-Node.js 22 e npm. Execute `npm ci`, `npm test`, `npm run build`. Sirva a raiz por HTTP. `npx tsc --noEmit` verifica o ponto de entrada TypeScript. O GitHub Pages publica arquivos estáticos; não requer servidor de aplicação, autenticação, IA, analytics ou APIs pagas.
+Node.js 22 e npm. Execute `npm ci`, `npm test`, `npm run build`. Sirva a raiz por HTTP. `npx tsc --noEmit` verifica o ponto de entrada TypeScript. O GitHub Pages publica arquivos estáticos; não requer servidor de aplicação próprio, IA, analytics ou APIs pagas. O login opcional usa Supabase Auth e a sincronização usa Postgres/RLS/Realtime no projeto configurado; consulte [supabase-sync.md](supabase-sync.md).
 
 `build.mjs` gera `index.html`, redirecionamentos pequenos para `leitura.html` e `demo.html`, `atualizar.html`, chunks em `assets/app`, recursos binários em `assets/pdfjs`, OCR local e `sw.js`. A demonstração é `?demo=1`, isolada em `readtrack-demo`. O diretório assets/app é recriado de forma determinística. Não edite arquivos gerados; altere src/ e execute o build. Commite os resultados junto da fonte.
 
@@ -26,4 +26,4 @@ As medições e os limites do ambiente de teste estão em [production-review.md]
 
 ## Privacidade e dependências
 
-Nenhum documento ou destaque é enviado a servidores. A única consulta online funcional opcional é a busca pública de capas por título/autor (Open Library); não envie texto do PDF. CMaps/fontes e OCR têm URLs locais. Recursos PDF usados são cacheados pelo service worker; os documentos pessoais continuam no IndexedDB. Testes de navegador monitoram requisições externas. Licenças em [licenses](licenses/).
+PDFs não são enviados a servidores. Ao entrar em uma conta, a sincronização opcional envia os dados de estudo autorizados ao Supabase. A única consulta online funcional opcional é a busca pública de capas por título/autor (Open Library); não envie texto do PDF. CMaps/fontes e OCR têm URLs locais. Recursos PDF usados são cacheados pelo service worker; os documentos pessoais continuam no IndexedDB. Testes de navegador monitoram requisições externas. Licenças em [licenses](licenses/).

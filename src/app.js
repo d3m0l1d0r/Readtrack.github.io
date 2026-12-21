@@ -574,3 +574,8 @@ setInterval(updateReadingDates,1000);
 const resetFind=setupFind(()=>({doc,id,page,show}));
 
 $("#menu-search").onclick = () => { $("#options").hidden=true; $("#more").setAttribute("aria-expanded","false"); $("#find-open").click(); };
+
+addEventListener('readtrack-sync-applied',()=>{
+ if(!id)return;
+ items=store.load(id);notes();repaint();
+});

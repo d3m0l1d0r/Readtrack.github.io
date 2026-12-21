@@ -1,3 +1,4 @@
+import {cloudProjection,materialize,freshSyncState,queueChanges,reconcile,acknowledge,applyIntent} from './sync-model.mjs';
 import {normalizeWorkspace} from './workspace-model.mjs';
 import {validateBackup} from './validation.js';
 const stores=['books','sessions','highlights','covers','documents','settings'];
@@ -43,8 +44,8 @@ export function assemble(parts){
 async function readParts(t){return Object.fromEntries(await Promise.all(stores.map(async name=>{
  const s=t.objectStore(name);const [keys,values]=await Promise.all([request(s.getAllKeys()),request(s.getAll())]);return [name,new Map(keys.map((key,i)=>[key,values[i]]))];
 })));}
-function apply(t,before,after){for(const name of stores){const s=t.objectStore(name),a=before[name],b=after[name];for(const key of a.keys())if(!b.has(key)&&key!=='entity:verified'&&(name!=='settings'||owned(key)))s.delete(key);for(const [key,value] of b)if(JSON.stringify(a.get(key))!==JSON.stringify(value))s.put(value,key);}}
-export async function createRepository(db){
+function apply(t,before,after){for(const name of stores){const s=t.objectStore(name),a=before[name],b=after[name];for(const key of a.keys())if(!b.has(key)&&key!=='entity:verified'&&!(name==='documents'&&String(key).startsWith('local:'))&&(name!=='settings'||owned(key)))s.delete(key);for(const [key,value] of b)if(JSON.stringify(a.get(key))!==JSON.stringify(value))s.put(value,key);}}
+export async function createRepository(db,{syncEnabled=false}={}){
  let parts=await readParts(db.transaction(stores));
  if(!parts.settings.get('entity:verified')){
   const t=db.transaction(['records',...stores],'readwrite'),done=completed(t);
@@ -58,14 +59,53 @@ export async function createRepository(db){
    parts=await readParts(db.transaction(stores));
   }catch(error){try{t.abort();}catch{}await done.catch(()=>{});throw error;}
  }
- let snapshot=assemble(parts),queue=Promise.resolve();
- async function replace(next,restoring=false){
-  const workspace=restoring&&next['readtrack.workspace.v1']?normalizeWorkspace(JSON.parse(next['readtrack.workspace.v1'])):null;
+ let snapshot=assemble(parts),queue=Promise.resolve(),journal=parts.settings.get('sync:journal')||freshSyncState();
+ const instance=crypto.randomUUID();
+ const run=fn=>{const task=queue.then(()=>{
+  const locked=async()=>{if(syncEnabled){parts=await readParts(db.transaction(stores));snapshot=assemble(parts);journal=parts.settings.get('sync:journal')||freshSyncState();}return fn();};
+  return globalThis.navigator?.locks?globalThis.navigator.locks.request('readtrack-db:'+db.name,locked):locked();
+ });queue=task.catch(()=>{});return task;};
+ async function replace(next,restoring=false,remoteJournal=null,purgeFiles=false){
+  const localFiles=new Map([...parts.documents].filter(([k])=>String(k).startsWith('local:')));
+  if(syncEnabled&&!purgeFiles){
+   for(const [id,entry] of parts.books)if(entry.data.pdfKey&&parts.documents.has(id))localFiles.set('local:'+entry.data.pdfKey,parts.documents.get(id));
+   if(next.readtrack_v1){
+    const library=JSON.parse(next.readtrack_v1);
+    for(const book of [...(library.books||[]),...(library.articles||[])])if(!book.pdfData&&book.pdfKey&&localFiles.has('local:'+book.pdfKey))book.pdfData=localFiles.get('local:'+book.pdfKey);
+    next={...next,readtrack_v1:JSON.stringify(library)};
+   }
+  }
+  const workspace=next['readtrack.workspace.v1']?normalizeWorkspace(JSON.parse(next['readtrack.workspace.v1'])):null;
   const normalized=validateBackup(next),after=project(normalized),t=db.transaction(stores,'readwrite'),done=completed(t);
-  apply(t,parts,after);if(workspace)t.objectStore('settings').put(workspace,'readtrack.workspace.v1');await done;
-  // Preserve settings managed by other modules, including file handles.
+  const updated=remoteJournal||structuredClone(journal);
+  if(syncEnabled&&!remoteJournal)queueChanges(updated,cloudProjection(snapshot),cloudProjection(normalized));
+  updated.writer=instance;
+  apply(t,parts,after);if(syncEnabled){if(purgeFiles){for(const key of localFiles.keys())t.objectStore('documents').delete(key);}else for(const [key,value] of localFiles){const bound=[...after.books].some(([id,item])=>item.data.pdfKey===key.slice(6)&&after.documents.has(id));if(bound){if(parts.documents.has(key))t.objectStore('documents').delete(key);}else{if(parts.documents.get(key)!==value)t.objectStore('documents').put(value,key);after.documents.set(key,value);}}}if(workspace)t.objectStore('settings').put(workspace,'readtrack.workspace.v1');if(syncEnabled)t.objectStore('settings').put(updated,'sync:journal');await done;
   const native=new Map([...parts.settings].filter(([k])=>!owned(k)));for(const [k,v] of native)after.settings.set(k,v);after.settings.set('entity:verified',true);
-  parts=after;snapshot=normalized;
+  if(syncEnabled)after.settings.set('sync:journal',updated);if(workspace)after.settings.set('readtrack.workspace.v1',workspace);
+  parts=after;snapshot=normalized;journal=updated;return {...snapshot};
  }
- return {snapshot:()=>({...snapshot}),write(key,value){const task=queue.then(()=>{const next={...snapshot};if(value===null)delete next[key];else next[key]=value;return replace(next);});queue=task.catch(()=>{});return task;},restore(data){const task=queue.then(()=>replace(data,true));queue=task.catch(()=>{});return task;}};
+ return {
+  snapshot:()=>({...snapshot}),
+  write(key,value){const base={...snapshot};return run(()=>{let next={...(syncEnabled?base:snapshot)};if(value===null)delete next[key];else next[key]=value;if(syncEnabled)next=applyIntent(snapshot,base,next);return replace(next);});},
+  restore(data){return run(()=>replace(data,true));},
+  reload(){return run(()=>({...snapshot}));},
+  syncState(){return run(()=>structuredClone(journal));},
+  reconcile(rows){return run(()=>{const result=reconcile(structuredClone(journal),cloudProjection(snapshot),rows);return replace(materialize(snapshot,result.records),true,result.state);});},
+  synced(at){return run(()=>{const next=structuredClone(journal);next.lastSync=at;return replace(snapshot,false,next);});},
+  markSent(job){return run(()=>{const next=structuredClone(journal);next.sent[job.key]=job;return replace(snapshot,false,next);});},
+  acknowledge(job,row){return run(()=>replace(snapshot,false,acknowledge(structuredClone(journal),job,row)));},
+  eraseStudies(){return run(()=>{
+   const state=structuredClone(journal),keep=new Map([...cloudProjection(snapshot)].filter(([,v])=>['setting','preference'].includes(v.type)));
+   for(const key of new Set([...cloudProjection(snapshot).keys(),...Object.keys(state.shadow),...Object.keys(state.outbox)]))if(!keep.has(key))state.outbox[key]={key,payload:null,mutation:crypto.randomUUID()};
+   state.conflicts={};return replace(materialize({schema:'1'},keep),true,state,true);
+  });},
+  resolveConflict(id,choice){return run(()=>{
+   const next=structuredClone(journal),conflict=next.conflicts[id];if(!conflict)throw Error('Conflito já resolvido.');
+   const map=cloudProjection(snapshot),before=new Map(map),value=conflict.data[choice];
+   if(value)map.set(conflict.data.recordKey,value);else map.delete(conflict.data.recordKey);
+   queueChanges(next,before,map);delete next.conflicts[id];next.outbox[id]={key:id,payload:null,mutation:crypto.randomUUID()};
+   return replace(materialize(snapshot,map),true,next);
+  });},
+ };
 }

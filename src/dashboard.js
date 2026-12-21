@@ -781,7 +781,7 @@ function vGoals() {
 // Configurações (aparência, modo foco e dados)
 function vSet() {
   const modes=[['lado','Lateral'],['mini','Lateral compacta'],['topo','Topo'],['topo-mini','Topo compacto']];
-  return `<div class="settings-page">
+  return `<div class="settings-page"><section class="settings-section" id="account-settings"></section>
     <section class="settings-section"><div class="settings-heading"><h2>Aparência</h2><p>Seu espaço de leitura.</p></div><div class="settings-card">
       <label class="setting-row"><span>Tema</span><select class="theme-select" aria-label="Tema da interface"></select></label>
 
@@ -803,7 +803,7 @@ function vSet() {
       <details id="settings-json"><summary>Importar ou exportar JSON do ReadTrack</summary><div class="transfer-grid"><div><h3>Exportar</h3><button data-act="exp">Gerar JSON</button></div><div><label for="jf">Importar arquivo</label><input id="jf" type="file" accept=".json,application/json"></div></div>
       <label for="js">Dados JSON</label><textarea id="js" rows="5"></textarea><button data-act="imp">Importar texto</button></details>
       <output id="transfer-status" role="status"></output>
-      <details class="settings-danger"><summary>Apagar dados</summary><p>Remove os dados salvos neste navegador.</p><button class="button-destructive" data-act="clr">Apagar tudo</button></details>
+      <details class="settings-danger"><summary>Apagar dados</summary><p>${parent.readTrackAccount?.user?'Apaga os estudos desta conta também nos outros aparelhos. As configurações e a conta são mantidas.':'Remove os dados salvos neste navegador.'}</p><button class="button-destructive" data-act="clr">Apagar tudo</button></details>
     </div></section>
     <section class="settings-section settings-information"><div class="settings-heading"><h2>Sobre o ReadTrack</h2><p>Informações do projeto e de uso dos seus dados.</p></div><div><div class="settings-links"><button type="button" data-onboarding>Conhecer o ReadTrack novamente</button></div><nav class="settings-information-links" aria-label="Informações do projeto"><a href="sobre.html" target="_blank" rel="noopener noreferrer">Sobre e acessibilidade</a><a href="privacidade.html" target="_blank" rel="noopener noreferrer">Privacidade</a><a href="termos.html" target="_blank" rel="noopener noreferrer">Termos de uso</a><a href="contato.html" target="_blank" rel="noopener noreferrer">Contato e suporte</a></nav><p class="settings-information-note">Os links abrem em uma nova aba.</p></div></section></div>`;
 }
@@ -1018,7 +1018,7 @@ function weekMap() {
 </div>`;
 }
 /* ---- Events ---- */
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async(e) => {
   const group=e.target.closest('[data-tools]');if(group){parent.dispatchEvent(new CustomEvent('study-settings',{detail:group.dataset.tools}));return}
   const n = e.target.closest('[data-nav]');
   if(n) e.preventDefault();
@@ -1043,6 +1043,10 @@ document.addEventListener('click', (e) => {
         t.textContent = a === 'del' ? 'Excluir' : 'Apagar tudo';
       }, 3000);
       return;
+    }
+    if(a==='clr'&&parent.readTrackAccount?.user){
+      try{const previousSet=S.set;await parent.records.eraseStudiesAsync();S=parent.validateReadTrack(JSON.parse(parent.records.getItem(KEY)));S.set={...previousSet,...S.set};T=null;return render();}
+      catch(error){t.textContent='Não foi possível apagar. Tente novamente.';return;}
     }
     if (a === 'del') {
       S.books = S.books.filter((b) => b.id !== id);

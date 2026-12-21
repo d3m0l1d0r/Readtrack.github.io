@@ -1,0 +1,1 @@
+import{d as e}from"./chunk-JYQACCZH.js";e();var t=Object.freeze({url:"https://vsxwgpnackyvldijdyit.supabase.co",publishableKey:"sb_publishable_iGaja0D_dGiVGAPHlF5Sdg_X5YMbRYR",redirectURL:"https://d3m0l1d0r.github.io/Readtrack.github.io/"});export{t as a};

@@ -22,14 +22,10 @@ function read() {
   });
 }
 function write(value) {
-  return new Promise((ok, no) => {
-    const t = studyDB.transaction("settings", "readwrite");
-    t.objectStore("settings").put(value, WORKSPACE_KEY);
-    t.oncomplete = ()=>{dispatchEvent(new Event('readtrack-workspacechange'));ok();};
-    t.onabort = () =>
-      no(t.error || Error("Não foi possível salvar a aparência."));
-  });
+  if(window.records)return window.records.setItemAsync(WORKSPACE_KEY,JSON.stringify(value)).then(()=>dispatchEvent(new Event('readtrack-workspacechange')));
+  return new Promise((ok,no)=>{const tx=studyDB.transaction('settings','readwrite');tx.objectStore('settings').put(value,WORKSPACE_KEY);tx.oncomplete=ok;tx.onabort=()=>no(tx.error);});
 }
+
 function status(message) {
   for (const doc of documents) {
     const output = doc.querySelectorAll("#workspace-feedback,.workspace-feedback");
@@ -185,3 +181,7 @@ export function setupWorkspace(doc) {
     }
   });
 }
+
+addEventListener('readtrack-sync-applied',async()=>{
+ try {current=await read();confirmed={...current};for(const doc of documents){apply(doc);doc.defaultView.dispatchEvent(new Event('readtrack-workspace'));}}catch{}
+});

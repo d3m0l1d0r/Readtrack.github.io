@@ -16,6 +16,11 @@ async function commitManual(command) {
 }
 window.pdfReader = {
   findPdf,readingActions,
+  refreshFromRecords(){
+    const value=parent.records.getItem(KEY);if(value){const next=parent.validateReadTrack(JSON.parse(value),false);state.S={...next,set:{...state.S.set,...next.set}};}
+    const editing=document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select');
+    if(!editing)render();
+  },
   manualReadingSnapshot(bookId,id) {
     const session=id?state.S.sessions.find(s=>s.id===id&&s.source==='manual'):null;
     if(id&&!session)throw Error('Registro manual não encontrado.');

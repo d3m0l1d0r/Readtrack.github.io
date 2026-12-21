@@ -1,6 +1,6 @@
 # Manual do usuário
 
-Abra o [ReadTrack](https://d3m0l1d0r.github.io/Readtrack.github.io/). A Visão geral acompanha metas e leituras. Não há cadastro de usuário nem sincronização entre dispositivos.
+Abra o [ReadTrack](https://d3m0l1d0r.github.io/Readtrack.github.io/). A Visão geral acompanha metas e leituras. Você pode usar sem conta ou entrar para sincronizar os estudos entre dispositivos. Os arquivos PDF ficam em cada dispositivo.
 
 ## Biblioteca e pesquisa
 
@@ -23,6 +23,16 @@ Compartilhe retrospectivas manualmente na Biblioteca ou Estatísticas. Não há 
 ## Pomodoro e registros
 
 O menu Pomodoro abre sessões de leitura e foco. Vincular um livro permite registrar tempo, páginas e ciclos. Também é possível registrar/editar leituras manualmente no livro quando o Pomodoro não foi utilizado. Metas e calendário ficam disponíveis na Visão geral.
+
+## Conta e sincronização
+
+Use Entrar no topo ou Conta e sincronização nas Configurações. Você pode criar uma conta com e-mail e senha, confirmar o e-mail e recuperar a senha. O envio de confirmação depende do serviço de e-mail configurado pelo responsável pelo site.
+
+A conta tem uma biblioteca local separada. Para incluir seus dados anteriores, use “Trazer dados deste dispositivo”. PDFs são copiados apenas entre os bancos locais do aparelho; não são enviados ao Supabase. No outro aparelho, selecione o mesmo PDF para ver os destaques e continuar. Metadados, capas, comentários, notas, marcadores, metas, sessões concluídas e posições sincronizam automaticamente. Um Pomodoro em andamento e o cache OCR permanecem locais.
+
+Alterações offline ficam na fila mesmo após recarregar a página. Ao reconectar, o app compara versões e mescla campos independentes. Se o mesmo campo mudar em dois aparelhos, a versão alternativa é preservada em “Revisar conflitos”. Também há “Sincronizar agora”.
+
+Sair não apaga o banco local da conta nem alterações pendentes; elas continuam ao entrar novamente na mesma conta. Em aparelho compartilhado, limpe os dados do site. Apagar estudos de uma conta se propaga aos outros aparelhos quando houver conexão. Mantenha backups pessoais.
 
 ## Dados e offline
 
