@@ -851,9 +851,11 @@ function render() {
   window.refreshReadTrackTheme?.();
   $('#nv .on')?.setAttribute('aria-current','page');
   const p = $('#pg');
+  const expandedGoals=!!p.querySelector("#goal-window[open]");
   const expandedHistory=!!p.querySelector("#session-history[open]");
   p.innerHTML = focus ? vFocus() : V[cur]();
   window.refreshReadTrackTheme?.();
+  if(expandedGoals && p.querySelector("#goal-window"))p.querySelector("#goal-window").open=true;
   if(expandedHistory && p.querySelector("#session-history"))p.querySelector("#session-history").open=true;
   const modalBox = $('#mdl');
   modalBox.innerHTML = modal ? bform() : '';
