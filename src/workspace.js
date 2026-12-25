@@ -87,7 +87,7 @@ function save() {
 function overviewControls() {
   return `<label class="setting-row"><span>Posição do calendário</span><select data-workspace="calendarPosition"><option value="left">À esquerda</option><option value="right">À direita</option><option value="bottom">Abaixo</option></select></label><label class="setting-row"><span>Cores do calendário</span><select data-workspace="calendarPalette"><option value="theme">Do meu tema</option><option value="mono">Preto e branco</option></select></label><div class="overview-toggles">${[
     ["showDate", "Data atual"], ["showClock", "Relógio"], ["showTime", "Tempo de leitura"],
-    ["showCalendar", "Calendário mensal"], ["showGoals", "Metas"],
+    ["showCalendar", "Calendário mensal"], ["showGoals", "Sequência diária"],
     ["showWeek", "Resumo semanal"], ["heatmap", "Mapa anual"], ["showLast", "Última leitura"], ["showContinue", "Continuar lendo"],
   ].map(([key,label])=>`<label class="workspace-check"><input type="checkbox" data-workspace="${key}">${label}</label>`).join("")}</div>`;
 }

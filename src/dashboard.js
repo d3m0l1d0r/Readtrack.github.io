@@ -1,3 +1,6 @@
+import {dailyReading,dailyStory} from './daily-reading.mjs';
+import {download} from './backup.js';
+import {validateBackup} from './validation.js';
 import {installTracker} from './tracker.js';
 import {activityLevel,activityLabels} from './activity-scale.mjs';
 import {confirmDialog} from './dialogs.js';
@@ -378,9 +381,11 @@ const tile = (k, l, detail = "") =>
 // Visão geral
 function vDash(lastReading = "") {
   const doing = [...S.books, ...S.articles].filter((b) => b.status === 'doing');
+  const goal=dailyCalendarGoal();
+  const today=dailyReading(S.sessions,goal);
   return `<div class="overview-title"><button type="button" data-overview-customize aria-expanded="false" aria-controls="overview-editor">${navIcons.set}<span>Personalizar</span></button></div><section id="overview-editor" class="card overview-editor" hidden aria-label="Personalizar visão geral"></section>
 <div class="overview-context"><section class="card date-widget" data-overview-block="date" aria-label="Data atual"></section><section class="card clock-widget" data-overview-block="clock" aria-label="Horário local"></section><section class="card time-widget" data-overview-block="time" aria-label="Tempo de leitura acumulado"></section></div>
-<div class="overview-layout"><div class="overview-main"><div class="study-planning" data-overview-block="goals">${goalSummary()}</div><section data-overview-block="week">${weekMap()}</section></div><section class="card overview-calendar" data-overview-block="calendar" aria-label="Calendário de leitura"></section></div>
+<div class="overview-layout"><div class="overview-main"><section class="card daily-streak" data-overview-block="goals"><h2>${APP_ICONS.flame} ${today.streak} ${today.streak===1?'dia':'dias'} em sequência</h2><p>${goal?'Meta diária de '+esc(goal.target)+(goal.type==='minDay'?' minutos':' páginas'):'Dias consecutivos de leitura'}</p><label>Dia da publicação <input type="date" id="daily-date" value="${today.key}" max="${today.key}"></label> <button data-act="daily-story">Salvar para Stories</button><output role="status" id="daily-status"></output></section><section data-overview-block="week">${weekMap()}</section></div><section class="card overview-calendar" data-overview-block="calendar" aria-label="Calendário de leitura"></section></div>
 <section class="card activity-widget" data-activity-widget aria-label="Mapa anual de leitura"></section><section data-overview-block="last">${lastReading}</section><section data-overview-block="continue"><h2>Continuar lendo</h2>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}</section>`;
 }
 // Biblioteca: livros e artigos juntos, separados por abas (vídeos podem entrar aqui no futuro)
@@ -584,7 +589,7 @@ function vHist() {
     h = S.sessions
       .filter((x) => x.startTime >= rs && x.startTime <= rend() && (!hb || x.bookId === hb))
       .sort((x, y) => y.startTime - x.startTime);
-  return `<h2>Histórico</h2>${vGoals()}<details id="session-history"><summary>Histórico de sessões</summary><div class="row"><label class="sr-only" for="rg">Período</label><select id="rg">${Object.entries(RG)
+  return `<h2>Histórico</h2><details id="goal-window"><summary>Minhas metas</summary>${goalSummary()}${vGoals()}</details><details id="session-history"><summary>Histórico de sessões</summary><div class="row"><label class="sr-only" for="rg">Período</label><select id="rg">${Object.entries(RG)
     .map(([k, v]) => `<option value="${k}"${range == k ? ' selected' : ''}>${v}</option>`)
     .join(
       '',
@@ -800,8 +805,8 @@ function vSet() {
     </div></section>
     <section class="settings-section transfer"><div class="settings-heading"><h2>Seus dados</h2><p>Guarde uma cópia da sua biblioteca.</p></div><div class="settings-card">
       <div class="settings-links"><button data-tools="Exportações">Exportações e backup ${navIcons.right}</button></div>
-      <details id="settings-json"><summary>Importar ou exportar JSON do ReadTrack</summary><div class="transfer-grid"><div><h3>Exportar</h3><button data-act="exp">Gerar JSON</button></div><div><label for="jf">Importar arquivo</label><input id="jf" type="file" accept=".json,application/json"></div></div>
-      <label for="js">Dados JSON</label><textarea id="js" rows="5"></textarea><button data-act="imp">Importar texto</button></details>
+      <details id="settings-json"><summary>Transferir estudos</summary><div class="transfer-grid"><div><h3>Exportar</h3><button data-act="exp">Baixar TXT leve</button></div><div><label for="jf">Importar arquivo</label><input id="jf" type="file" accept=".txt,.json,text/plain,application/json"></div></div>
+      <p>O TXT inclui a biblioteca, os destaques e os registros de leitura. PDFs e imagens de capa ficam no aparelho.</p><label for="js">Importar texto</label><textarea id="js" rows="5"></textarea><button data-act="imp">Importar texto</button></details>
       <output id="transfer-status" role="status"></output>
       <details class="settings-danger"><summary>Apagar dados</summary><p>${parent.readTrackAccount?.user?'Apaga os estudos desta conta também nos outros aparelhos. As configurações e a conta são mantidas.':'Remove os dados salvos neste navegador.'}</p><button class="button-destructive" data-act="clr">Apagar tudo</button></details>
     </div></section>
@@ -1027,9 +1032,19 @@ document.addEventListener('click', async(e) => {
   if (!t) return;
   const a = t.dataset.act,
     id = t.dataset.id;
+  if(a==='daily-story'){
+    const input=$('#daily-date');
+    if(!input.value || !input.reportValidity())return;
+    t.disabled=true;
+    try{download('readtrack-'+input.value+'.png',await dailyStory(S,dailyCalendarGoal(),new Date(input.value+'T12:00:00')),'image/png');$('#daily-status').textContent='Imagem pronta para compartilhar.';}
+    catch{$('#daily-status').textContent='Não foi possível gerar a imagem.';}
+    finally{t.disabled=false;}
+    return;
+  }
   if(a==='shelf-status'){fs=id;render();document.querySelector('#fs')?.focus();return;}
   if (a === 'manage-goals') {
     go('hist');
+    $('#goal-window').open=true;
     $('#goals').scrollIntoView({block:'start'});
     $('#goals h2').focus({preventScroll:true});
     return;
@@ -1219,23 +1234,33 @@ document.addEventListener('click', async(e) => {
     S.goals = S.goals.filter((g) => g.id !== id);
     save();
   } else if (a === 'exp') {
-    const x = $('#js');
-    x.value = JSON.stringify({
-      books: S.books,
-      articles: S.articles,
-      sessions: S.sessions,
-      goals: S.goals,
-      set: S.set,
-    });
-    x.select();
-    $("#transfer-status").textContent="JSON pronto para copiar.";
+    const snapshot=parent.records.snapshot();
+    const strip=({pdfData,cover,...book})=>book;
+    snapshot.readtrack_v1=JSON.stringify({...S,books:S.books.map(strip),articles:S.articles.map(strip)});
+    for(const key of Object.keys(snapshot))if(key.startsWith('ocr.'))delete snapshot[key];
+    download('readtrack-estudos.txt',JSON.stringify({format:'readtrack-text-1',records:snapshot}),'text/plain;charset=utf-8');
+    $('#transfer-status').textContent='Download dos estudos iniciado.';
     return;
   } else if (a === 'imp') return impJ($('#js').value);
   render();
 });
 async function impJ(txt) {
   try {
-    const d = parent.validateReadTrack(JSON.parse(txt));
+    const parsed=JSON.parse(txt);
+    if(parsed.format==='readtrack-text-1'){
+      const data=validateBackup(parsed.records);
+      const library=JSON.parse(data.readtrack_v1);
+      for(const book of [...library.books,...library.articles]){
+        const original=findItem(book.id);
+        if(original?.cover)book.cover=original.cover;
+        if(original?.pdfData && original.pdfKey===book.pdfKey)book.pdfData=original.pdfData;
+      }
+      if(!await confirmDialog('Substituir os estudos deste aparelho pelos do TXT? Livros ausentes no arquivo serão removidos.',document))return;
+      data.readtrack_v1=JSON.stringify(library);
+      await parent.records.restoreAsync(data);
+      parent.location.reload();return;
+    }
+    const d = parent.validateReadTrack(parsed);
     if (!await confirmDialog("Substituir os dados do ReadTrack pelos dados importados?",document)) return;
     const imported = {
       books: d.books,

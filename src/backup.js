@@ -22,6 +22,7 @@ export function startBackup(notice) {
   if(Date.now()-Number(records.getItem('readtrack.lastBackup')||0)>7*86400000)setTimeout(()=>notice('Guarde uma cópia dos seus estudos: exporte um backup nas Configurações.'),8000);
   addEventListener('readtrack-workspacechange',()=>{lastContent='';dirty=true;clearTimeout(timer);timer=setTimeout(()=>save(notice),1500);});
   addEventListener("studychange", () => {
+    if(!handle)return;
     const next={...records.snapshot()};delete next['readtrack.lastBackup'];
     if(JSON.stringify(next)===lastContent)return;
     dirty = true;

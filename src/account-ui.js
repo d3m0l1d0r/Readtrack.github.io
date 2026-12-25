@@ -60,8 +60,6 @@ export function setupAccountUI(doc,account,repository,records){
   d.append(button('Fechar',()=>d.close()));d.onclose=()=>d.remove();doc.body.append(d);d.showModal();
  }
  function render(){
-  const header=doc.querySelector('#hd .row');
-  if(header&&!header.querySelector('[data-account-access]')){const entry=button(account.user?'Conta':'Entrar',()=>account.user?doc.defaultView.pdfReader.navigate('set'):open());entry.dataset.accountAccess='';entry.className='sm';header.append(entry);}
   const target=doc.querySelector('#account-settings');if(!target)return;target.replaceChildren();
   const heading=el('div');heading.className='settings-heading';heading.append(el('h2','Conta e sincronização'),el('p','Seus estudos em outros aparelhos. PDFs somente no dispositivo.'));
   const card=el('div');card.className='settings-card account-card';const who=el('p',account.user?.email||'Use sem conta ou conecte-se para sincronizar.');who.className='account-identity';card.append(who);

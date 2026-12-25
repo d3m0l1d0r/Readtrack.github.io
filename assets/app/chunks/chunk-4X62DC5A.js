@@ -1,4 +1,18 @@
-var d=Object.create;var o=Object.defineProperty;var l=Object.getOwnPropertyDescriptor;var s=Object.getOwnPropertyNames;var h=Object.getPrototypeOf,a=Object.prototype.hasOwnProperty;var p=(n=>typeof require<"u"?require:typeof Proxy<"u"?new Proxy(n,{get:(e,t)=>(typeof require<"u"?require:e)[t]}):n)(function(n){if(typeof require<"u")return require.apply(this,arguments);throw Error('Dynamic require of "'+n+'" is not supported')});var c=(n,e,t)=>()=>{if(t)throw t[0];try{return n&&(e=n(n=0)),e}catch(r){throw t=[r],r}};var v=(n,e)=>()=>{try{return e||n((e={exports:{}}).exports,e),e.exports}catch(t){throw e=0,t}};var w=(n,e,t,r)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of s(e))!a.call(n,i)&&i!==t&&o(n,i,{get:()=>e[i],enumerable:!(r=l(e,i))||r.enumerable});return n};var k=(n,e,t)=>(t=n!=null?d(h(n)):{},w(e||!n||!n.__esModule?o(t,"default",{value:n,enumerable:!0}):t,n));var m,g=c(()=>{m={share:`<svg aria-hidden="true"
+var d=Object.create;var o=Object.defineProperty;var l=Object.getOwnPropertyDescriptor;var s=Object.getOwnPropertyNames;var h=Object.getPrototypeOf,a=Object.prototype.hasOwnProperty;var v=(n=>typeof require<"u"?require:typeof Proxy<"u"?new Proxy(n,{get:(e,t)=>(typeof require<"u"?require:e)[t]}):n)(function(n){if(typeof require<"u")return require.apply(this,arguments);throw Error('Dynamic require of "'+n+'" is not supported')});var c=(n,e,t)=>()=>{if(t)throw t[0];try{return n&&(e=n(n=0)),e}catch(r){throw t=[r],r}};var p=(n,e)=>()=>{try{return e||n((e={exports:{}}).exports,e),e.exports}catch(t){throw e=0,t}};var w=(n,e,t,r)=>{if(e&&typeof e=="object"||typeof e=="function")for(let i of s(e))!a.call(n,i)&&i!==t&&o(n,i,{get:()=>e[i],enumerable:!(r=l(e,i))||r.enumerable});return n};var k=(n,e,t)=>(t=n!=null?d(h(n)):{},w(e||!n||!n.__esModule?o(t,"default",{value:n,enumerable:!0}):t,n));var m,g=c(()=>{m={flame:`<svg aria-hidden="true"
+  class="lucide lucide-flame"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />
+</svg>
+`,share:`<svg aria-hidden="true"
   class="lucide lucide-share-2"
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -1069,4 +1083,4 @@ var d=Object.create;var o=Object.defineProperty;var l=Object.getOwnPropertyDescr
   <circle cx="19" cy="12" r="1" />
   <circle cx="5" cy="12" r="1" />
 </svg>
-`}});export{p as a,v as b,k as c,g as d,m as e};
+`}});export{v as a,p as b,k as c,g as d,m as e};
