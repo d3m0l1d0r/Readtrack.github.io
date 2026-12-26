@@ -1,3 +1,4 @@
+import {mapaAnual} from './api/estatisticas.ts';
 import { activityLabels } from "./activity-scale.mjs";
 import { activityYear, activityDate } from "./reading-activity-model.mjs";
 export function setupActivityWidget(doc, api) {
@@ -9,16 +10,22 @@ export function setupActivityWidget(doc, api) {
     if (cls) e.className = cls;
     return e;
   };
-  function render() {
+  let revision=0,cached;
+  async function render() {
+    const current=++revision;
     const root = doc.querySelector("[data-activity-widget]");
     if (!root) return;
     if (doc.documentElement.dataset.yearMap === "off") {
       root.replaceChildren();
       return;
     }
-    const state = api.monthlyShareSnapshot(),
+    const state = api.activitySnapshot(),
       now = new Date(),
-      data = activityYear(state.sessions, year, now);
+      key=year+'/'+activityDate(now)+'/'+state.sessions.length;
+    const result=cached?.sessions===state.sessions && cached.key===key?cached.result:await mapaAnual(state.sessions,year,now);
+    if(current!==revision || !root.isConnected)return;
+    if(result.ok)cached={sessions:state.sessions,key,result};
+    const data=result.ok?result.dados:activityYear(state.sessions,year,now);
     root.replaceChildren();
     const header = element("div", undefined, "activity-heading"),
       title = element("div");
@@ -111,6 +118,12 @@ export function setupActivityWidget(doc, api) {
           month: "short",
         }) +
         ` · ${item.pages} páginas · ${Math.floor(item.duration / 60000)} min · ${item.pomodoroSessions} sessões de Pomodoro`;
+      if(root.closest('#pg') && doc.querySelector('#session-history')){
+        const titles=new Map([...state.books,...state.articles].map(b=>[b.id,b.title]));
+        for(const session of state.sessions.filter(s=>activityDate(new Date(s.startTime))===date)){
+          detail.append(element('span',(titles.get(session.bookId)||'Leitura')+' · '+session.pagesRead+' pág. · '+Math.round(session.duration/60000)+' min','activity-session'));
+        }
+      }
       for (const button of buttons) {
         button.tabIndex = button.dataset.date === date ? 0 : -1;
         button.setAttribute(

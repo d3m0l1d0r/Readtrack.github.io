@@ -1,8 +1,9 @@
+import {salvar} from './api/notas.ts';
 import {documentMetadata} from "./academic.mjs";
 import {validateHighlights} from "./validation.js";
 const prefix = "knowledge-os.highlights.v1.";
 function save(id, items) {
-  window.records.setItem(prefix + id, JSON.stringify(items));
+  salvar(prefix+id,items);
   return items;
 }
 function newId() {

@@ -8,7 +8,7 @@ const fields={
  writing:['key','page','text','x','y','w'],
  note:['id','at','text'],
 };
-const settings=['nav','work','short','long','cycles','calendarGoal'];
+const settings=['nav','work','short','long','cycles','calendarGoal','habitFreeze','habitUnit','habitFrequency','habitAnchor','habitTimes','habitChapter','habitTarget'];
 const preferences=new Set(['readtrack.theme','reader.autoFocus','reader.dates','reader.keepActive','focus.dock','focus.hide','readtrack.covers.auto','readtrack.workspace.v1','readtrack.experience','reader.showDates']);
 const part=value=>encodeURIComponent(String(value));
 export const same=(a,b)=>stable(a)===stable(b);
@@ -84,7 +84,7 @@ export function freshSyncState(){return {version:1,shadow:{},outbox:{},sent:{},c
 export function queueChanges(state,before,after){
  for(const [key,payload] of diffProjection(before,after)){
   if(same(state.shadow[key]?.payload??null,payload)&&(!state.sent[key]||same(state.sent[key].payload,payload))){delete state.outbox[key];continue;}
-  state.outbox[key]={key,payload,mutation:crypto.randomUUID()};
+  state.outbox[key]={key,payload,timestamp:Date.now(),mutation:crypto.randomUUID()};
  }
  return state;
 }
@@ -100,9 +100,9 @@ export function reconcile(state,local,rows){
    const merged=mergePayload(previous?.payload??null,pending.payload,remote);
    if(merged.conflict){
     const id='conflict/'+crypto.randomUUID(),conflict={type:'conflict',data:{recordKey:key,local:pending.payload,remote,at:new Date().toISOString()}};
-    state.conflicts[id]=conflict;state.outbox[id]={key:id,payload:conflict,mutation:crypto.randomUUID()};
+    state.conflicts[id]=conflict;state.outbox[id]={key:id,payload:conflict,timestamp:Date.now(),mutation:crypto.randomUUID()};
    }
-   if(same(merged.value,remote))delete state.outbox[key];else state.outbox[key]={key,payload:merged.value,mutation:crypto.randomUUID()};
+   if(same(merged.value,remote))delete state.outbox[key];else state.outbox[key]={key,payload:merged.value,timestamp:Date.now(),mutation:crypto.randomUUID()};
   }
   state.shadow[key]={version,payload:remote};
   const value=state.outbox[key]?state.outbox[key].payload:remote;

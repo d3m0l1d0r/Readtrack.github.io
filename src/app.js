@@ -345,7 +345,7 @@ async function open(data, name, ticket, isFile = true, expected = null) {
         thumb.width=view.width;thumb.height=view.height;
         await coverPage.render({canvasContext:thumb.getContext('2d'),viewport:view}).promise;
         if(ticket!==opening)return;
-        if (!(await tracker().cacheOpenFile(id, file,thumb.toDataURL('image/jpeg',.72))))
+        if (!(await tracker().cacheOpenFile(id, file,thumb.toDataURL('image/webp',.72))))
           notice(
             "Livro salvo por referência. Ao reabrir, selecione novamente o PDF.",
           );

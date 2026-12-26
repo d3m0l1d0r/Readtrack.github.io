@@ -1,3 +1,6 @@
+import {registrar} from './api/sessoes.ts';
+import {salvarMetas} from './api/metas.ts';
+import {salvarBiblioteca} from './api/livros.ts';
 export function installTracker(state) {
 const {KEY,GT,PER,uid,dk,nonnegative,activityLevel,dailyCalendarGoal,clock,rdMs,tNew,tStart,tPause,tSave,render,go,save,findItem,V,bcard}=state;
 // Adapter receives live dashboard state and explicit actions, never implicit globals.
@@ -9,8 +12,7 @@ async function commitManual(command) {
   manualWriting=true;
   try {
     const next=parent.readTrackManualTransition(state.S,command,new Date(),state.T?.bookId);
-    try {await parent.records.setItemAsync(KEY,JSON.stringify(next));}
-    catch {throw Error("Não foi possível salvar. Verifique o espaço disponível e tente novamente.");}
+    if(!(await registrar(next)).ok){throw Error("Não foi possível salvar. Verifique o espaço disponível e tente novamente.");}
     state.S=next;render();
   } finally {manualWriting=false;}
 }
@@ -30,6 +32,7 @@ window.pdfReader = {
   },
   saveManualReading(bookId,input,id) {return commitManual({type:id?'edit':'create',id:id||uid(),bookId,input});},
   removeManualReading(id) {return commitManual({type:'remove',id});},
+  activitySnapshot(){return {sessions:state.S.sessions,books:state.S.books,articles:state.S.articles};},
   monthlyShareSnapshot(){
     const book=b=>({id:b.id,title:b.title,author:b.author,category:b.category,status:b.status,finishDate:b.finishDate,cover:b.cover});
     const session=s=>({id:s.id,bookId:s.bookId,startTime:s.startTime,pagesRead:s.pagesRead,duration:s.duration,source:s.source,pomodoroCycles:s.pomodoroCycles});
@@ -47,7 +50,7 @@ window.pdfReader = {
     if (!Object.hasOwn(GT,type) || !Number.isFinite(target) || target <= 0 || target > 1000000 || (type==='hoursWeek' ? target % .5 !== 0 : !Number.isInteger(target))) throw Error('Meta inválida.');
     const goal={id:uid(),type,target,name:'',deadline:'',manual:false,period:PER[type]};
     const next={...state.S,goals:[goal,...state.S.goals],set:{...state.S.set,...(['pagesDay','minDay'].includes(type)?{calendarGoal:goal.id}:{})}};
-    await parent.records.setItemAsync(KEY,JSON.stringify(next));
+    if(!(await salvarMetas(next)).ok)throw Error('Não foi possível salvar a meta.');
     state.S=next;render();
   },
   refreshLibrary(){if(state.cur==='lib')render();},
@@ -141,11 +144,11 @@ api.persistBook = async (record) => {
   else books[index] = record;
   const next = { ...state.S, books };
   try {
-    await parent.records.setItemAsync(KEY, JSON.stringify(next));
+    if(!(await salvarBiblioteca(next)).ok)throw Error('Gravação indisponível.');
   } catch {
     delete record.pdfData;
     try {
-      await parent.records.setItemAsync(KEY, JSON.stringify(next));
+      if(!(await salvarBiblioteca(next)).ok)throw Error('Gravação indisponível.');
     } catch {
       throw Error(
         "Armazenamento local cheio. Não foi possível salvar o cadastro.",

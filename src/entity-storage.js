@@ -38,7 +38,9 @@ export function assemble(parts){
   }snapshot.readtrack_v1=JSON.stringify(library);
  }
  for(const key of settings.keys())if(key.startsWith('entity:notes:'))snapshot[key.slice(13)]='[]';
- for(const {key,index,note} of parts.highlights.values()){const list=JSON.parse(snapshot[key]||'[]');list[index]=note;snapshot[key]=JSON.stringify(list);}
+ const grouped=new Map();
+ for(const {key,index,note} of parts.highlights.values()){if(!grouped.has(key))grouped.set(key,[]);grouped.get(key)[index]=note;}
+ for(const [key,list] of grouped)snapshot[key]=JSON.stringify(list);
  return snapshot;
 }
 async function readParts(t){return Object.fromEntries(await Promise.all(stores.map(async name=>{
@@ -60,9 +62,9 @@ export async function createRepository(db,{syncEnabled=false}={}){
   }catch(error){try{t.abort();}catch{}await done.catch(()=>{});throw error;}
  }
  let snapshot=assemble(parts),queue=Promise.resolve(),journal=parts.settings.get('sync:journal')||freshSyncState();
- const instance=crypto.randomUUID();
+ let stamp=parts.settings.get('change:stamp');
  const run=fn=>{const task=queue.then(()=>{
-  const locked=async()=>{if(syncEnabled){parts=await readParts(db.transaction(stores));snapshot=assemble(parts);journal=parts.settings.get('sync:journal')||freshSyncState();}return fn();};
+  const locked=async()=>{const current=await request(db.transaction('settings').objectStore('settings').get('change:stamp'));if(current!==stamp){parts=await readParts(db.transaction(stores));snapshot=assemble(parts);journal=parts.settings.get('sync:journal')||freshSyncState();stamp=parts.settings.get('change:stamp');}return fn();};
   return globalThis.navigator?.locks?globalThis.navigator.locks.request('readtrack-db:'+db.name,locked):locked();
  });queue=task.catch(()=>{});return task;};
  async function replace(next,restoring=false,remoteJournal=null,purgeFiles=false){
@@ -79,11 +81,14 @@ export async function createRepository(db,{syncEnabled=false}={}){
   const normalized=validateBackup(next),after=project(normalized),t=db.transaction(stores,'readwrite'),done=completed(t);
   const updated=remoteJournal||structuredClone(journal);
   if(syncEnabled&&!remoteJournal)queueChanges(updated,cloudProjection(snapshot),cloudProjection(normalized));
-  updated.writer=instance;
+  const nextStamp=crypto.randomUUID();
+  t.objectStore('settings').put(nextStamp,'change:stamp');
+  const studyChanged=Object.keys({...snapshot,...normalized}).some(key=>snapshot[key]!==normalized[key]);
+  if(studyChanged)t.objectStore('settings').put(nextStamp,'backup:revision');
   apply(t,parts,after);if(syncEnabled){if(purgeFiles){for(const key of localFiles.keys())t.objectStore('documents').delete(key);}else for(const [key,value] of localFiles){const bound=[...after.books].some(([id,item])=>item.data.pdfKey===key.slice(6)&&after.documents.has(id));if(bound){if(parts.documents.has(key))t.objectStore('documents').delete(key);}else{if(parts.documents.get(key)!==value)t.objectStore('documents').put(value,key);after.documents.set(key,value);}}}if(workspace)t.objectStore('settings').put(workspace,'readtrack.workspace.v1');if(syncEnabled)t.objectStore('settings').put(updated,'sync:journal');await done;
   const native=new Map([...parts.settings].filter(([k])=>!owned(k)));for(const [k,v] of native)after.settings.set(k,v);after.settings.set('entity:verified',true);
   if(syncEnabled)after.settings.set('sync:journal',updated);if(workspace)after.settings.set('readtrack.workspace.v1',workspace);
-  parts=after;snapshot=normalized;journal=updated;return {...snapshot};
+  stamp=nextStamp;after.settings.set('change:stamp',stamp);parts=after;snapshot=normalized;journal=updated;return {...snapshot};
  }
  return {
   snapshot:()=>({...snapshot}),
@@ -93,8 +98,23 @@ export async function createRepository(db,{syncEnabled=false}={}){
   syncState(){return run(()=>structuredClone(journal));},
   reconcile(rows){return run(()=>{const result=reconcile(structuredClone(journal),cloudProjection(snapshot),rows);return replace(materialize(snapshot,result.records),true,result.state);});},
   synced(at){return run(()=>{const next=structuredClone(journal);next.lastSync=at;return replace(snapshot,false,next);});},
-  markSent(job){return run(()=>{const next=structuredClone(journal);next.sent[job.key]=job;return replace(snapshot,false,next);});},
-  acknowledge(job,row){return run(()=>replace(snapshot,false,acknowledge(structuredClone(journal),job,row)));},
+  markBatchSent(jobs){return run(()=>{
+    const next=structuredClone(journal);
+    for(const job of jobs)next.sent[job.key]=job;
+    return replace(snapshot,false,next);
+  });},
+  finishBatch(jobs,rows){return run(()=>{
+    let next=structuredClone(journal);
+    const submitted=new Map(jobs.map(job=>[job.key,job]));
+    const conflicts=[];
+    for(const row of rows){
+      if(row.applied)next=acknowledge(next,submitted.get(row.key),row);
+      else conflicts.push(row);
+    }
+    if(!conflicts.length)return replace(snapshot,false,next);
+    const merged=reconcile(next,cloudProjection(snapshot),conflicts);
+    return replace(materialize(snapshot,merged.records),true,merged.state);
+  });},
   eraseStudies(){return run(()=>{
    const state=structuredClone(journal),keep=new Map([...cloudProjection(snapshot)].filter(([,v])=>['setting','preference'].includes(v.type)));
    for(const key of new Set([...cloudProjection(snapshot).keys(),...Object.keys(state.shadow),...Object.keys(state.outbox)]))if(!keep.has(key))state.outbox[key]={key,payload:null,mutation:crypto.randomUUID()};

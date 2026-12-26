@@ -21,7 +21,7 @@ with sync_playwright() as p:
  data={'books':[],'articles':[],'sessions':[],'goals':[{'id':'g','type':'pagesDay','target':25}],'set':{}}
  for i,(minutes,pages) in enumerate([(0,0),(5,8),(30,25),(90,40),(0,0),(10,16),(45,30)]):data['sessions'].append({'id':'s'+str(i),'startTime':int(datetime(2026,3,9+i,10,tzinfo=timezone.utc).timestamp()*1000),'duration':minutes*60000,'pagesRead':pages,'startPage':0,'endPage':pages})
  data['sessions'].append({'id':'prior','startTime':int(datetime(2026,3,1,10,tzinfo=timezone.utc).timestamp()*1000),'duration':3600000,'pagesRead':20,'startPage':0,'endPage':20})
- t.evaluate('(x)=>records.setItemAsync("readtrack_v1",JSON.stringify(x))',data);t.reload()
+ t.evaluate('(x)=>records.setItemAsync("readtrack_v1",JSON.stringify(x))',data);t.reload();expect(f.locator('.wk')).to_be_visible()
  themes=['all-black','midnight-slate','warm-sepia','all-white'];accents=['default']
  for theme in themes:
   for accent in accents:

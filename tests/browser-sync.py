@@ -37,18 +37,21 @@ def install(context,name):
    after=params.get('key',[''])[0]
    if after.startswith('gt.'):result=[v for v in result if v['key']>after[3:]]
    return send(result[:int(params.get('limit',['200'])[0])])
-  if path=='/rest/v1/rpc/readtrack_write_record':
-   assert uid==body['p_owner'],'Account-bound RPC must reject token/account mismatch'
-   payload=body['p_payload'];rpc_payloads.append(payload);assert 'pdfData' not in json.dumps(payload) and encoded not in json.dumps(payload)
-   key=body['p_key'];previous=rows.get((uid,key));version=previous['version'] if previous else 0
-   if previous and previous['mutation_id']==body['p_mutation']:return send([{**previous,'applied':True}])
-   if version!=body['p_base_version']:return send([{**previous,'applied':False}])
-   row={'user_id':uid,'key':key,'payload':payload,'deleted':body['p_deleted'],'version':version+1,'mutation_id':body['p_mutation']};rows[(uid,key)]=row
-   for peer in peers:
-    if peer['name'] not in offline and peer.get('uid')==uid and peer.get('topic'):
-     packet={'ids':[1],'data':{'schema':'public','table':'readtrack_records','type':'UPDATE' if previous else 'INSERT','record':row,'old_record':{},'columns':[{'name':'user_id','type':'uuid'},{'name':'key','type':'text'},{'name':'payload','type':'jsonb'},{'name':'deleted','type':'bool'},{'name':'version','type':'int8'},{'name':'mutation_id','type':'uuid'}],'commit_timestamp':'2026-12-21T00:00:00Z'}}
-     peer['send']('postgres_changes',packet)
-   return send([{**row,'applied':True}])
+  if path=='/rest/v1/rpc/readtrack_write_batch':
+   assert uid==body['p_owner']
+   result=[]
+   for job in body['p_jobs']:
+    payload=job['payload'];rpc_payloads.append(payload);assert 'pdfData' not in json.dumps(payload) and encoded not in json.dumps(payload)
+    key=job['key'];previous=rows.get((uid,key));version=previous['version'] if previous else 0
+    if previous and previous['mutation_id']==job['mutation']:result.append({**previous,'applied':True});continue
+    if version!=job['base']:result.append({**previous,'applied':False});continue
+    row={'user_id':uid,'key':key,'payload':payload,'deleted':payload is None,'version':version+1,'mutation_id':job['mutation']};rows[(uid,key)]=row
+    for peer in peers:
+     if peer['name'] not in offline and peer.get('uid')==uid and peer.get('topic'):
+      packet={'ids':[1],'data':{'schema':'public','table':'readtrack_records','type':'UPDATE' if previous else 'INSERT','record':row,'old_record':{},'columns':[{'name':'user_id','type':'uuid'},{'name':'key','type':'text'},{'name':'payload','type':'jsonb'},{'name':'deleted','type':'bool'},{'name':'version','type':'int8'},{'name':'mutation_id','type':'uuid'}],'commit_timestamp':'2026-12-21T00:00:00Z'}}
+      peer['send']('postgres_changes',packet)
+    result.append({**row,'applied':True})
+   return send(result)
   raise AssertionError('Unexpected Supabase request '+path)
  context.route(API+'/**',route)
  def websocket(ws):

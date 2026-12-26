@@ -17,7 +17,7 @@ async function boot() {
   const account=document.documentElement.dataset.demo?null:await initializeAccount();
   Object.assign(window,{readTrackAccount:account});
   if(document.documentElement.dataset.demo){const banner=document.createElement('a');banner.className='demo-banner';banner.href='./';banner.textContent='Demonstração · dados fictícios · abrir minha biblioteca';document.body.prepend(banner);}
-  navigator.storage?.persist?.().catch(() => {});
+  navigator.storage?.persisted?.().then(granted=>granted || navigator.storage.persist()).catch(()=>{});
   const db = await new Promise<IDBDatabase>((ok, no) => {
     let blocked=false;
     const r = indexedDB.open(document.documentElement.dataset.demo?"readtrack-demo":account?.databaseName||"knowledge-os", 2);
@@ -86,6 +86,8 @@ async function boot() {
   if(account?.user&&!window.records.getItem('readtrack.onboarding.v1'))await window.records.setItemAsync('readtrack.onboarding.v1','done');
   if(document.documentElement.dataset.demo){const {seedDemo}=await import('./demo.js');await seedDemo(window.records);}
   const {initWorkspace}=await import("./workspace.js");
+  const {initCompactBackup}=await import('./api/backup.js');
+  initCompactBackup();
   await initWorkspace();
   await import("./dashboard-entry.js");
   if(account){
@@ -98,7 +100,7 @@ async function boot() {
       const engine=createSyncEngine({client:await account.client(),repository,userId:account.user.id,onSnapshot:window.records.applyRepositorySnapshot,onStatus:ui.update});
       ui.setEngine(engine);Object.assign(window,{readTrackSync:engine});engine.start();
       addEventListener('readtrack-local-write',()=>engine.schedule());addEventListener('online',()=>engine.sync());addEventListener('offline',()=>engine.sync());
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden)engine.sync();});
+      document.addEventListener('visibilitychange',()=>{engine.sync(!document.hidden);});
       addEventListener('pagehide',()=>engine.stop());
     }
   }

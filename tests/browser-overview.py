@@ -51,7 +51,7 @@ with sync_playwright() as p:
   else:expect(share).to_be_visible();assert f.locator('.reading-share-menu').count()==0
   share.click();expect(f.locator('.recap-dialog')).to_be_visible();t.clock.run_for(500);expect(f.locator('#recap-download')).to_be_enabled();t.keyboard.press('Escape');expect(f.locator('.recap-dialog')).not_to_be_visible()
   expect(f.locator('.reading-share-menu summary') if view=='stats' else share).to_be_focused()
- f.locator('#nv [data-nav=hist]').first.evaluate('e=>e.click()');assert f.locator('.cal,.overview-calendar,[data-goal-calendar]').count()==0
+ f.locator('#nv [data-nav=hist]').first.evaluate('e=>e.click()');expect(f.locator('[data-activity-widget]')).to_be_visible();expect(f.locator('#goal-window')).not_to_have_attribute('open','');assert f.locator('.overview-calendar').count()==0
  assert t.evaluate('records.getItem("readtrack_v1")')==snapshot;assert not errors,errors;assert not posts,posts
  print('PASS overview: 3 calendar positions, 9 persistent switches, date/clock/reading time, shared 6-level palettes, keyboard month navigation, monochrome, 4 widths, visible Library sharing and compact Statistics sharing, focus restoration, immutable library and no POST')
  b.close()

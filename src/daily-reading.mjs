@@ -1,6 +1,6 @@
 const dayKey = date => [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
 
-export function dailyReading(sessions, goal, date = new Date()) {
+export function dailyReading(sessions, goal, date = new Date(), freeze = false) {
   const days = new Map();
   for (const session of sessions) {
     const day = dayKey(new Date(session.startTime));
@@ -19,8 +19,17 @@ export function dailyReading(sessions, goal, date = new Date()) {
     return !goal || (goal.type==='minDay'?total.minutes:total.pages)>=goal.target;
   };
   if (!qualifies(key)) cursor.setDate(cursor.getDate()-1);
+  const used=new Set();
   let streak = 0;
-  while (qualifies(dayKey(cursor))) {
+  while (true) {
+    if(!qualifies(dayKey(cursor))){
+      const monday=new Date(cursor);
+      monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
+      const previous=new Date(cursor);previous.setDate(previous.getDate()-1);
+      const week=dayKey(monday);
+      if(!freeze || used.has(week) || !qualifies(dayKey(previous)))break;
+      used.add(week);
+    }
     streak++;
     cursor.setDate(cursor.getDate()-1);
   }
@@ -30,11 +39,11 @@ export function dailyReading(sessions, goal, date = new Date()) {
     minutes += days.get(dayKey(cursor))?.minutes || 0;
     cursor.setDate(cursor.getDate()-1);
   }
-  return {...today, streak, average:Math.round(minutes/7), key};
+  return {...today, status:qualifies(key)?"Concluído":streak?"Pendente":"Sem sequência", streak, average:Math.round(minutes/7), key};
 }
 
 export function dailyStory(library, goal, date) {
-  const data = dailyReading(library.sessions,goal,date);
+  const data = dailyReading(library.sessions,goal,date,library.set?.habitFreeze);
   const canvas=document.createElement('canvas');
   canvas.width=1080; canvas.height=1920;
   const ctx=canvas.getContext('2d');

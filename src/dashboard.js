@@ -1,3 +1,5 @@
+import {eventos,gravar} from './api/config.ts';
+import {localDay,habitStats,finishEstimate,sessionCSV,calendarReminder} from './reading-habit.mjs';
 import {dailyReading,dailyStory} from './daily-reading.mjs';
 import {download} from './backup.js';
 import {validateBackup} from './validation.js';
@@ -373,7 +375,7 @@ document.addEventListener('visibilitychange',()=>{tick();paintT();syncTimerAnima
 const bcard = (
   b,
   full,
-) => `<div class="card book${full ? ' full c' : ''}" data-kind="${b.kind==='article'?'article':'book'}" data-status="${esc(b.status)}"><div class="cov${b.cover ? '' : ' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover ? `<img src="${esc(parent.safeReadTrackCover(b.cover))}" alt="Capa de ${esc(b.title)}" loading="lazy" decoding="async">` : `<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</div><div class="bi"><small class="document-kind"><span class="document-type">${b.kind==='article'?'Artigo':'Livro'}</span>${b.category?' · '+esc(b.category):''}</small><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${esc(b.id)}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
+) => `<div class="card book${full ? ' full c' : ''}" data-kind="${b.kind==='article'?'article':'book'}" data-status="${esc(b.status)}"><div class="cov${b.cover ? '' : ' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover ? `<img src="${esc(parent.safeReadTrackCover(b.cover))}" alt="Capa de ${esc(b.title)}" width="100" height="150" loading="lazy" decoding="async">` : `<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</div><div class="bi"><small class="document-kind"><span class="document-type">${b.kind==='article'?'Artigo':'Livro'}</span>${b.category?' · '+esc(b.category):''}</small><b><button data-act="${b.kind === 'article' ? 'opena' : 'open'}" data-id="${esc(b.id)}" style="cursor:pointer">${esc(b.title)}</button></b><div class="mu">${esc(b.author)}</div><div class="bar" role="progressbar" aria-label="Progresso de leitura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct(b)}"><i style="width:${pct(b)}%"></i></div>
 <div class="mu">${pct(b)}% · ${full ? `<input class="pg" type="number" min="0" max="${b.totalPages||''}" value="${b.currentPage}" data-id="${esc(b.id)}">` : b.currentPage} / ${b.totalPages||'—'} pág.${full ? ' · ' + ST[b.status] : ''}</div>
 <div class="row"><button class="sm pri" data-act="go" data-id="${esc(b.id)}">${full ? 'Ler' : 'Continuar leitura'}</button>${full ? `<button class="sm" data-act="${b.kind==='article'?'edita':'edit'}" data-id="${esc(b.id)}">Editar</button><button class="sm" data-act="hist" data-id="${esc(b.id)}">Histórico</button><button class="sm" data-act="del" data-id="${esc(b.id)}">Excluir</button>` : ''}</div></div></div>`;
 const tile = (k, l, detail = "") =>
@@ -382,10 +384,11 @@ const tile = (k, l, detail = "") =>
 function vDash(lastReading = "") {
   const doing = [...S.books, ...S.articles].filter((b) => b.status === 'doing');
   const goal=dailyCalendarGoal();
-  const today=dailyReading(S.sessions,goal);
+  const today=dailyReading(S.sessions,goal,new Date(),S.set.habitFreeze);
+  const habit=habitStats(S);
   return `<div class="overview-title"><button type="button" data-overview-customize aria-expanded="false" aria-controls="overview-editor">${navIcons.set}<span>Personalizar</span></button></div><section id="overview-editor" class="card overview-editor" hidden aria-label="Personalizar visão geral"></section>
 <div class="overview-context"><section class="card date-widget" data-overview-block="date" aria-label="Data atual"></section><section class="card clock-widget" data-overview-block="clock" aria-label="Horário local"></section><section class="card time-widget" data-overview-block="time" aria-label="Tempo de leitura acumulado"></section></div>
-<div class="overview-layout"><div class="overview-main"><section class="card daily-streak" data-overview-block="goals"><h2>${APP_ICONS.flame} ${today.streak} ${today.streak===1?'dia':'dias'} em sequência</h2><p>${goal?'Meta diária de '+esc(goal.target)+(goal.type==='minDay'?' minutos':' páginas'):'Dias consecutivos de leitura'}</p><label>Dia da publicação <input type="date" id="daily-date" value="${today.key}" max="${today.key}"></label> <button data-act="daily-story">Salvar para Stories</button><output role="status" id="daily-status"></output></section><section data-overview-block="week">${weekMap()}</section></div><section class="card overview-calendar" data-overview-block="calendar" aria-label="Calendário de leitura"></section></div>
+<div class="overview-layout"><div class="overview-main"><section class="card daily-streak" data-overview-block="goals"><h2>${APP_ICONS.flame} ${today.streak} ${today.streak===1?'dia':'dias'} em sequência</h2><p>${goal?'Meta diária de '+esc(goal.target)+(goal.type==='minDay'?' minutos':' páginas'):'Dias consecutivos de leitura'}</p><p>${today.status} · <strong>${habit.strength}% de força do hábito</strong>${habit.pause?' · Voltou depois de '+habit.pause+' dia(s) de pausa':''}</p><div class="study-planning">${goalSummary()}</div><label>Dia da publicação <input type="date" id="daily-date" value="${today.key}" max="${today.key}"></label> <button data-act="daily-story">Salvar para Stories</button><output role="status" id="daily-status"></output></section><section data-overview-block="week">${weekMap()}</section></div><section class="card overview-calendar" data-overview-block="calendar" aria-label="Calendário de leitura"></section></div>
 <section class="card activity-widget" data-activity-widget aria-label="Mapa anual de leitura"></section><section data-overview-block="last">${lastReading}</section><section data-overview-block="continue"><h2>Continuar lendo</h2>${doing.length ? `<div class="bgrid">${doing.map((b) => bcard(b, false)).join('')}</div>` : '<div class="card mu">Nada em andamento. Cadastre um livro ou artigo na biblioteca.</div>'}</section>`;
 }
 // Biblioteca: livros e artigos juntos, separados por abas (vídeos podem entrar aqui no futuro)
@@ -401,16 +404,24 @@ const sortL = (l) =>
       ? l.slice().sort((a, b) => a.title.localeCompare(b.title))
       : l.slice().sort((a, b) => pct(b) - pct(a));
 const categoryField = (value="Outros") => `<label>Categoria<select name="cat" required><option value="" disabled${!value?' selected':''}>Escolha uma categoria</option>${value&&!parent.readTrackCategories.includes(value)?`<option value="" selected disabled>${esc(value)} · escolha uma categoria</option>`:''}${parent.readTrackCategories.map(category=>`<option value="${esc(category)}"${category===value?' selected':''}>${esc(category)}</option>`).join('')}</select></label>`;
-const shelfBook = b => `<button type="button" class="shelf-book" data-act="${b.kind==='article'?'opena':'open'}" data-id="${esc(b.id)}" aria-label="Abrir ${esc(b.title)}${b.author?' · '+esc(b.author):''}" data-tip-heading="${esc(b.title)}" data-tip="${esc(b.author||'')}${b.author?' · ':''}${pct(b)}% lido"><span class="cov${b.cover?'':' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover?`<img src="${esc(parent.safeReadTrackCover(b.cover))}" alt="" loading="lazy" decoding="async">`:`<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</span></button>`;
+const shelfBook = b => `<button type="button" class="shelf-book" data-act="${b.kind==='article'?'opena':'open'}" data-id="${esc(b.id)}" aria-label="Abrir ${esc(b.title)}${b.author?' · '+esc(b.author):''}" data-tip-heading="${esc(b.title)}" data-tip="${esc(b.author||'')}${b.author?' · ':''}${pct(b)}% lido"><span class="cov${b.cover?'':' generated-cover'}" style="--cover-hue:${parent.readTrackCover(b).hue}">${b.cover?`<img src="${esc(parent.safeReadTrackCover(b.cover))}" alt="" width="100" height="150" loading="lazy" decoding="async">`:`<span aria-hidden="true">${parent.readTrackCover(b).symbol}</span>`}</span></button>`;
+const pageState={lib:0,hist:0};
+function pageItems(all,view){
+  const pages=Math.ceil(all.length/48);
+  pageState[view]=Math.max(0,Math.min(pageState[view],pages-1));
+  const index=pageState[view];
+  return {items:all.slice(index*48,(index+1)*48),pager:pages<=1?'':`<nav class="row pager" aria-label="Paginação"><button data-act="page-prev" data-id="${view}" ${index===0?'disabled':''}>Anterior</button><span>${index+1} / ${pages}</span><button data-act="page-next" data-id="${view}" ${index+1===pages?'disabled':''}>Próxima</button></nav>`};
+}
 const libraryCards = () => {
-  const items=sortL([...(lt==='art'?[]:fl()),...(lt==='book'?[]:fa().map(article=>({...article,kind:'article'})))]);
+  const all=sortL([...(lt==='art'?[]:fl()),...(lt==='book'?[]:fa().map(article=>({...article,kind:'article'})))]);
+  const {items,pager}=pageItems(all,"lib");
   if(!items.length)return '<p class="card mu">Nenhuma leitura encontrada. Adicione um livro ou artigo ou ajuste os filtros.</p>';
-  if(document.documentElement.dataset.libraryView==='cards')return `<div class="bgrid">${items.map(item=>bcard(item,true)).join('')}</div>`;
+  if(document.documentElement.dataset.libraryView==='cards')return `<div class="bgrid">${items.map(item=>bcard(item,true)).join('')}</div>${pager}`;
   const groups=[['doing','Lendo agora'],['todo','Próximas leituras'],['done','Concluídos'],['paused','Em pausa'],['dropped','Interrompidos']];
   return `<div class="shelf-room">${groups.map(([status,label])=>{
     const books=items.filter(b=>b.status===status);
     return books.length?`<section class="book-shelf" aria-label="${label}"><div class="shelf-heading"><h3>${label}</h3>${!fs?`<button class="shelf-more" data-act="shelf-status" data-id="${status}" aria-label="Ver estante ${label.toLowerCase()}">Ver estante ${navIcons.right}</button>`:`<span>${books.length} leituras</span>`}</div><div class="shelf-track">${books.map(shelfBook).join('')}</div></section>`:'';
-  }).join('')}</div>`;
+  }).join('')}</div>${pager}`;
 };
 const shareMenu = () => `<details class="reading-share-menu"><summary aria-label="Opções de compartilhamento">${navIcons.more}</summary><div><button type="button" data-reading-recap>${navIcons.share} Compartilhar suas leituras</button></div></details>`;
 function vLib() {
@@ -589,19 +600,20 @@ function vHist() {
     h = S.sessions
       .filter((x) => x.startTime >= rs && x.startTime <= rend() && (!hb || x.bookId === hb))
       .sort((x, y) => y.startTime - x.startTime);
-  return `<h2>Histórico</h2><details id="goal-window"><summary>Minhas metas</summary>${goalSummary()}${vGoals()}</details><details id="session-history"><summary>Histórico de sessões</summary><div class="row"><label class="sr-only" for="rg">Período</label><select id="rg">${Object.entries(RG)
+  const {items,pager}=pageItems(h,'hist');
+  return `<h2>Histórico</h2><section class="card activity-widget" data-activity-widget aria-label="Histórico anual"></section><details id="goal-window"><summary>Minhas metas</summary>${goalSummary()}${vGoals()}</details><details id="session-history"><summary>Histórico de sessões</summary><div class="row"><label class="sr-only" for="rg">Período</label><select id="rg">${Object.entries(RG)
     .map(([k, v]) => `<option value="${k}"${range == k ? ' selected' : ''}>${v}</option>`)
     .join(
       '',
     )}</select>${cdate()}</div><label class="sr-only" for="hb">Filtrar histórico por livro</label><select id="hb"><option value="">Todos os livros e artigos</option>${[...S.books, ...S.articles].map((b) => `<option value="${esc(b.id)}"${hb === b.id ? ' selected' : ''}>${esc(b.title)}</option>`).join('')}</select>
 <div class="card" style="margin-top:8px">${
-    h
+    items
       .map((s) => {
         const b = findItem(s.bookId);
         return `<div class="hi"><span><b>${esc(b ? b.title : '(livro removido)')}</b><br><span class="mu">${sessionDateLabel(s)} · ${s.source==='manual'?'Registro manual':`págs. ${s.startPage}→${s.endPage}`}</span></span><span class="mu">${fmtT(s.duration)} · ${s.pagesRead} pág. · ${s.source==='manual'?'Manual':(s.pomodoroCycles || 0)+' ciclos'}${s.completed === false ? ' · interrompida' : ''} ${s.source==='manual'?sessionEditButton(s):`<button class="sm" data-act="dels" data-id="${esc(s.id)}">×</button>`}</span></div>`;
       })
       .join('') || '<span class="mu">Nenhuma sessão registrada neste período.</span>'
-  }</div></details><h3>Livros e metas</h3><div class="card">${btl()}</div>`;
+  }</div>${pager}</details><h3>Livros e metas</h3><div class="card">${btl()}</div>`;
 }
 const cdate = () =>
   range === 'c'
@@ -673,6 +685,10 @@ function vBookHistory() {
     <details id="session-history"><summary>Sessões deste documento</summary>
     ${sessions.map(session=>`<div class="card"><time>${sessionDateLabel(session)}</time><p>${session.source==='manual'?`${session.pagesRead} páginas · Registro manual`:`Páginas ${session.startPage}–${session.endPage}`} · ${fmtT(session.duration)}</p>${sessionEditButton(session)}</div>`).join('') || '<p class="mu">Nenhuma sessão registrada para este documento.</p>'}</details>`;
 }
+function forecast(book){
+  const estimate=finishEstimate(book,S.sessions);
+  return estimate?`<p class="mu">Previsão de término · ${estimate.date.toLocaleDateString('pt-BR')} · ${estimate.rate.toFixed(1)} pág./dia no histórico recente</p>`:'';
+}
 function vBook() {
   const b = findItem(ob);
   if (!b) return vLib();
@@ -680,7 +696,7 @@ function vBook() {
       .filter((x) => x.bookId === b.id)
       .sort((x, y) => y.startTime - x.startTime),
     a = agg(ss);
-  return `<div class="row" style="margin:0 0 12px"><button class="sm" data-nav="lib">‹ Biblioteca</button></div>${bcard(b, true)}${manualReadingButton(b)}<div class="bst">${tile(a.p, 'Páginas em sessões')}${tile(fmtT(a.ms), 'Tempo de leitura')}${tile(a.n, 'Sessões')}${tile(esc(b.category || '–'), 'Categoria')}</div>${bTail(b)}`;
+  return `<div class="row" style="margin:0 0 12px"><button class="sm" data-nav="lib">‹ Biblioteca</button></div>${bcard(b, true)}${manualReadingButton(b)}${forecast(b)}<div class="bst">${tile(a.p, 'Páginas em sessões')}${tile(fmtT(a.ms), 'Tempo de leitura')}${tile(a.n, 'Sessões')}${tile(esc(b.category || '–'), 'Categoria')}</div>${bTail(b)}`;
 }
 
 // Artigos (textos criados a partir de livros): cartão, formulário e página de leitura (a lista fica na Biblioteca)
@@ -784,6 +800,37 @@ function vGoals() {
   }</div></section>`;
 }
 // Configurações (aparência, modo foco e dados)
+function habitControls(){
+  const options=(items,current)=>items.map(([key,label])=>`<option value="${key}" ${key===current?'selected':''}>${label}</option>`).join('');
+  return `<details class="settings-card"><summary>Rotina de leitura</summary><form id="habit-form">
+  <label class="setting-row">Frequência<select name="frequency">${options([['daily','Todos os dias'],['weekly','Dias por semana'],['alternate','Dias alternados']],S.set.habitFrequency||'daily')}</select></label>
+  <label class="setting-row">Dias por semana<input type="number" name="times" min="1" max="7" value="${Number(S.set.habitTimes)||3}"></label>
+  <label class="setting-row">Conta como prática<select name="unit">${options([['activity','Qualquer leitura'],['pages','Páginas'],['minutes','Minutos'],['chapters','Capítulos estimados'],['finished','Livro concluído']],S.set.habitUnit||'activity')}</select></label>
+  <label class="setting-row">Quantidade por dia de prática<input type="number" min="1" required name="target" value="${Number(S.set.habitTarget)||1}"></label>
+  <label class="setting-row">Páginas por capítulo (estimativa)<input type="number" min="1" required name="chapter" value="${Number(S.set.habitChapter)||10}"></label>
+  <p>Usamos sessões com páginas e tempo dos últimos 28 dias para estimar equivalências. A força considera quatro semanas, com peso maior para as mais recentes.</p>
+  <label><input type="checkbox" name="freeze" ${S.set.habitFreeze?'checked':''}> Proteger um dia de pausa por semana</label><button>Salvar rotina</button><output role="status"></output></form></details>
+  <details class="settings-card"><summary>Lembrete diário</summary><label>Horário local <input id="habit-time" type="time" value="${/^\d{2}:\d{2}$/.test(S.set.habitTime)?S.set.habitTime:'19:00'}"></label>
+  <p>Com o site aberto, permita notificações neste aparelho. Para receber também com o site fechado, importe o lembrete no calendário do celular ou computador e habilite seus alertas.</p>
+  <button data-act="habit-notify">Ativar no navegador</button> <button data-act="habit-off">Desativar no navegador</button> <button data-act="habit-calendar">Baixar para o calendário</button><output id="habit-status" role="status"></output></details>`;
+}
+document.addEventListener('submit',async event=>{
+  if(event.target.id!=='habit-form')return;
+  event.preventDefault();
+  const form=event.target, fields=new FormData(form);
+  const previous={...S.set};
+  if(S.set.habitFrequency!==fields.get('frequency')||!S.set.habitAnchor)S.set.habitAnchor=localDay(Date.now());
+  Object.assign(S.set,{habitFreeze:fields.has('freeze'),habitFrequency:fields.get('frequency'),habitTimes:Number(fields.get('times')),habitUnit:fields.get('unit'),habitTarget:Number(fields.get('target')),habitChapter:Number(fields.get('chapter'))});
+  const result=await gravar(KEY,JSON.stringify(S));
+  if(!result.ok)S.set=previous;
+  form.querySelector('output').textContent=result.ok?'Rotina salva.':'Não foi possível salvar a rotina.';
+});
+setInterval(async()=>{
+  const time=parent.records.getItem('habit.notification.time'), now=new Date();
+  if(!time || now.toTimeString().slice(0,5)!==time || parent.records.getItem('habit.notification.last')===dk(now) || parent.Notification?.permission!=='granted')return;
+  const registration=await parent.navigator.serviceWorker?.getRegistration();
+  if(registration){await registration.showNotification('Hora de ler',{body:'Sua biblioteca está pronta.',tag:'readtrack-reading'});parent.records.setItem('habit.notification.last',dk(now));}
+},30000);
 function vSet() {
   const modes=[['lado','Lateral'],['mini','Lateral compacta'],['topo','Topo'],['topo-mini','Topo compacto']];
   return `<div class="settings-page"><section class="settings-section" id="account-settings"></section>
@@ -803,12 +850,17 @@ function vSet() {
       <label class="setting-switch"><span>Animações suaves</span><input type="checkbox" data-experience="motion"></label>
       <div class="setting-row"><span>Modo foco em tela cheia</span><button data-act="foc">Entrar no modo foco</button></div>
     </div></section>
-    <section class="settings-section transfer"><div class="settings-heading"><h2>Seus dados</h2><p>Guarde uma cópia da sua biblioteca.</p></div><div class="settings-card">
+    <section class="settings-section"><h2>Hábitos</h2>${habitControls()}</section><section class="settings-section transfer"><div class="settings-heading"><h2>Seus dados</h2><p>Guarde uma cópia da sua biblioteca.</p></div><div class="settings-card">
       <div class="settings-links"><button data-tools="Exportações">Exportações e backup ${navIcons.right}</button></div>
-      <details id="settings-json"><summary>Transferir estudos</summary><div class="transfer-grid"><div><h3>Exportar</h3><button data-act="exp">Baixar TXT leve</button></div><div><label for="jf">Importar arquivo</label><input id="jf" type="file" accept=".txt,.json,text/plain,application/json"></div></div>
+      <details class="settings-card" id="compact-backup"><summary>Backup dos estudos</summary>
+  <p>Livros, notas, metas e sessões. As imagens e os PDFs ficam no aparelho.</p>
+  <label>Backup automático <select id="compact-frequency">${[[1,'Diário'],[7,'Semanal'],[0,'Manual']].map(([v,l])=>`<option value="${v}" ${Number(parent.records.getItem('backup.frequency')??1)===v?'selected':''}>${l}</option>`).join('')}</select></label>
+  <div class="row"><button data-act="compact-create">Fazer backup agora</button><button data-act="compact-get">Baixar última cópia</button><label>Restaurar de um arquivo <input type="file" id="compact-file" accept=".gz"></label></div>
+  ${parent.readTrackAccount?.user?'<button data-act="compact-cloud">Cópias da conta</button><div id="compact-history"></div>':''}
+  <output id="compact-feedback" role="status"></output></details><details id="settings-json"><summary>Transferir estudos</summary><div class="transfer-grid"><div><h3>Exportar</h3><button data-act="exp">Baixar TXT leve</button> <button data-act="habit-csv">Sessões em CSV</button> <button data-act="habit-md">Estatísticas para Obsidian</button></div><div><label for="jf">Importar arquivo</label><input id="jf" type="file" accept=".txt,.json,text/plain,application/json"></div></div>
       <p>O TXT inclui a biblioteca, os destaques e os registros de leitura. PDFs e imagens de capa ficam no aparelho.</p><label for="js">Importar texto</label><textarea id="js" rows="5"></textarea><button data-act="imp">Importar texto</button></details>
       <output id="transfer-status" role="status"></output>
-      <details class="settings-danger"><summary>Apagar dados</summary><p>${parent.readTrackAccount?.user?'Apaga os estudos desta conta também nos outros aparelhos. As configurações e a conta são mantidas.':'Remove os dados salvos neste navegador.'}</p><button class="button-destructive" data-act="clr">Apagar tudo</button></details>
+      <details class="settings-card"><summary>Diagnóstico local</summary><pre id="local-log">${esc(eventos().map(e=>e.quando+' · '+e.origem+' · '+e.erro).join('\n')||'Nenhuma falha registrada.')}</pre><button data-act="copy-log">Copiar diagnóstico</button></details><details class="settings-danger"><summary>Apagar dados</summary><p>${parent.readTrackAccount?.user?'Apaga os estudos desta conta também nos outros aparelhos. As configurações e a conta são mantidas.':'Remove os dados salvos neste navegador.'}</p><button class="button-destructive" data-act="clr">Apagar tudo</button></details>
     </div></section>
     <section class="settings-section settings-information"><div class="settings-heading"><h2>Sobre o ReadTrack</h2><p>Informações do projeto e de uso dos seus dados.</p></div><div><div class="settings-links"><button type="button" data-onboarding>Conhecer o ReadTrack novamente</button></div><nav class="settings-information-links" aria-label="Informações do projeto"><a href="sobre.html" target="_blank" rel="noopener noreferrer">Sobre e acessibilidade</a><a href="privacidade.html" target="_blank" rel="noopener noreferrer">Privacidade</a><a href="termos.html" target="_blank" rel="noopener noreferrer">Termos de uso</a><a href="contato.html" target="_blank" rel="noopener noreferrer">Contato e suporte</a></nav><p class="settings-information-note">Os links abrem em uma nova aba.</p></div></section></div>`;
 }
@@ -1034,6 +1086,51 @@ document.addEventListener('click', async(e) => {
   if (!t) return;
   const a = t.dataset.act,
     id = t.dataset.id;
+  if(a==='compact-cloud'||a==='compact-cloud-day'){
+    const out=$('#compact-feedback');
+    try{
+      if(a==='compact-cloud-day'){download('readtrack-'+id+'.json.gz',await parent.compactBackup.cloudCopy(id),'application/gzip');return;}
+      const days=await parent.compactBackup.cloudHistory();
+      $('#compact-history').replaceChildren();
+      for(const {day} of days){
+        const button=document.createElement('button');button.dataset.act='compact-cloud-day';button.dataset.id=day;button.textContent='Baixar '+day;$('#compact-history').append(button);
+      }
+      out.textContent=days.length?'Escolha a data da cópia.':'A primeira cópia ficará disponível após o agendamento diário.';
+    }catch{out.textContent='Não foi possível consultar as cópias da conta.';}
+    return;
+  }
+  if(a==='compact-get'||a==='compact-create'){
+    const out=$('#compact-feedback');t.disabled=true;out.textContent='Preparando cópia…';
+    try{
+      const api=parent.compactBackup;
+      const copy=a==='compact-create'?await api.createCopy():await api.get();
+      if(!copy)throw Error('Faça a primeira cópia.');
+      download('readtrack-'+copy.resumo.data.slice(0,10)+'.json.gz',copy.blob,'application/gzip');
+      out.textContent='Cópia pronta · '+Math.ceil(copy.blob.size/1024)+' KB';
+    }catch(error){out.textContent=error.message;}finally{t.disabled=false;}
+    return;
+  }
+  if(a==='page-next'||a==='page-prev'){if(Object.hasOwn(pageState,id))pageState[id]+=a==='page-next'?1:-1;render();return;}
+  if(a==='copy-log'){try{await navigator.clipboard.writeText($('#local-log').textContent);t.textContent='Copiado';}catch{const range=document.createRange();range.selectNodeContents($('#local-log'));getSelection().removeAllRanges();getSelection().addRange(range);}return;}
+  if(a==='habit-csv'){download('sessoes-readtrack.csv',sessionCSV(S),'text/csv;charset=utf-8');return;}
+  if(a==='habit-md'){
+    const totals=agg(S.sessions), date=dk(Date.now());
+    const note=['---','date: '+date,'tags: [readtrack, leitura]','---','# Estatísticas de leitura','',totals.n+' sessões · '+totals.p+' páginas · '+fmtT(totals.ms),'','Força do hábito: '+habitStats(S).strength+'%','',...S.books.map(b=>'- '+b.title+' · '+b.currentPage+'/'+b.totalPages+' páginas')];
+    download('Leitura '+date+'.md',note.join('\n'),'text/markdown');return;
+  }
+  if(['habit-calendar','habit-off','habit-notify'].includes(a)){
+    const time=$('#habit-time').value,status=$('#habit-status');
+    if(a==='habit-off'){parent.records.removeItem('habit.notification.time');status.textContent='Lembrete do navegador desativado.';return;}
+    if(!time){status.textContent='Escolha um horário.';return;}
+    S.set.habitTime=time;save();
+    if(a==='habit-calendar'){download('leitura-diaria.ics',calendarReminder(time),'text/calendar');return;}
+    try{
+      if(parent.Notification && await parent.Notification.requestPermission()==='granted'){
+        await parent.records.setItemAsync('habit.notification.time',time);status.textContent='Lembrete ativo às '+time+'.';
+      }else status.textContent='Notificações indisponíveis. Use o lembrete de calendário.';
+    }catch{status.textContent='Use o lembrete de calendário neste navegador.';}
+    return;
+  }
   if(a==='daily-story'){
     const input=$('#daily-date');
     if(!input.value || !input.reportValidity())return;
@@ -1291,6 +1388,27 @@ document.addEventListener('click',event=>{
 });
 document.addEventListener('change', async (e) => {
   const t = e.target;
+  if(t.id==='compact-frequency'){await parent.records.setItemAsync('backup.frequency',t.value);return;}
+  if(t.id==='compact-file'&&t.files[0]){
+    const feedback=$('#compact-feedback');
+    try{
+      const {records,info}=await parent.compactBackup.inspectCopy(t.files[0]);
+      const d=document.createElement('dialog');d.className='app-dialog';
+      const description=document.createElement('p');description.textContent=info.livros+' livros · '+info.sessoes+' sessões · '+new Date(info.data).toLocaleDateString('pt-BR')+'. Em caso de empate ou falta de data, mesclar mantém a versão deste aparelho.';
+      d.append(description);
+      for(const label of ['Cancelar','Mesclar (usar o mais recente)','Substituir']){
+        const button=document.createElement('button');button.textContent=label;d.append(button);
+        button.onclick=async()=>{
+          d.close();
+          if(label==='Cancelar')return;
+          try{await parent.compactBackup.restoreCopy(records,label.startsWith('Mesclar'));parent.location.reload();}
+          catch{feedback.textContent='Não foi possível restaurar os dados.';}
+        };
+      }
+      d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+    }catch{feedback.textContent='Não foi possível validar o arquivo.';}
+    t.value='';return;
+  }
   if(t.name==='cat')t.setCustomValidity('');
   if(t.name==='coverMode'){$('#cover-upload').hidden=t.value!=='custom';$('#cover-feedback').textContent='';return;}
   if(t.name==='pdf'){
@@ -1368,7 +1486,7 @@ function readCover(f) {
         c.width = im.width * k;
         c.height = im.height * k;
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        r(c.toDataURL('image/jpeg', 0.75));
+        r(c.toDataURL('image/webp', 0.75));
       };
       im.onerror = () => r(null);
       im.src = fr.result;
@@ -1521,3 +1639,5 @@ installTracker({
   tNew,tStart,tPause,tSave,render,go,save,findItem,V,bcard
 });
 render();
+
+document.addEventListener('toggle',async event=>{if(event.target.id!=='compact-backup'||!event.target.open)return;const out=$('#compact-feedback');try{const copy=await parent.compactBackup.get();const space=await parent.navigator.storage.estimate();out.textContent=(copy?'Último backup: '+new Date(copy.resumo.data).toLocaleString('pt-BR')+' · '+Math.ceil(copy.blob.size/1024)+' KB':'Nenhuma cópia local')+' · Usando '+((space.usage||0)/1048576).toFixed(1)+' MB';}catch{out.textContent='Armazenamento indisponível.';}},true);

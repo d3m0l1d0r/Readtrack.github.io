@@ -25,7 +25,7 @@ async function localImage(id,signal,doc){
   if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth*image.naturalHeight>16000000)throw Error('Imagem muito grande. Escolha outra capa.');
   const scale=Math.min(1,360/image.naturalWidth,540/image.naturalHeight),canvas=doc.createElement('canvas');
   canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
-  return canvas.toDataURL('image/jpeg',.85);
+  return canvas.toDataURL('image/webp',.85);
  }finally{URL.revokeObjectURL(url);}
 }
 export function setupCoverSearch(doc,records){

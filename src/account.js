@@ -21,8 +21,8 @@ export async function initializeAccount(){
    if(changed&&ready&&!switching){switching=true;location.reload();}
   },
   async client(){
-   if(!clientPromise)clientPromise=import('@supabase/supabase-js').then(({createClient})=>{
-    const client=createClient(supabaseConfig.url,supabaseConfig.publishableKey,{auth:{storageKey:authKey,storage:{getItem:k=>request(db.transaction('auth').objectStore('auth').get(k)).then(value=>value??null),setItem:write,removeItem:k=>write(k,null)},persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
+   if(!clientPromise)clientPromise=import('./data/remote.ts').then(async({createRemote})=>{
+    const client=await createRemote(supabaseConfig.url,supabaseConfig.publishableKey,{auth:{storageKey:authKey,storage:{getItem:k=>request(db.transaction('auth').objectStore('auth').get(k)).then(value=>value??null),setItem:write,removeItem:k=>write(k,null)},persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
     client.auth.onAuthStateChange((event,session)=>{
      // Never await Auth methods inside its callback (the SDK holds an internal lock).
      setTimeout(async()=>{
