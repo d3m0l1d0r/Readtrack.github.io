@@ -1,11 +1,11 @@
 import {assertOutbound} from './sync-model.mjs';
 export function createSyncEngine({client,repository,userId,onSnapshot=snapshot=>{},onStatus=status=>{},online=()=>navigator.onLine}){
  let failures=0;
- let stopped=false,running=null,scheduled,channel,lastSuccess=0,needPull=true;
+ let stopped=false,running=null,scheduled,channel,needPull=true;
  const friendly=error=>{const message=error.message||'';if(/session|refresh.?token|jwt|expired|Account mismatch|Entre novamente/i.test(message))return 'Entre novamente nesta conta para sincronizar.';if(/payload_size|excede 1 MB/i.test(message))return 'Um registro é grande demais. Reduza a capa ou o texto para sincronizar.';if(/QuotaExceeded|espaço|storage/i.test(message))return 'Não foi possível gravar no aparelho. Confira o espaço disponível e exporte um backup.';return 'Não foi possível sincronizar agora. As alterações continuam salvas neste aparelho.';};
  const status={phase:'idle',pending:0,conflicts:0,lastSync:0,error:''};
  async function announce(phase,error=''){
-  const state=await repository.syncState();Object.assign(status,{phase,error,pending:Object.keys(state.outbox).length,conflicts:Object.keys(state.conflicts).length,lastSync:lastSuccess||state.lastSync||0});onStatus({...status});
+  const state=await repository.syncState();Object.assign(status,{phase,error,pending:Object.keys(state.outbox).length,conflicts:Object.keys(state.conflicts).length,lastSync:state.lastSync||0});onStatus({...status});
  }
  async function authenticated(){const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session?.user.id!==userId)throw Error('Entre novamente nesta conta para sincronizar.');return data.session;}
  let watermark='',fullAt=0;
@@ -42,7 +42,7 @@ export function createSyncEngine({client,repository,userId,onSnapshot=snapshot=>
     onSnapshot(await repository.finishBatch(jobs,data));
 
    }
-   if(stopped)return;failures=0;lastSuccess=Date.now();await repository.synced(lastSuccess);await announce('synced');
+   if(stopped)return;failures=0;await repository.synced(Date.now());await announce('synced');
    if(status.pending)schedule(1000);
   }catch(error){if(!stopped){needPull=true;await announce(online()?'error':'offline',friendly(error));if(!(error.httpStatus>=400 && error.httpStatus<500 && ![408,429].includes(error.httpStatus)))schedule(Math.min(300000,2000*2**Math.min(8,failures++))*(0.75+Math.random()/2));}}
  }

@@ -1,0 +1,37 @@
+/* Primitivas compartilhadas pelo painel e pelo leitor. */
+/* Controles compactos preservam as dimensões específicas de cada ferramenta. */
+:where(button:not([hidden])){display:inline-flex;align-items:center;justify-content:center;text-align:center;vertical-align:middle}
+button.ui-button,.recap-actions button{
+  display:inline-flex;gap:var(--unit);min-height:var(--control-height);
+  padding:var(--unit) var(--space-4);border:var(--hairline) solid var(--rule);
+  border-radius:var(--radius-control);background:var(--surface);color:var(--ink);
+  font:var(--weight-medium) var(--sm)/1.3 var(--sans);box-shadow:var(--control-shadow);
+  transition:background var(--fast),color var(--fast),border-color var(--fast);
+}
+button.ui-button--primary,.recap-actions button.pri{background:var(--highlight);color:var(--on-action);border-color:var(--highlight)}
+button.ui-button--ghost{background:transparent;border-color:transparent}
+button.ui-button:hover:not(:disabled),.recap-actions button:hover:not(:disabled){background:var(--raised);color:var(--ink);border-color:var(--secondary)}
+button.ui-button:focus-visible,.recap-actions button:focus-visible,:where(input,select,textarea):focus-visible{outline:var(--focus-width) solid var(--brand);outline-offset:var(--focus-width)}
+button.ui-button:disabled,.recap-actions button:disabled{color:var(--secondary);background:var(--surface);border-color:var(--rule);cursor:not-allowed}
+.ui-button svg,.recap-actions svg{width:var(--lg);height:var(--lg);flex:none}
+.ui-card,.card,.settings-card{background-color:var(--surface);color:var(--ink);border-radius:var(--radius-card)}
+.ui-list-item,.hi,.setting-row{gap:var(--space-3);align-items:center}
+.ui-input,:where(.settings-page,.registration-dialog,.goals,.story-actions) :is(select,textarea,input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color])){
+  background:var(--raised);color:var(--ink);border:var(--hairline) solid var(--rule);border-radius:var(--radius);padding:var(--unit) var(--space-3);font-size:var(--sm);max-width:100%
+}
+.ui-badge,.badge{display:inline-flex;align-items:center;justify-content:center;padding:var(--space-1) var(--unit);border-radius:var(--radius);background:var(--raised);color:var(--ink);font-size:var(--xs);font-weight:var(--weight-medium)}
+.ui-section-header,.section-title,.settings-heading{gap:var(--unit);align-items:center}
+.ui-section-header h2,.settings-heading h2{margin:0;font-size:var(--lg);color:var(--ink)}
+.ui-section-header p,.settings-heading p{margin:var(--space-1) 0 0;color:var(--secondary);font-size:var(--sm)}
+.story-actions,.recap-actions>div,.account-card .row,.book .bi>.row,.goals>.row,.tview>.row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--unit)}
+.story-actions{padding-block-start:var(--space-4);margin-block-start:var(--space-4);border-top:var(--hairline) solid var(--rule)}
+.story-actions label{display:inline-flex;align-items:center;gap:var(--unit);font-size:var(--sm);color:var(--secondary)}
+.settings-page{row-gap:var(--space-8)}
+.settings-page .settings-section{display:grid;gap:var(--space-3)}
+.settings-card{padding:var(--space-4)}
+.settings-card>summary{cursor:pointer;color:var(--ink);font-weight:var(--weight-medium)}
+.settings-page>.settings-section .settings-card>form{gap:var(--space-4)}
+.settings-card .settings-links,.recap-actions{gap:var(--unit)}
+@media(max-width:600px){.ui-button,.recap-actions button{min-height:var(--touch-height)}.story-actions label{flex-wrap:wrap;justify-content:center}}
+
+.recap-dialog .recap-actions{justify-content:center}

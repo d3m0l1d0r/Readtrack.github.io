@@ -90,6 +90,20 @@ export async function createRepository(db,{syncEnabled=false}={}){
   if(syncEnabled)after.settings.set('sync:journal',updated);if(workspace)after.settings.set('readtrack.workspace.v1',workspace);
   stamp=nextStamp;after.settings.set('change:stamp',stamp);parts=after;snapshot=normalized;journal=updated;return {...snapshot};
  }
+ // Envio e confirmação de lotes alteram somente o diário da sincronização.
+ async function persistJournal(next){
+  const nextStamp=crypto.randomUUID();
+  const transaction=db.transaction('settings','readwrite');
+  const done=completed(transaction), settings=transaction.objectStore('settings');
+  settings.put(next,'sync:journal');
+  settings.put(nextStamp,'change:stamp');
+  await done;
+  parts.settings.set('sync:journal',next);
+  parts.settings.set('change:stamp',nextStamp);
+  journal=next;
+  stamp=nextStamp;
+  return {...snapshot};
+ }
  return {
   snapshot:()=>({...snapshot}),
   write(key,value){const base={...snapshot};return run(()=>{let next={...(syncEnabled?base:snapshot)};if(value===null)delete next[key];else next[key]=value;if(syncEnabled)next=applyIntent(snapshot,base,next);return replace(next);});},
@@ -97,11 +111,11 @@ export async function createRepository(db,{syncEnabled=false}={}){
   reload(){return run(()=>({...snapshot}));},
   syncState(){return run(()=>structuredClone(journal));},
   reconcile(rows){return run(()=>{const result=reconcile(structuredClone(journal),cloudProjection(snapshot),rows);return replace(materialize(snapshot,result.records),true,result.state);});},
-  synced(at){return run(()=>{const next=structuredClone(journal);next.lastSync=at;return replace(snapshot,false,next);});},
+  synced(at){return run(()=>{const next=structuredClone(journal);next.lastSync=at;return persistJournal(next);});},
   markBatchSent(jobs){return run(()=>{
     const next=structuredClone(journal);
     for(const job of jobs)next.sent[job.key]=job;
-    return replace(snapshot,false,next);
+    return persistJournal(next);
   });},
   finishBatch(jobs,rows){return run(()=>{
     let next=structuredClone(journal);
@@ -111,7 +125,7 @@ export async function createRepository(db,{syncEnabled=false}={}){
       if(row.applied)next=acknowledge(next,submitted.get(row.key),row);
       else conflicts.push(row);
     }
-    if(!conflicts.length)return replace(snapshot,false,next);
+    if(!conflicts.length)return persistJournal(next);
     const merged=reconcile(next,cloudProjection(snapshot),conflicts);
     return replace(materialize(snapshot,merged.records),true,merged.state);
   });},

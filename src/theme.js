@@ -3,7 +3,7 @@
 (() => {
   const themes=new Map(Object.entries({'all-black':'Preto OLED','midnight-slate':'Ardósia','warm-sepia':'Sépia','all-white':'Branco'}));
   const aliases={'deep-forest':'midnight-slate','soft-night':'midnight-slate','soft-mist':'all-white','paper-light':'all-white','editorial-sepia':'warm-sepia'};
-  window.normalizeReadTrackTheme=value=>themes.has(value)?value:aliases[value]||'midnight-slate';
+  window.normalizeReadTrackTheme=value=>themes.has(value)?value:aliases[value]||'all-black';
   const demo=document.documentElement.dataset.demo||window.parent.document.documentElement.dataset.demo;
   const legacy=demo?{getItem:k=>localStorage.getItem('demo.'+k),setItem:(k,v)=>localStorage.setItem('demo.'+k,v),removeItem:k=>localStorage.removeItem('demo.'+k)}:localStorage;
   const storage={getItem:k=>(window.records||window.parent.records)?.getItem(k)??legacy.getItem(k),setItem:(k,v)=>{const records=window.records||window.parent.records;if(records)records.setItem(k,v);else legacy.setItem(k,v);}};
